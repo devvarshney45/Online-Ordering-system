@@ -30,14 +30,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, isAuthenticated, logout } = useAuthStore();
 
+  const isLoginPage = pathname === '/admin/login';
+
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isLoginPage && !isAuthenticated) {
       router.push('/admin/login');
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, isLoginPage, router]);
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !isLoginPage) {
     return null;
+  }
+
+  if (isLoginPage) {
+    return <>{children}</>;
   }
 
   const handleLogout = () => {

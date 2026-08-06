@@ -163,7 +163,16 @@ export default function CheckoutPage() {
   }
 
   if (items.length === 0) {
-    return null;
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-slate-500 text-lg">Your cart is empty</p>
+          <Link href="/menu">
+            <Button className="mt-4">Browse Menu</Button>
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   return (
