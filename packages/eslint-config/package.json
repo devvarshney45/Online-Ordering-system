@@ -1,0 +1,12 @@
+{
+  "name": "@restaurant-saas/eslint-config",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "main": "base.js",
+  "files": [
+    "base.js",
+    "next.js",
+    "nest.js"
+  ]
+}

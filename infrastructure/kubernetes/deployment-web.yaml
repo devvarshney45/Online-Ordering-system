@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restaurant-saas-web
+  labels:
+    app: restaurant-saas-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: restaurant-saas-web
+  template:
+    metadata:
+      labels:
+        app: restaurant-saas-web
+    spec:
+      containers:
+        - name: web
+          image: restaurant-saas-web:latest
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              memory: '128Mi'
+              cpu: '100m'
+            limits:
+              memory: '256Mi'
+              cpu: '250m'
