@@ -26,7 +26,7 @@
 
 ## Phase 3: Real-Time Kitchen Display System & Order Processing
 
-- [ ] Socket.IO room subscriptions per branch for Kitchen Display Systems.
+- [x] Socket.IO room subscriptions per branch for Kitchen Display Systems, KDS ticket management, elapsed time tracking, and real-time domain event broadcasting.
 - [ ] BullMQ background worker queue processing for order status changes and delivery dispatching.
 - [x] Stripe Payment Gateway integration & mock test provider (PaymentIntent creation, manual confirmation, webhook handling for succeeded/failed events, and state machine updates).
 

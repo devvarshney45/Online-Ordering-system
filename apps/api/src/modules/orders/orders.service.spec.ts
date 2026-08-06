@@ -124,7 +124,6 @@ describe('OrdersService', () => {
 
     service = module.get<OrdersService>(OrdersService);
     ordersRepo = module.get(OrdersRepository);
-    cartRepo = module.get(CartRepository);
     prisma = module.get(PrismaService);
     eventEmitter = module.get(EventEmitter2);
   });
