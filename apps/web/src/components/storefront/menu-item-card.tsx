@@ -30,18 +30,15 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
   };
 
   return (
-    <div className={cn(
-      'rounded-lg border border-slate-200 bg-white overflow-hidden transition-shadow hover:shadow-md flex flex-col',
-      !item.isAvailable && 'opacity-60',
-    )}>
+    <div
+      className={cn(
+        'rounded-lg border border-slate-200 bg-white overflow-hidden transition-shadow hover:shadow-md flex flex-col',
+        !item.isAvailable && 'opacity-60',
+      )}
+    >
       {item.imageUrl && (
         <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative">
-          <Image
-            src={item.imageUrl}
-            alt={item.name}
-            fill
-            className="object-cover"
-          />
+          <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
         </div>
       )}
       <div className="p-4 flex flex-col flex-1">
@@ -57,12 +54,12 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
           <p className="text-sm text-slate-500 line-clamp-2 mb-3 flex-1">{item.description}</p>
         )}
         <div className="flex items-center justify-between mt-auto">
-          <span className="text-lg font-bold text-brand-600">
-            ${Number(item.price).toFixed(2)}
-          </span>
+          <span className="text-lg font-bold text-brand-600">${Number(item.price).toFixed(2)}</span>
           <div className="flex gap-2">
             <Link href={`/menu/${item.id}`}>
-              <Button variant="outline" size="sm">View</Button>
+              <Button variant="outline" size="sm">
+                View
+              </Button>
             </Link>
             <Button
               size="sm"
@@ -71,9 +68,13 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
               className="min-w-[80px]"
             >
               {added ? (
-                <><Check className="h-4 w-4 mr-1" /> Added</>
+                <>
+                  <Check className="h-4 w-4 mr-1" /> Added
+                </>
               ) : (
-                <><Plus className="h-4 w-4 mr-1" /> Add</>
+                <>
+                  <Plus className="h-4 w-4 mr-1" /> Add
+                </>
               )}
             </Button>
           </div>

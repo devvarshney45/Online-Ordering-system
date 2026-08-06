@@ -33,7 +33,12 @@ interface CartState {
   getTax: () => number;
   getTotal: () => number;
   getItemCount: () => number;
-  hydrateFromApi: (cart: { sessionId: string; tenantId: string; branchId?: string; items: CartItem[] }) => void;
+  hydrateFromApi: (cart: {
+    sessionId: string;
+    tenantId: string;
+    branchId?: string;
+    items: CartItem[];
+  }) => void;
 }
 
 const generateSessionId = () => {

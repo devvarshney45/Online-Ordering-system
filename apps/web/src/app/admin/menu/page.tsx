@@ -74,12 +74,22 @@ export default function AdminMenuPage() {
       addToast({ title: 'Category created', variant: 'success' });
     },
     onError: (err) => {
-      addToast({ title: 'Create failed', description: getErrorMessage(err), variant: 'destructive' });
+      addToast({
+        title: 'Create failed',
+        description: getErrorMessage(err),
+        variant: 'destructive',
+      });
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data: payload }: { id: string; data: Partial<Pick<MenuCategory, 'name' | 'description' | 'status'>> }) => {
+    mutationFn: async ({
+      id,
+      data: payload,
+    }: {
+      id: string;
+      data: Partial<Pick<MenuCategory, 'name' | 'description' | 'status'>>;
+    }) => {
       return api.patch(`/menu/categories/${id}`, payload, headers);
     },
     onSuccess: () => {
@@ -88,7 +98,11 @@ export default function AdminMenuPage() {
       addToast({ title: 'Category updated', variant: 'success' });
     },
     onError: (err) => {
-      addToast({ title: 'Update failed', description: getErrorMessage(err), variant: 'destructive' });
+      addToast({
+        title: 'Update failed',
+        description: getErrorMessage(err),
+        variant: 'destructive',
+      });
     },
   });
 
@@ -101,7 +115,11 @@ export default function AdminMenuPage() {
       addToast({ title: 'Category deleted', variant: 'success' });
     },
     onError: (err) => {
-      addToast({ title: 'Delete failed', description: getErrorMessage(err), variant: 'destructive' });
+      addToast({
+        title: 'Delete failed',
+        description: getErrorMessage(err),
+        variant: 'destructive',
+      });
     },
   });
 
@@ -109,7 +127,12 @@ export default function AdminMenuPage() {
     mutationFn: async (ordered: MenuCategory[]) => {
       return api.patch(
         '/menu/categories/reorder',
-        { categoryOrders: ordered.map((category, index) => ({ id: category.id, displayOrder: index })) },
+        {
+          categoryOrders: ordered.map((category, index) => ({
+            id: category.id,
+            displayOrder: index,
+          })),
+        },
         headers,
       );
     },
@@ -117,7 +140,11 @@ export default function AdminMenuPage() {
       invalidateCategories();
     },
     onError: (err) => {
-      addToast({ title: 'Reorder failed', description: getErrorMessage(err), variant: 'destructive' });
+      addToast({
+        title: 'Reorder failed',
+        description: getErrorMessage(err),
+        variant: 'destructive',
+      });
     },
   });
 
@@ -167,7 +194,11 @@ export default function AdminMenuPage() {
   };
 
   const handleDelete = (category: MenuCategory) => {
-    if (window.confirm(`Delete category "${category.name}"? Existing menu items will be kept but the category is removed.`)) {
+    if (
+      window.confirm(
+        `Delete category "${category.name}"? Existing menu items will be kept but the category is removed.`,
+      )
+    ) {
       deleteMutation.mutate(category.id);
     }
   };
@@ -193,7 +224,12 @@ export default function AdminMenuPage() {
             Refresh
           </Button>
           {!isCreating && !editingCategory && (
-            <Button onClick={() => { setIsCreating(true); setEditingCategory(null); }}>
+            <Button
+              onClick={() => {
+                setIsCreating(true);
+                setEditingCategory(null);
+              }}
+            >
               <Plus className="h-4 w-4 mr-1" />
               Add Category
             </Button>
@@ -209,7 +245,12 @@ export default function AdminMenuPage() {
           <form onSubmit={editingCategory ? handleUpdate : handleCreate} className="space-y-4">
             <div>
               <Label htmlFor="category-name">Name</Label>
-              <Input id="category-name" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} required />
+              <Input
+                id="category-name"
+                value={categoryName}
+                onChange={(e) => setCategoryName(e.target.value)}
+                required
+              />
             </div>
             <div>
               <Label htmlFor="category-description">Description</Label>
@@ -265,7 +306,12 @@ export default function AdminMenuPage() {
         ) : categories.length === 0 ? (
           <div className="p-12 text-center">
             <p className="text-slate-500 mb-4">No categories found</p>
-            <Button onClick={() => { setIsCreating(true); setEditingCategory(null); }}>
+            <Button
+              onClick={() => {
+                setIsCreating(true);
+                setEditingCategory(null);
+              }}
+            >
               <Plus className="h-4 w-4 mr-1" />
               Add your first category
             </Button>
@@ -273,7 +319,10 @@ export default function AdminMenuPage() {
         ) : (
           <div className="divide-y divide-slate-200">
             {categories.map((category, index) => (
-              <div key={category.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50">
+              <div
+                key={category.id}
+                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50"
+              >
                 <div className="flex items-center gap-3">
                   <div className="flex flex-col">
                     <button
@@ -301,7 +350,14 @@ export default function AdminMenuPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className={cn('inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium', category.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-800')}>
+                  <span
+                    className={cn(
+                      'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium',
+                      category.status === 'ACTIVE'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-slate-100 text-slate-800',
+                    )}
+                  >
                     {category.status || 'ACTIVE'}
                   </span>
                   <Link href={`/admin/menu/items?categoryId=${category.id}`}>
@@ -310,10 +366,20 @@ export default function AdminMenuPage() {
                       Items
                     </Button>
                   </Link>
-                  <Button variant="ghost" size="sm" onClick={() => startEdit(category)} aria-label={`Edit ${category.name}`}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => startEdit(category)}
+                    aria-label={`Edit ${category.name}`}
+                  >
                     <Edit className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDelete(category)} aria-label={`Delete ${category.name}`}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDelete(category)}
+                    aria-label={`Delete ${category.name}`}
+                  >
                     <Trash2 className="h-4 w-4 text-red-600" />
                   </Button>
                 </div>

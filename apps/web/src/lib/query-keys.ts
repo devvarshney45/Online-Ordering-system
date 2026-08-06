@@ -3,11 +3,13 @@ import { queryOptions } from '@tanstack/react-query';
 export const queryKeys = {
   menu: {
     categories: (tenantId: string) => ['menu', 'categories', tenantId] as const,
-    items: (tenantId: string, filters?: Record<string, unknown>) => ['menu', 'items', tenantId, filters] as const,
+    items: (tenantId: string, filters?: Record<string, unknown>) =>
+      ['menu', 'items', tenantId, filters] as const,
     item: (tenantId: string, itemId: string) => ['menu', 'item', tenantId, itemId] as const,
   },
   cart: {
-    session: (tenantId: string, sessionId: string, branchId?: string) => ['cart', tenantId, sessionId, branchId] as const,
+    session: (tenantId: string, sessionId: string, branchId?: string) =>
+      ['cart', tenantId, sessionId, branchId] as const,
   },
   orders: {
     list: (tenantId: string, userId?: string) => ['orders', tenantId, userId] as const,
@@ -45,9 +47,12 @@ export function getMenuItemsQueryOptions(tenantId: string, filters?: Record<stri
         }
       });
       const queryString = params.toString();
-      return api.get<{ data: unknown[]; meta: unknown }>(`/menu/items${queryString ? `?${queryString}` : ''}`, {
-        'x-tenant-id': tenantId,
-      });
+      return api.get<{ data: unknown[]; meta: unknown }>(
+        `/menu/items${queryString ? `?${queryString}` : ''}`,
+        {
+          'x-tenant-id': tenantId,
+        },
+      );
     },
   });
 }

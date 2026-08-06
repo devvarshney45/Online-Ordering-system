@@ -72,13 +72,17 @@ export default function AccountOrdersPage() {
                 <div className="flex items-center justify-between mb-2">
                   <div>
                     <p className="font-semibold text-slate-900">#{order.orderNumber}</p>
-                    <p className="text-sm text-slate-500">{new Date(order.createdAt).toLocaleDateString()}</p>
+                    <p className="text-sm text-slate-500">
+                      {new Date(order.createdAt).toLocaleDateString()}
+                    </p>
                   </div>
                   <OrderStatusBadge status={order.status} />
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-slate-600">{order.items?.length || 0} items</span>
-                  <span className="font-semibold text-brand-600">${Number(order.totalAmount).toFixed(2)}</span>
+                  <span className="font-semibold text-brand-600">
+                    ${Number(order.totalAmount).toFixed(2)}
+                  </span>
                 </div>
               </Link>
             ))}

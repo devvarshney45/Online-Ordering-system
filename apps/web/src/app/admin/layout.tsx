@@ -3,7 +3,16 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, ClipboardList, Utensils, MapPin, Settings, LogOut, Menu, X } from 'lucide-react';
+import {
+  LayoutDashboard,
+  ClipboardList,
+  Utensils,
+  MapPin,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+} from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { cn } from '@/lib/utils';
 
@@ -63,14 +72,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           <nav className="p-4 space-y-1">
             {adminNavItems.map((item) => {
-              const isActive = pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href));
+              const isActive =
+                pathname === item.href ||
+                (item.href !== '/admin' && pathname.startsWith(item.href));
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
                     'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors',
-                    isActive ? 'bg-brand-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white',
+                    isActive
+                      ? 'bg-brand-600 text-white'
+                      : 'text-slate-300 hover:bg-slate-800 hover:text-white',
                   )}
                 >
                   <item.icon className="h-5 w-5" />
@@ -86,7 +99,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 {user?.firstName?.[0] || 'U'}
               </div>
               <div>
-                <p className="text-sm font-medium">{user?.firstName} {user?.lastName}</p>
+                <p className="text-sm font-medium">
+                  {user?.firstName} {user?.lastName}
+                </p>
                 <p className="text-xs text-slate-400">{user?.email}</p>
               </div>
             </div>
@@ -101,12 +116,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </aside>
 
         {sidebarOpen && (
-          <div className="fixed inset-0 bg-black/50 z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />
+          <div
+            className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
         )}
 
-        <main className="flex-1 min-h-screen">
-          {children}
-        </main>
+        <main className="flex-1 min-h-screen">{children}</main>
       </div>
     </div>
   );

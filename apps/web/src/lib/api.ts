@@ -19,12 +19,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  get: <T>(path: string, headers?: Record<string, string>) => request<T>(path, { method: 'GET', headers }),
+  get: <T>(path: string, headers?: Record<string, string>) =>
+    request<T>(path, { method: 'GET', headers }),
   post: <T>(path: string, body: unknown, headers?: Record<string, string>) =>
     request<T>(path, { method: 'POST', body: JSON.stringify(body), headers }),
   patch: <T>(path: string, body: unknown, headers?: Record<string, string>) =>
     request<T>(path, { method: 'PATCH', body: JSON.stringify(body), headers }),
-  delete: <T>(path: string, headers?: Record<string, string>) => request<T>(path, { method: 'DELETE', headers }),
+  delete: <T>(path: string, headers?: Record<string, string>) =>
+    request<T>(path, { method: 'DELETE', headers }),
 };
 
 export type MenuItem = {

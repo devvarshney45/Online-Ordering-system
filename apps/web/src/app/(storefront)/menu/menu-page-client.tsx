@@ -24,7 +24,9 @@ export default function MenuPageClient() {
 
   const tenantId = 'demo-gourmet';
 
-  const { data: categoriesData, isLoading: categoriesLoading } = useQuery(getMenuQueryOptions(tenantId));
+  const { data: categoriesData, isLoading: categoriesLoading } = useQuery(
+    getMenuQueryOptions(tenantId),
+  );
   const categories: MenuCategory[] = (categoriesData as any)?.data || [];
 
   const itemFilters = useMemo(() => {
@@ -34,7 +36,9 @@ export default function MenuPageClient() {
     return filters;
   }, [searchQuery, categoryFilter]);
 
-  const { data: itemsData, isLoading: itemsLoading } = useQuery(getMenuItemsQueryOptions(tenantId, itemFilters));
+  const { data: itemsData, isLoading: itemsLoading } = useQuery(
+    getMenuItemsQueryOptions(tenantId, itemFilters),
+  );
   const items = useMemo<MenuItem[]>(() => (itemsData as any)?.data || [], [itemsData]);
 
   const filteredItems = useMemo(() => {

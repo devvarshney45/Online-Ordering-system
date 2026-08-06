@@ -107,10 +107,14 @@ export default function AdminMenuItemsPage() {
 
   const availabilityMutation = useMutation({
     mutationFn: async ({ id, isAvailable }: { id: string; isAvailable: boolean }) => {
-      return api.patch(`/menu/items/${id}/availability`, { isAvailable }, {
-        'x-tenant-id': tenantId,
-        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
-      });
+      return api.patch(
+        `/menu/items/${id}/availability`,
+        { isAvailable },
+        {
+          'x-tenant-id': tenantId,
+          Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
+        },
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['menu', 'items', tenantId] });
@@ -197,7 +201,12 @@ export default function AdminMenuItemsPage() {
           </h1>
         </div>
         {!isCreating && (
-          <Button onClick={() => { setIsCreating(true); setEditingItem(null); }}>
+          <Button
+            onClick={() => {
+              setIsCreating(true);
+              setEditingItem(null);
+            }}
+          >
             <Plus className="h-4 w-4 mr-1" />
             Add Item
           </Button>
@@ -213,15 +222,31 @@ export default function AdminMenuItemsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="name">Name</Label>
-                <Input id="name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required />
+                <Input
+                  id="name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  required
+                />
               </div>
               <div>
                 <Label htmlFor="sku">SKU</Label>
-                <Input id="sku" value={formData.sku} onChange={(e) => setFormData({ ...formData, sku: e.target.value })} />
+                <Input
+                  id="sku"
+                  value={formData.sku}
+                  onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+                />
               </div>
               <div>
                 <Label htmlFor="price">Price</Label>
-                <Input id="price" type="number" step="0.01" value={formData.price} onChange={(e) => setFormData({ ...formData, price: e.target.value })} required />
+                <Input
+                  id="price"
+                  type="number"
+                  step="0.01"
+                  value={formData.price}
+                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                  required
+                />
               </div>
               <div>
                 <Label htmlFor="categoryId">Category</Label>
@@ -233,7 +258,9 @@ export default function AdminMenuItemsPage() {
                 >
                   <option value="">Select category</option>
                   {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -249,11 +276,20 @@ export default function AdminMenuItemsPage() {
               </div>
               <div>
                 <Label htmlFor="prepTimeMinutes">Prep Time (min)</Label>
-                <Input id="prepTimeMinutes" type="number" value={formData.prepTimeMinutes} onChange={(e) => setFormData({ ...formData, prepTimeMinutes: e.target.value })} />
+                <Input
+                  id="prepTimeMinutes"
+                  type="number"
+                  value={formData.prepTimeMinutes}
+                  onChange={(e) => setFormData({ ...formData, prepTimeMinutes: e.target.value })}
+                />
               </div>
               <div>
                 <Label htmlFor="imageUrl">Image URL</Label>
-                <Input id="imageUrl" value={formData.imageUrl} onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })} />
+                <Input
+                  id="imageUrl"
+                  value={formData.imageUrl}
+                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                />
               </div>
             </div>
             <div className="flex flex-wrap gap-4">
@@ -300,11 +336,21 @@ export default function AdminMenuItemsPage() {
             <table className="w-full">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Item</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Category</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Price</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase">Actions</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Item
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Category
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Price
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Status
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -316,12 +362,26 @@ export default function AdminMenuItemsPage() {
                         {item.sku && <p className="text-sm text-slate-500">SKU: {item.sku}</p>}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-600">{item.category?.name || 'N/A'}</td>
-                    <td className="px-6 py-4 font-medium text-slate-900">${Number(item.price).toFixed(2)}</td>
+                    <td className="px-6 py-4 text-sm text-slate-600">
+                      {item.category?.name || 'N/A'}
+                    </td>
+                    <td className="px-6 py-4 font-medium text-slate-900">
+                      ${Number(item.price).toFixed(2)}
+                    </td>
                     <td className="px-6 py-4">
                       <button
-                        onClick={() => availabilityMutation.mutate({ id: item.id, isAvailable: !item.isAvailable })}
-                        className={cn('inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium cursor-pointer', item.isAvailable ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-800')}
+                        onClick={() =>
+                          availabilityMutation.mutate({
+                            id: item.id,
+                            isAvailable: !item.isAvailable,
+                          })
+                        }
+                        className={cn(
+                          'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium cursor-pointer',
+                          item.isAvailable
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-slate-100 text-slate-800',
+                        )}
                       >
                         {item.isAvailable ? 'Available' : 'Unavailable'}
                       </button>
@@ -331,7 +391,11 @@ export default function AdminMenuItemsPage() {
                         <Button variant="ghost" size="sm" onClick={() => startEdit(item)}>
                           <Edit className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => deleteMutation.mutate(item.id)}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteMutation.mutate(item.id)}
+                        >
                           <Trash2 className="h-4 w-4 text-red-600" />
                         </Button>
                       </div>

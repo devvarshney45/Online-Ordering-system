@@ -23,7 +23,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       destructive: 'bg-red-600 text-white hover:bg-red-700',
     };
 
-    return <button className={cn(baseStyle, sizes[size], variants[variant], className)} ref={ref} {...props} />;
+    return (
+      <button
+        className={cn(baseStyle, sizes[size], variants[variant], className)}
+        ref={ref}
+        {...props}
+      />
+    );
   },
 );
 Button.displayName = 'Button';

@@ -37,10 +37,7 @@ export default function CartPage() {
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold text-slate-900">Your Cart</h1>
-          <button
-            onClick={clearCart}
-            className="text-sm text-red-600 hover:text-red-700"
-          >
+          <button onClick={clearCart} className="text-sm text-red-600 hover:text-red-700">
             Clear cart
           </button>
         </div>

@@ -68,7 +68,10 @@ export default function OrderSuccessPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8 py-8">
-        <Link href="/menu" className="inline-flex items-center text-sm text-slate-600 hover:text-slate-900 mb-6">
+        <Link
+          href="/menu"
+          className="inline-flex items-center text-sm text-slate-600 hover:text-slate-900 mb-6"
+        >
           <ArrowLeft className="h-4 w-4 mr-1" />
           Back to Menu
         </Link>
@@ -76,8 +79,18 @@ export default function OrderSuccessPage() {
         <div className="bg-white rounded-lg border border-slate-200 p-6 mb-6">
           <div className="text-center mb-6">
             <div className="bg-emerald-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-              <svg className="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              <svg
+                className="h-8 w-8 text-emerald-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
               </svg>
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Order Confirmed!</h1>
@@ -95,7 +108,11 @@ export default function OrderSuccessPage() {
                 className="p-2 text-slate-400 hover:text-slate-600"
                 aria-label="Copy order number"
               >
-                {copied ? <Check className="h-5 w-5 text-emerald-600" /> : <Copy className="h-5 w-5" />}
+                {copied ? (
+                  <Check className="h-5 w-5 text-emerald-600" />
+                ) : (
+                  <Copy className="h-5 w-5" />
+                )}
               </button>
             </div>
           </div>
@@ -125,7 +142,9 @@ export default function OrderSuccessPage() {
               <div className="space-y-2">
                 {order.items.map((item: any) => (
                   <div key={item.id} className="flex justify-between text-sm">
-                    <span className="text-slate-600">{item.quantity}x {item.menuItemName}</span>
+                    <span className="text-slate-600">
+                      {item.quantity}x {item.menuItemName}
+                    </span>
                     <span className="font-medium">${Number(item.subtotal).toFixed(2)}</span>
                   </div>
                 ))}
@@ -136,7 +155,9 @@ export default function OrderSuccessPage() {
 
         <div className="flex gap-4">
           <Link href="/account/orders" className="flex-1">
-            <Button variant="outline" className="w-full">View All Orders</Button>
+            <Button variant="outline" className="w-full">
+              View All Orders
+            </Button>
           </Link>
           <Link href="/menu" className="flex-1">
             <Button className="w-full">Continue Shopping</Button>

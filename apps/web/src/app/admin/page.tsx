@@ -33,13 +33,13 @@ export default function AdminDashboardPage() {
 
   const orders = useMemo<AdminOrder[]>(() => data?.data || [], [data]);
 
-  const analytics = useMemo(
-    () => aggregateAnalytics(orders, data?.total),
-    [orders, data?.total],
-  );
+  const analytics = useMemo(() => aggregateAnalytics(orders, data?.total), [orders, data?.total]);
 
   const recentOrders = useMemo(
-    () => [...orders].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 5),
+    () =>
+      [...orders]
+        .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+        .slice(0, 5),
     [orders],
   );
 
@@ -215,14 +215,21 @@ export default function AdminDashboardPage() {
               {recentOrders.map((order) => (
                 <div key={order.id} className="flex items-center justify-between py-3">
                   <div>
-                    <Link href="/admin/orders" className="font-medium text-slate-900 hover:text-brand-600">
+                    <Link
+                      href="/admin/orders"
+                      className="font-medium text-slate-900 hover:text-brand-600"
+                    >
                       #{order.orderNumber}
                     </Link>
                     <p className="text-sm text-slate-500">{formatDateTime(order.createdAt)}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-slate-900">{formatCurrency(order.totalAmount)}</p>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(order.status)}`}>
+                    <p className="font-semibold text-slate-900">
+                      {formatCurrency(order.totalAmount)}
+                    </p>
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(order.status)}`}
+                    >
                       {getOrderStatusLabel(order.status)}
                     </span>
                   </div>
@@ -255,7 +262,9 @@ function StatCard({
           <p className="text-2xl font-bold text-slate-900 mt-1">{value}</p>
           <p className="text-xs text-slate-400 mt-1">{hint}</p>
         </div>
-        <div className="w-10 h-10 rounded-lg bg-slate-50 flex items-center justify-center">{icon}</div>
+        <div className="w-10 h-10 rounded-lg bg-slate-50 flex items-center justify-center">
+          {icon}
+        </div>
       </div>
     </Card>
   );

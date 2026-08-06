@@ -76,7 +76,10 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
                   <ChevronDown className="h-4 w-4" />
                 </button>
                 <div className="absolute right-0 mt-2 w-48 rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
-                  <Link href="/account/orders" className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">
+                  <Link
+                    href="/account/orders"
+                    className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                  >
                     My Orders
                   </Link>
                   <button
@@ -89,7 +92,9 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
               </div>
             ) : (
               <Link href="/login">
-                <Button variant="default" size="sm">Sign In</Button>
+                <Button variant="default" size="sm">
+                  Sign In
+                </Button>
               </Link>
             )}
           </div>
@@ -112,14 +117,32 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
       {isMobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-200 bg-white">
           <nav className="px-4 py-3 space-y-2">
-            <Link href="/menu" className={cn('block py-2 text-sm font-medium', pathname === '/menu' ? 'text-brand-600' : 'text-slate-600')}>
+            <Link
+              href="/menu"
+              className={cn(
+                'block py-2 text-sm font-medium',
+                pathname === '/menu' ? 'text-brand-600' : 'text-slate-600',
+              )}
+            >
               Menu
             </Link>
-            <Link href="/cart" className={cn('block py-2 text-sm font-medium', pathname === '/cart' ? 'text-brand-600' : 'text-slate-600')}>
+            <Link
+              href="/cart"
+              className={cn(
+                'block py-2 text-sm font-medium',
+                pathname === '/cart' ? 'text-brand-600' : 'text-slate-600',
+              )}
+            >
               Cart
             </Link>
             {isAuthenticated && (
-              <Link href="/account/orders" className={cn('block py-2 text-sm font-medium', pathname.startsWith('/account') ? 'text-brand-600' : 'text-slate-600')}>
+              <Link
+                href="/account/orders"
+                className={cn(
+                  'block py-2 text-sm font-medium',
+                  pathname.startsWith('/account') ? 'text-brand-600' : 'text-slate-600',
+                )}
+              >
                 My Orders
               </Link>
             )}

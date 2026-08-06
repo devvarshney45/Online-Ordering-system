@@ -51,11 +51,19 @@ export default function RegisterPage() {
     },
     onSuccess: (response) => {
       login(response.user, response.accessToken, response.refreshToken);
-      addToast({ title: 'Account created!', description: 'Welcome to OmniRest', variant: 'success' });
+      addToast({
+        title: 'Account created!',
+        description: 'Welcome to OmniRest',
+        variant: 'success',
+      });
       router.push('/');
     },
     onError: (error) => {
-      addToast({ title: 'Registration failed', description: error instanceof Error ? error.message : 'Unknown error', variant: 'destructive' });
+      addToast({
+        title: 'Registration failed',
+        description: error instanceof Error ? error.message : 'Unknown error',
+        variant: 'destructive',
+      });
     },
   });
 
@@ -79,18 +87,24 @@ export default function RegisterPage() {
             <div>
               <Label htmlFor="tenantId">Tenant ID</Label>
               <Input id="tenantId" {...register('tenantId')} placeholder="demo-gourmet" />
-              {errors.tenantId && <p className="text-red-600 text-sm mt-1">{errors.tenantId.message}</p>}
+              {errors.tenantId && (
+                <p className="text-red-600 text-sm mt-1">{errors.tenantId.message}</p>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="firstName">First Name</Label>
                 <Input id="firstName" {...register('firstName')} />
-                {errors.firstName && <p className="text-red-600 text-sm mt-1">{errors.firstName.message}</p>}
+                {errors.firstName && (
+                  <p className="text-red-600 text-sm mt-1">{errors.firstName.message}</p>
+                )}
               </div>
               <div>
                 <Label htmlFor="lastName">Last Name</Label>
                 <Input id="lastName" {...register('lastName')} />
-                {errors.lastName && <p className="text-red-600 text-sm mt-1">{errors.lastName.message}</p>}
+                {errors.lastName && (
+                  <p className="text-red-600 text-sm mt-1">{errors.lastName.message}</p>
+                )}
               </div>
             </div>
             <div>
@@ -101,7 +115,9 @@ export default function RegisterPage() {
             <div>
               <Label htmlFor="password">Password</Label>
               <Input id="password" type="password" {...register('password')} />
-              {errors.password && <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>}
+              {errors.password && (
+                <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>
+              )}
             </div>
             <div>
               <Label htmlFor="phone">Phone (optional)</Label>

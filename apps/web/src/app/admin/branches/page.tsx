@@ -52,7 +52,14 @@ export default function AdminBranchesPage() {
                     <p className="text-sm text-slate-500">{branch.code}</p>
                   </div>
                 </div>
-                <span className={cn('inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium', branch.isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-800')}>
+                <span
+                  className={cn(
+                    'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium',
+                    branch.isOpen
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-slate-100 text-slate-800',
+                  )}
+                >
                   {branch.isOpen ? 'Open' : 'Closed'}
                 </span>
               </div>

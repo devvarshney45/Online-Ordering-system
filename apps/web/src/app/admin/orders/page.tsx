@@ -65,7 +65,15 @@ export default function AdminOrdersPage() {
   };
 
   const statusMutation = useMutation({
-    mutationFn: async ({ orderId, status, note }: { orderId: string; status: string; note?: string }) => {
+    mutationFn: async ({
+      orderId,
+      status,
+      note,
+    }: {
+      orderId: string;
+      status: string;
+      note?: string;
+    }) => {
       return api.patch(`/orders/${orderId}/status`, { status, ...(note ? { note } : {}) }, headers);
     },
     onSuccess: (_data, variables) => {
@@ -77,7 +85,11 @@ export default function AdminOrdersPage() {
       invalidateOrders();
     },
     onError: (err) => {
-      addToast({ title: 'Status update failed', description: getErrorMessage(err), variant: 'destructive' });
+      addToast({
+        title: 'Status update failed',
+        description: getErrorMessage(err),
+        variant: 'destructive',
+      });
     },
   });
 
@@ -90,7 +102,11 @@ export default function AdminOrdersPage() {
       invalidateOrders();
     },
     onError: (err) => {
-      addToast({ title: 'Cancel failed', description: getErrorMessage(err), variant: 'destructive' });
+      addToast({
+        title: 'Cancel failed',
+        description: getErrorMessage(err),
+        variant: 'destructive',
+      });
     },
   });
 
@@ -181,12 +197,24 @@ export default function AdminOrdersPage() {
             <table className="w-full min-w-[720px]">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Order</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Date</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Total</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase">Actions</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Order
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Type
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Date
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Status
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Total
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -196,7 +224,9 @@ export default function AdminOrdersPage() {
                     order={order}
                     expanded={expandedOrderId === order.id}
                     onToggle={() =>
-                      setExpandedOrderId((current) => (current === order.id ? null : (order.id as string)))
+                      setExpandedOrderId((current) =>
+                        current === order.id ? null : (order.id as string),
+                      )
                     }
                     onStatusChange={(status, note) =>
                       statusMutation.mutate({ orderId: order.id as string, status, note })
@@ -245,11 +275,15 @@ function OrderRow({
         <td className="px-6 py-4 text-sm text-slate-600">{getOrderTypeLabel(order.type)}</td>
         <td className="px-6 py-4 text-sm text-slate-600">{formatDateTime(order.createdAt)}</td>
         <td className="px-6 py-4">
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(order.status)}`}>
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(order.status)}`}
+          >
             {getOrderStatusLabel(order.status)}
           </span>
         </td>
-        <td className="px-6 py-4 font-medium text-slate-900">{formatCurrency(order.totalAmount)}</td>
+        <td className="px-6 py-4 font-medium text-slate-900">
+          {formatCurrency(order.totalAmount)}
+        </td>
         <td className="px-6 py-4 text-right">
           <Button variant="ghost" size="sm" onClick={onToggle}>
             {expanded ? <EyeOff className="h-4 w-4 mr-1" /> : <Eye className="h-4 w-4 mr-1" />}
@@ -272,7 +306,9 @@ function OrderRow({
                     <dt className="text-slate-500">Tax</dt>
                     <dd className="text-slate-900">{formatCurrency(order.taxAmount)}</dd>
                     <dt className="text-slate-500">Total</dt>
-                    <dd className="font-semibold text-slate-900">{formatCurrency(order.totalAmount)}</dd>
+                    <dd className="font-semibold text-slate-900">
+                      {formatCurrency(order.totalAmount)}
+                    </dd>
                     {order.tableNumber && (
                       <>
                         <dt className="text-slate-500">Table</dt>
@@ -290,11 +326,16 @@ function OrderRow({
                     <h3 className="text-sm font-semibold text-slate-900 mb-2">Items</h3>
                     <div className="space-y-2">
                       {order.items.map((item, index) => (
-                        <div key={item.menuItemId || index} className="flex justify-between text-sm">
+                        <div
+                          key={item.menuItemId || index}
+                          className="flex justify-between text-sm"
+                        >
                           <span className="text-slate-700">
                             {item.quantity}x {item.menuItemName}
                           </span>
-                          <span className="font-medium text-slate-900">{formatCurrency(item.subtotal)}</span>
+                          <span className="font-medium text-slate-900">
+                            {formatCurrency(item.subtotal)}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -308,11 +349,18 @@ function OrderRow({
                     <h3 className="text-sm font-semibold text-slate-900 mb-2">Status History</h3>
                     <div className="space-y-2">
                       {order.statusHistory.map((history) => (
-                        <div key={history.id || `${history.status}-${history.createdAt}`} className="flex items-center gap-2 text-sm">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(history.status)}`}>
+                        <div
+                          key={history.id || `${history.status}-${history.createdAt}`}
+                          className="flex items-center gap-2 text-sm"
+                        >
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(history.status)}`}
+                          >
                             {getOrderStatusLabel(history.status)}
                           </span>
-                          <span className="text-slate-500">{formatDateTime(history.createdAt)}</span>
+                          <span className="text-slate-500">
+                            {formatDateTime(history.createdAt)}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -326,14 +374,21 @@ function OrderRow({
                       {nextStatuses
                         .filter((status) => status !== 'CANCELLED' && status !== 'REFUNDED')
                         .map((status) => (
-                          <Button key={status} size="sm" onClick={() => onStatusChange(status, note || undefined)} disabled={isWorking}>
+                          <Button
+                            key={status}
+                            size="sm"
+                            onClick={() => onStatusChange(status, note || undefined)}
+                            disabled={isWorking}
+                          >
                             <Check className="h-4 w-4 mr-1" />
                             {getOrderStatusLabel(status)}
                           </Button>
                         ))}
                     </div>
                     <div className="mt-3">
-                      <Label htmlFor={`note-${order.id}`} className="text-xs text-slate-500">Note (optional)</Label>
+                      <Label htmlFor={`note-${order.id}`} className="text-xs text-slate-500">
+                        Note (optional)
+                      </Label>
                       <Input
                         id={`note-${order.id}`}
                         value={note}

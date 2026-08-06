@@ -31,9 +31,36 @@ export default function HomePage() {
   };
 
   const sampleDishes = [
-    { id: 'm1', menuItemId: 'm1', name: 'Truffle Mushroom Burger', price: 14.99, menuItemName: 'Truffle Mushroom Burger', unitPrice: 14.99, selectedOptions: [], lineTotal: 14.99 },
-    { id: 'm2', menuItemId: 'm2', name: 'Artisan Margherita Pizza', price: 12.5, menuItemName: 'Artisan Margherita Pizza', unitPrice: 12.5, selectedOptions: [], lineTotal: 12.5 },
-    { id: 'm3', menuItemId: 'm3', name: 'Avocado Crunch Salad', price: 9.99, menuItemName: 'Avocado Crunch Salad', unitPrice: 9.99, selectedOptions: [], lineTotal: 9.99 },
+    {
+      id: 'm1',
+      menuItemId: 'm1',
+      name: 'Truffle Mushroom Burger',
+      price: 14.99,
+      menuItemName: 'Truffle Mushroom Burger',
+      unitPrice: 14.99,
+      selectedOptions: [],
+      lineTotal: 14.99,
+    },
+    {
+      id: 'm2',
+      menuItemId: 'm2',
+      name: 'Artisan Margherita Pizza',
+      price: 12.5,
+      menuItemName: 'Artisan Margherita Pizza',
+      unitPrice: 12.5,
+      selectedOptions: [],
+      lineTotal: 12.5,
+    },
+    {
+      id: 'm3',
+      menuItemId: 'm3',
+      name: 'Avocado Crunch Salad',
+      price: 9.99,
+      menuItemName: 'Avocado Crunch Salad',
+      unitPrice: 9.99,
+      selectedOptions: [],
+      lineTotal: 9.99,
+    },
   ];
 
   return (

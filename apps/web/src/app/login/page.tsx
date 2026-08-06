@@ -41,15 +41,26 @@ export default function LoginPage() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginForm) => {
-      return api.post<{ user: any; accessToken: string; refreshToken: string }>('/auth/login', data);
+      return api.post<{ user: any; accessToken: string; refreshToken: string }>(
+        '/auth/login',
+        data,
+      );
     },
     onSuccess: (response) => {
       login(response.user, response.accessToken, response.refreshToken);
-      addToast({ title: 'Welcome back!', description: `Signed in as ${response.user.email}`, variant: 'success' });
+      addToast({
+        title: 'Welcome back!',
+        description: `Signed in as ${response.user.email}`,
+        variant: 'success',
+      });
       router.push('/');
     },
     onError: (error) => {
-      addToast({ title: 'Login failed', description: error instanceof Error ? error.message : 'Unknown error', variant: 'destructive' });
+      addToast({
+        title: 'Login failed',
+        description: error instanceof Error ? error.message : 'Unknown error',
+        variant: 'destructive',
+      });
     },
   });
 
@@ -73,17 +84,26 @@ export default function LoginPage() {
             <div>
               <Label htmlFor="tenantId">Tenant ID</Label>
               <Input id="tenantId" {...register('tenantId')} placeholder="demo-gourmet" />
-              {errors.tenantId && <p className="text-red-600 text-sm mt-1">{errors.tenantId.message}</p>}
+              {errors.tenantId && (
+                <p className="text-red-600 text-sm mt-1">{errors.tenantId.message}</p>
+              )}
             </div>
             <div>
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" {...register('email')} placeholder="customer@example.com" />
+              <Input
+                id="email"
+                type="email"
+                {...register('email')}
+                placeholder="customer@example.com"
+              />
               {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>}
             </div>
             <div>
               <Label htmlFor="password">Password</Label>
               <Input id="password" type="password" {...register('password')} />
-              {errors.password && <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>}
+              {errors.password && (
+                <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>
+              )}
             </div>
             <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
               {loginMutation.isPending ? 'Signing in...' : 'Sign in'}

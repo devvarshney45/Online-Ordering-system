@@ -19,7 +19,9 @@ export function StorefrontFooter() {
             OmniRest SaaS Platform. Enterprise Online Ordering System.
           </p>
           <div className="flex gap-6 text-sm text-slate-600">
-            <Link href="/admin" className="hover:text-brand-600">Merchant Portal</Link>
+            <Link href="/admin" className="hover:text-brand-600">
+              Merchant Portal
+            </Link>
             <span className="text-slate-400">|</span>
             <span className="text-slate-400">v0.1.0</span>
           </div>

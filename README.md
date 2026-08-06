@@ -196,8 +196,20 @@ npm run format:check
 # Run TypeScript strict type checks across all workspaces
 npm run type-check
 
+# Run all Jest tests (API + Web)
+npm run test
+
 # Build shared packages and apps
 npm run build
+
+# Generate Prisma Client
+npm run prisma:generate --workspace=@restaurant-saas/api
+
+# Run database migrations (requires PostgreSQL)
+npm run prisma:migrate --workspace=@restaurant-saas/api
+
+# Seed database (requires PostgreSQL)
+npm run prisma:seed --workspace=@restaurant-saas/api
 ```
 
 ---

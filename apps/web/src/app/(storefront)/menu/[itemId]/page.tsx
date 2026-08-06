@@ -21,7 +21,9 @@ export default function MenuItemPage() {
   const item: any = (data as any)?.data;
   const addItem = useCartStore((state) => state.addItem);
   const [quantity, setQuantity] = useState(1);
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, { optionId: string; optionName: string; additionalPrice: number }>>({});
+  const [selectedOptions, setSelectedOptions] = useState<
+    Record<string, { optionId: string; optionName: string; additionalPrice: number }>
+  >({});
   const [notes, setNotes] = useState('');
   const [added, setAdded] = useState(false);
   const { addToast } = useToast();
@@ -59,7 +61,11 @@ export default function MenuItemPage() {
     });
 
     setAdded(true);
-    addToast({ title: 'Added to cart', description: `${quantity}x ${item.name}`, variant: 'success' });
+    addToast({
+      title: 'Added to cart',
+      description: `${quantity}x ${item.name}`,
+      variant: 'success',
+    });
     setTimeout(() => setAdded(false), 1500);
   };
 
@@ -98,7 +104,10 @@ export default function MenuItemPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
-        <Link href="/menu" className="inline-flex items-center text-sm text-slate-600 hover:text-slate-900 mb-6">
+        <Link
+          href="/menu"
+          className="inline-flex items-center text-sm text-slate-600 hover:text-slate-900 mb-6"
+        >
           <ArrowLeft className="h-4 w-4 mr-1" />
           Back to Menu
         </Link>
@@ -116,12 +125,8 @@ export default function MenuItemPage() {
 
           <div>
             <h1 className="text-2xl font-bold text-slate-900 mb-2">{item.name}</h1>
-            {item.sku && (
-              <p className="text-xs text-slate-500 mb-2">SKU: {item.sku}</p>
-            )}
-            {item.description && (
-              <p className="text-slate-600 mb-4">{item.description}</p>
-            )}
+            {item.sku && <p className="text-xs text-slate-500 mb-2">SKU: {item.sku}</p>}
+            {item.description && <p className="text-slate-600 mb-4">{item.description}</p>}
             <div className="flex items-center gap-4 mb-6">
               <span className="text-3xl font-bold text-brand-600">${basePrice.toFixed(2)}</span>
               {item.prepTimeMinutes && (
@@ -167,7 +172,9 @@ export default function MenuItemPage() {
                           key={option.id}
                           className={cn(
                             'flex items-center justify-between p-3 rounded-md border cursor-pointer transition-colors',
-                            isSelected ? 'border-brand-600 bg-brand-50' : 'border-slate-200 hover:border-slate-300',
+                            isSelected
+                              ? 'border-brand-600 bg-brand-50'
+                              : 'border-slate-200 hover:border-slate-300',
                             !option.isAvailable && 'opacity-50 cursor-not-allowed',
                           )}
                         >
@@ -190,12 +197,19 @@ export default function MenuItemPage() {
                               disabled={!option.isAvailable}
                               className="h-4 w-4 text-brand-600 focus:ring-brand-600"
                             />
-                            <span className={cn('text-sm', !option.isAvailable && 'line-through text-slate-400')}>
+                            <span
+                              className={cn(
+                                'text-sm',
+                                !option.isAvailable && 'line-through text-slate-400',
+                              )}
+                            >
                               {option.name}
                             </span>
                           </div>
                           {option.additionalPrice > 0 && (
-                            <span className="text-sm text-slate-600">+${Number(option.additionalPrice).toFixed(2)}</span>
+                            <span className="text-sm text-slate-600">
+                              +${Number(option.additionalPrice).toFixed(2)}
+                            </span>
                           )}
                         </label>
                       );
@@ -205,7 +219,9 @@ export default function MenuItemPage() {
               ))}
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Special Instructions</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Special Instructions
+                </label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
@@ -227,7 +243,9 @@ export default function MenuItemPage() {
                   size="lg"
                 >
                   {added ? (
-                    <><Check className="h-5 w-5 mr-2" /> Added to Cart</>
+                    <>
+                      <Check className="h-5 w-5 mr-2" /> Added to Cart
+                    </>
                   ) : (
                     `Add to Cart — $${lineTotal.toFixed(2)}`
                   )}

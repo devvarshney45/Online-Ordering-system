@@ -41,15 +41,26 @@ export default function AdminLoginPage() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginForm) => {
-      return api.post<{ user: any; accessToken: string; refreshToken: string }>('/auth/login', data);
+      return api.post<{ user: any; accessToken: string; refreshToken: string }>(
+        '/auth/login',
+        data,
+      );
     },
     onSuccess: (response) => {
       login(response.user, response.accessToken, response.refreshToken);
-      addToast({ title: 'Welcome back!', description: `Signed in as ${response.user.email}`, variant: 'success' });
+      addToast({
+        title: 'Welcome back!',
+        description: `Signed in as ${response.user.email}`,
+        variant: 'success',
+      });
       router.push('/admin');
     },
     onError: (error) => {
-      addToast({ title: 'Login failed', description: error instanceof Error ? error.message : 'Unknown error', variant: 'destructive' });
+      addToast({
+        title: 'Login failed',
+        description: error instanceof Error ? error.message : 'Unknown error',
+        variant: 'destructive',
+      });
     },
   });
 
@@ -71,19 +82,45 @@ export default function AdminLoginPage() {
         <div className="bg-slate-800 rounded-lg border border-slate-700 p-6 shadow-sm">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
-              <Label htmlFor="tenantId" className="text-slate-300">Tenant ID</Label>
-              <Input id="tenantId" {...register('tenantId')} placeholder="demo-gourmet" className="bg-slate-700 border-slate-600 text-white" />
-              {errors.tenantId && <p className="text-red-400 text-sm mt-1">{errors.tenantId.message}</p>}
+              <Label htmlFor="tenantId" className="text-slate-300">
+                Tenant ID
+              </Label>
+              <Input
+                id="tenantId"
+                {...register('tenantId')}
+                placeholder="demo-gourmet"
+                className="bg-slate-700 border-slate-600 text-white"
+              />
+              {errors.tenantId && (
+                <p className="text-red-400 text-sm mt-1">{errors.tenantId.message}</p>
+              )}
             </div>
             <div>
-              <Label htmlFor="email" className="text-slate-300">Email</Label>
-              <Input id="email" type="email" {...register('email')} placeholder="admin@example.com" className="bg-slate-700 border-slate-600 text-white" />
+              <Label htmlFor="email" className="text-slate-300">
+                Email
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                {...register('email')}
+                placeholder="admin@example.com"
+                className="bg-slate-700 border-slate-600 text-white"
+              />
               {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email.message}</p>}
             </div>
             <div>
-              <Label htmlFor="password" className="text-slate-300">Password</Label>
-              <Input id="password" type="password" {...register('password')} className="bg-slate-700 border-slate-600 text-white" />
-              {errors.password && <p className="text-red-400 text-sm mt-1">{errors.password.message}</p>}
+              <Label htmlFor="password" className="text-slate-300">
+                Password
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                {...register('password')}
+                className="bg-slate-700 border-slate-600 text-white"
+              />
+              {errors.password && (
+                <p className="text-red-400 text-sm mt-1">{errors.password.message}</p>
+              )}
             </div>
             <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
               {loginMutation.isPending ? 'Signing in...' : 'Sign in'}

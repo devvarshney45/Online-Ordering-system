@@ -64,7 +64,10 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
-        <Link href="/account/orders" className="inline-flex items-center text-sm text-slate-600 hover:text-slate-900 mb-6">
+        <Link
+          href="/account/orders"
+          className="inline-flex items-center text-sm text-slate-600 hover:text-slate-900 mb-6"
+        >
           ← Back to Orders
         </Link>
 
@@ -101,9 +104,14 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
               <h3 className="font-semibold text-slate-900 mb-3">Items</h3>
               <div className="space-y-3">
                 {order.items.map((item: any) => (
-                  <div key={item.id} className="flex justify-between items-start border-b border-slate-100 pb-2 last:border-0">
+                  <div
+                    key={item.id}
+                    className="flex justify-between items-start border-b border-slate-100 pb-2 last:border-0"
+                  >
                     <div>
-                      <p className="font-medium text-slate-900">{item.quantity}x {item.menuItemName}</p>
+                      <p className="font-medium text-slate-900">
+                        {item.quantity}x {item.menuItemName}
+                      </p>
                       {item.notes && <p className="text-xs text-slate-500 mt-1">{item.notes}</p>}
                     </div>
                     <span className="font-medium">${Number(item.subtotal).toFixed(2)}</span>
@@ -120,7 +128,9 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
                 {order.statusHistory.map((history: any) => (
                   <div key={history.id} className="flex items-center gap-3 text-sm">
                     <OrderStatusBadge status={history.status} />
-                    <span className="text-slate-500">{new Date(history.createdAt).toLocaleString()}</span>
+                    <span className="text-slate-500">
+                      {new Date(history.createdAt).toLocaleString()}
+                    </span>
                     {history.note && <span className="text-slate-600">— {history.note}</span>}
                   </div>
                 ))}

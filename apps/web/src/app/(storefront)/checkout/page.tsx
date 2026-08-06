@@ -21,12 +21,14 @@ const checkoutSchema = z.object({
   type: z.enum(['DINE_IN', 'TAKEAWAY', 'DELIVERY']),
   branchId: z.string().min(1, 'Branch is required'),
   tableNumber: z.string().optional(),
-  deliveryAddress: z.object({
-    street: z.string().min(5, 'Street address is required'),
-    city: z.string().min(2, 'City is required'),
-    postalCode: z.string().min(3, 'Postal code is required'),
-    instructions: z.string().optional(),
-  }).optional(),
+  deliveryAddress: z
+    .object({
+      street: z.string().min(5, 'Street address is required'),
+      city: z.string().min(2, 'City is required'),
+      postalCode: z.string().min(3, 'Postal code is required'),
+      instructions: z.string().optional(),
+    })
+    .optional(),
   notes: z.string().optional(),
 });
 
@@ -35,7 +37,8 @@ type CheckoutForm = z.infer<typeof checkoutSchema>;
 export default function CheckoutPage() {
   const router = useRouter();
   const { addToast } = useToast();
-  const { items, getSubtotal, getTax, getTotal, clearCart, tenantId, sessionId, branchId } = useCartStore();
+  const { items, getSubtotal, getTax, getTotal, clearCart, tenantId, sessionId, branchId } =
+    useCartStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
 
@@ -44,7 +47,9 @@ export default function CheckoutPage() {
   const { data: branchesData } = useQuery({
     queryKey: ['branches', tenantIdForQuery],
     queryFn: async () => {
-      return api.get<{ data: { id: string; name: string; code: string }[] }>(`/branches/tenant/${tenantIdForQuery}`);
+      return api.get<{ data: { id: string; name: string; code: string }[] }>(
+        `/branches/tenant/${tenantIdForQuery}`,
+      );
     },
   });
   const branches: { id: string; name: string; code: string }[] = (branchesData as any)?.data || [];
@@ -72,7 +77,11 @@ export default function CheckoutPage() {
 
   const onSubmit = async (data: CheckoutForm) => {
     if (items.length === 0) {
-      addToast({ title: 'Cart is empty', description: 'Add items before checkout', variant: 'destructive' });
+      addToast({
+        title: 'Cart is empty',
+        description: 'Add items before checkout',
+        variant: 'destructive',
+      });
       return;
     }
 
@@ -101,9 +110,17 @@ export default function CheckoutPage() {
 
       setOrderId(response.id);
       clearCart();
-      addToast({ title: 'Order placed successfully!', description: `Order #${response.orderNumber}`, variant: 'success' });
+      addToast({
+        title: 'Order placed successfully!',
+        description: `Order #${response.orderNumber}`,
+        variant: 'success',
+      });
     } catch (error) {
-      addToast({ title: 'Order failed', description: error instanceof Error ? error.message : 'Unknown error', variant: 'destructive' });
+      addToast({
+        title: 'Order failed',
+        description: error instanceof Error ? error.message : 'Unknown error',
+        variant: 'destructive',
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -114,8 +131,18 @@ export default function CheckoutPage() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center max-w-md mx-auto px-4">
           <div className="bg-emerald-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-            <svg className="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            <svg
+              className="h-8 w-8 text-emerald-600"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M5 13l4 4L19 7"
+              />
             </svg>
           </div>
           <h1 className="text-2xl font-bold text-slate-900 mb-2">Order Confirmed!</h1>
@@ -125,7 +152,9 @@ export default function CheckoutPage() {
               <Button className="w-full">View Order</Button>
             </Link>
             <Link href="/menu">
-              <Button variant="outline" className="w-full">Continue Shopping</Button>
+              <Button variant="outline" className="w-full">
+                Continue Shopping
+              </Button>
             </Link>
           </div>
         </div>
@@ -166,10 +195,14 @@ export default function CheckoutPage() {
               >
                 <option value="">Select branch</option>
                 {branches.map((branch) => (
-                  <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>
+                  <option key={branch.id} value={branch.id}>
+                    {branch.name} ({branch.code})
+                  </option>
                 ))}
               </select>
-              {errors.branchId && <p className="text-red-600 text-sm mt-1">{errors.branchId.message}</p>}
+              {errors.branchId && (
+                <p className="text-red-600 text-sm mt-1">{errors.branchId.message}</p>
+              )}
             </div>
 
             {orderType === 'DINE_IN' && (
@@ -183,11 +216,19 @@ export default function CheckoutPage() {
               <div className="space-y-3">
                 <Label>Delivery Address</Label>
                 <Input {...register('deliveryAddress.street')} placeholder="Street address" />
-                {errors.deliveryAddress?.street && <p className="text-red-600 text-sm">{errors.deliveryAddress.street.message}</p>}
+                {errors.deliveryAddress?.street && (
+                  <p className="text-red-600 text-sm">{errors.deliveryAddress.street.message}</p>
+                )}
                 <Input {...register('deliveryAddress.city')} placeholder="City" />
-                {errors.deliveryAddress?.city && <p className="text-red-600 text-sm">{errors.deliveryAddress.city.message}</p>}
+                {errors.deliveryAddress?.city && (
+                  <p className="text-red-600 text-sm">{errors.deliveryAddress.city.message}</p>
+                )}
                 <Input {...register('deliveryAddress.postalCode')} placeholder="Postal Code" />
-                {errors.deliveryAddress?.postalCode && <p className="text-red-600 text-sm">{errors.deliveryAddress.postalCode.message}</p>}
+                {errors.deliveryAddress?.postalCode && (
+                  <p className="text-red-600 text-sm">
+                    {errors.deliveryAddress.postalCode.message}
+                  </p>
+                )}
               </div>
             )}
 
@@ -207,7 +248,9 @@ export default function CheckoutPage() {
             <div className="space-y-3 mb-4">
               {items.map((item) => (
                 <div key={item.id} className="flex justify-between text-sm">
-                  <span className="text-slate-600">{item.quantity}x {item.menuItemName}</span>
+                  <span className="text-slate-600">
+                    {item.quantity}x {item.menuItemName}
+                  </span>
                   <span className="font-medium">${item.lineTotal.toFixed(2)}</span>
                 </div>
               ))}

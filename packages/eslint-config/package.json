@@ -8,5 +8,11 @@
     "base.js",
     "next.js",
     "nest.js"
-  ]
+  ],
+  "scripts": {
+    "lint": "echo 'no-op: eslint config package'",
+    "type-check": "echo 'no-op: eslint config package'",
+    "build": "echo 'no-op: eslint config package'",
+    "test": "echo 'no-op: eslint config package'"
+  }
 }

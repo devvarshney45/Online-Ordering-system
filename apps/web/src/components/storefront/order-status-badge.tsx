@@ -17,7 +17,12 @@ const statusStyles: Record<string, string> = {
 
 export function OrderStatusBadge({ status }: { status: string }) {
   return (
-    <span className={cn('inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium', statusStyles[status] || 'bg-slate-100 text-slate-800')}>
+    <span
+      className={cn(
+        'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
+        statusStyles[status] || 'bg-slate-100 text-slate-800',
+      )}
+    >
       {status.replace(/_/g, ' ')}
     </span>
   );

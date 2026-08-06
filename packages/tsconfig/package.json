@@ -7,5 +7,11 @@
     "base.json",
     "nextjs.json",
     "nestjs.json"
-  ]
+  ],
+  "scripts": {
+    "lint": "echo 'no-op: tsconfig package'",
+    "type-check": "echo 'no-op: tsconfig package'",
+    "build": "echo 'no-op: tsconfig package'",
+    "test": "echo 'no-op: tsconfig package'"
+  }
 }
