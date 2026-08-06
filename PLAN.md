@@ -12,11 +12,15 @@
 - [x] Infrastructure suite: Dockerfiles, Nginx config, Kubernetes manifests, Terraform IaC, Prometheus, Grafana, ELK configuration.
 - [x] Local Git initialization with `main`, `develop`, and `feature/project-foundation` branches.
 
-## Phase 2: Domain Logic & Database Persistence (Next Phase)
+## Phase 2: Domain Logic & Database Persistence (Completed Core Auth & Models)
 
-- [ ] Database migration execution via Prisma ORM on PostgreSQL.
-- [ ] Authentication JWT & Multi-tenant RBAC Middleware implementation.
-- [ ] Full CRUD operations for Menu, Categories, and Modifiers.
+- [x] Prisma ORM core domain schema (Tenant, Branch, User, Role, CustomerProfile, MenuCategory, MenuItem, MenuItemOptionGroup, MenuItemOption, RefreshToken, AuditLog).
+- [x] Multi-tenant isolation using `tenantId`, UUID primary keys, Decimal price types, and soft deletes.
+- [x] NestJS Production Authentication module (Register, Login, Refresh token rotation, Logout, GET /api/auth/me).
+- [x] Password hashing with bcrypt, JWT Strategy, JwtAuthGuard, RolesGuard (RBAC), and CurrentUser decorator.
+- [x] Database seed script (`prisma/seed.ts`) with Demo Tenant, Branch, Admin, Manager, Kitchen, Driver, Customer users, and Menu hierarchy.
+- [x] Comprehensive Jest unit test suite covering Auth service, controller, and RolesGuard (14 passing tests).
+- [ ] Full CRUD operations for Menu, Categories, and Modifiers via API.
 - [ ] Cart state persistence & sync with Redis cache.
 
 ## Phase 3: Real-Time Kitchen Display System & Order Processing

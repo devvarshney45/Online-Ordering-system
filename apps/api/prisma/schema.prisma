@@ -7,10 +7,208 @@ generator client {
   provider = "prisma-client-js"
 }
 
+enum UserRole {
+  SUPER_ADMIN
+  TENANT_ADMIN
+  BRANCH_MANAGER
+  KITCHEN_STAFF
+  DELIVERY_DRIVER
+  CUSTOMER
+}
+
+enum RecordStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
 model SystemHealthCheck {
   id        String   @id @default(uuid())
   status    String   @default("HEALTHY")
   checkedAt DateTime @default(now())
 
   @@map("system_health_checks")
+}
+
+model Tenant {
+  id        String       @id @default(uuid())
+  name      String
+  slug      String       @unique
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  deletedAt DateTime?
+
+  branches         Branch[]
+  users            User[]
+  customerProfiles CustomerProfile[]
+  categories       MenuCategory[]
+  items            MenuItem[]
+  auditLogs        AuditLog[]
+
+  @@map("tenants")
+}
+
+model Branch {
+  id        String       @id @default(uuid())
+  tenantId  String
+  name      String
+  code      String
+  address   String
+  phone     String?
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  deletedAt DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  users  User[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@map("branches")
+}
+
+model User {
+  id           String       @id @default(uuid())
+  tenantId     String
+  branchId     String?
+  email        String
+  passwordHash String
+  firstName    String
+  lastName     String
+  role         UserRole     @default(CUSTOMER)
+  status       RecordStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  deletedAt    DateTime?
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch          Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  customerProfile CustomerProfile?
+  refreshTokens   RefreshToken[]
+  auditLogs       AuditLog[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+  @@index([email])
+  @@map("users")
+}
+
+model CustomerProfile {
+  id            String   @id @default(uuid())
+  tenantId      String
+  userId        String   @unique
+  phone         String?
+  loyaltyPoints Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("customer_profiles")
+}
+
+model MenuCategory {
+  id           String       @id @default(uuid())
+  tenantId     String
+  name         String
+  description  String?
+  displayOrder Int          @default(0)
+  status       RecordStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  deletedAt    DateTime?
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items  MenuItem[]
+
+  @@index([tenantId])
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id          String       @id @default(uuid())
+  tenantId    String
+  categoryId  String
+  name        String
+  description String?
+  price       Decimal      @db.Decimal(10, 2)
+  imageUrl    String?
+  isAvailable Boolean      @default(true)
+  status      RecordStatus @default(ACTIVE)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?
+
+  tenant       Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  category     MenuCategory          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  optionGroups MenuItemOptionGroup[]
+
+  @@index([tenantId])
+  @@index([categoryId])
+  @@map("menu_items")
+}
+
+model MenuItemOptionGroup {
+  id         String  @id @default(uuid())
+  menuItemId String
+  name       String
+  minSelect  Int     @default(0)
+  maxSelect  Int     @default(1)
+  isRequired Boolean @default(false)
+
+  menuItem MenuItem         @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  options  MenuItemOption[]
+
+  @@index([menuItemId])
+  @@map("menu_item_option_groups")
+}
+
+model MenuItemOption {
+  id              String  @id @default(uuid())
+  optionGroupId   String
+  name            String
+  additionalPrice Decimal @default(0.00) @db.Decimal(10, 2)
+  isAvailable     Boolean @default(true)
+
+  optionGroup MenuItemOptionGroup @relation(fields: [optionGroupId], references: [id], onDelete: Cascade)
+
+  @@index([optionGroupId])
+  @@map("menu_item_options")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String
+  expiresAt DateTime
+  isRevoked Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  tenantId  String
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@map("audit_logs")
 }

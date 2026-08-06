@@ -31,7 +31,7 @@
 
 | Module                     | NestJS Module Path                                                                                                    | Key Components / Features                |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| **1. Authentication**      | [apps/api/src/modules/auth](file:///c:/Users/Dell/Online-Ordering-system/apps/api/src/modules/auth)                   | JWT auth, Login & Register endpoints     |
+| **1. Authentication**      | [apps/api/src/modules/auth](file:///c:/Users/Dell/Online-Ordering-system/apps/api/src/modules/auth)                   | JWT Auth, Register (`POST /api/auth/register`), Login (`POST /api/auth/login`), Refresh token rotation (`POST /api/auth/refresh`), Logout (`POST /api/auth/logout`), Current user profile (`GET /api/auth/me`), Password hashing (bcryptjs), JwtAuthGuard, RolesGuard |
 | **2. Customers**           | [apps/api/src/modules/customers](file:///c:/Users/Dell/Online-Ordering-system/apps/api/src/modules/customers)         | Customer profile & loyalty balance query |
 | **3. Tenants/Restaurants** | [apps/api/src/modules/tenants](file:///c:/Users/Dell/Online-Ordering-system/apps/api/src/modules/tenants)             | Multi-tenant lookup by slug              |
 | **4. Branches**            | [apps/api/src/modules/branches](file:///c:/Users/Dell/Online-Ordering-system/apps/api/src/modules/branches)           | Branch listings per restaurant tenant    |

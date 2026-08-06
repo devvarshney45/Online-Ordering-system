@@ -8,6 +8,8 @@ import { PrismaService } from './common/prisma.service';
 import { RedisService } from './common/redis.service';
 import { validateEnvironment } from './common/env.validation';
 
+import { AuthModule } from './modules/auth/auth.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -15,6 +17,7 @@ import { validateEnvironment } from './common/env.validation';
       validate: validateEnvironment,
     }),
     EventEmitterModule.forRoot(),
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, RedisService],
