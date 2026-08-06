@@ -1,55 +1,126 @@
 'use client';
 
-export const dynamic = 'force-dynamic';
-
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useMemo, useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { OrderStatusBadge } from '@/components/storefront/order-status-badge';
-import { Search, Eye } from 'lucide-react';
-import Link from 'next/link';
-import { useAuthStore } from '@/store/useAuthStore';
+import { Search, Eye, EyeOff, Check, X, RefreshCw } from 'lucide-react';
+import { useAdminRequest } from '@/hooks/useAdminRequest';
+import { useToast } from '@/components/ui/toast';
+import {
+  canUpdateOrderStatus,
+  formatCurrency,
+  formatDateTime,
+  getErrorMessage,
+  getNextOrderStatuses,
+  getOrderStatusLabel,
+  getOrderStatusTone,
+  getOrderTypeLabel,
+  type AdminOrder,
+  type AdminOrderListResponse,
+} from '@/lib/admin';
 
 export default function AdminOrdersPage() {
-  const [statusFilter, setStatusFilter] = useState<string>('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const tenantId = 'demo-gourmet';
+  const { tenantId, headers } = useAdminRequest();
+  const queryClient = useQueryClient();
+  const { addToast } = useToast();
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['orders', tenantId, statusFilter],
+  const [statusFilter, setStatusFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+    queryKey: ['admin', 'orders', tenantId, statusFilter, typeFilter],
     queryFn: async () => {
       const params = new URLSearchParams();
       params.set('limit', '50');
       if (statusFilter) params.set('status', statusFilter);
-      return api.get<{ data: any[]; meta: { total: number } }>(`/orders?${params.toString()}`, {
-        'x-tenant-id': tenantId,
-        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
-      });
+      if (typeFilter) params.set('type', typeFilter);
+      return api.get<AdminOrderListResponse>(`/orders?${params.toString()}`, headers);
     },
+    enabled: Boolean(headers.Authorization),
   });
-  const orders: any[] = (data as any)?.data || [];
 
-  const filteredOrders = React.useMemo(() => {
+  const orders = useMemo<AdminOrder[]>(() => data?.data || [], [data]);
+  const total = data?.total || orders.length;
+
+  const filteredOrders = useMemo(() => {
     if (!searchQuery) return orders;
-    return orders.filter((order) =>
-      order.orderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      order.user?.email?.toLowerCase().includes(searchQuery.toLowerCase())
+    const q = searchQuery.toLowerCase();
+    return orders.filter(
+      (order) =>
+        order.orderNumber?.toLowerCase().includes(q) ||
+        order.user?.email?.toLowerCase().includes(q) ||
+        `${order.user?.firstName || ''} ${order.user?.lastName || ''}`.toLowerCase().includes(q),
     );
   }, [orders, searchQuery]);
 
+  const invalidateOrders = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin', 'orders', tenantId] });
+  };
+
+  const statusMutation = useMutation({
+    mutationFn: async ({ orderId, status, note }: { orderId: string; status: string; note?: string }) => {
+      return api.patch(`/orders/${orderId}/status`, { status, ...(note ? { note } : {}) }, headers);
+    },
+    onSuccess: (_data, variables) => {
+      addToast({
+        title: 'Order updated',
+        description: `#${variables.orderId.slice(0, 8)} → ${getOrderStatusLabel(variables.status)}`,
+        variant: 'success',
+      });
+      invalidateOrders();
+    },
+    onError: (err) => {
+      addToast({ title: 'Status update failed', description: getErrorMessage(err), variant: 'destructive' });
+    },
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      return api.delete(`/orders/${orderId}`, headers);
+    },
+    onSuccess: () => {
+      addToast({ title: 'Order cancelled', variant: 'success' });
+      invalidateOrders();
+    },
+    onError: (err) => {
+      addToast({ title: 'Cancel failed', description: getErrorMessage(err), variant: 'destructive' });
+    },
+  });
+
+  const handleCancel = (order: AdminOrder) => {
+    if (window.confirm(`Cancel order #${order.orderNumber}? This cannot be undone.`)) {
+      cancelMutation.mutate(order.id as string);
+    }
+  };
+
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold text-slate-900 mb-6">Orders</h1>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Orders</h1>
+          <p className="text-sm text-slate-500">
+            {total} order{total === 1 ? '' : 's'} · {orders.length} loaded
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+          <RefreshCw className={`h-4 w-4 mr-1 ${isFetching ? 'animate-spin' : ''}`} />
+          Refresh
+        </Button>
+      </div>
 
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input
             type="search"
-            placeholder="Search orders..."
+            placeholder="Search by order number, email or customer name..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-md border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
@@ -59,15 +130,29 @@ export default function AdminOrdersPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="px-3 py-2 rounded-md border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
+          aria-label="Filter by status"
         >
           <option value="">All Statuses</option>
           <option value="PENDING">Pending</option>
           <option value="CONFIRMED">Confirmed</option>
           <option value="PREPARING">Preparing</option>
           <option value="READY">Ready</option>
+          <option value="OUT_FOR_DELIVERY">Out for delivery</option>
           <option value="DELIVERED">Delivered</option>
           <option value="COMPLETED">Completed</option>
           <option value="CANCELLED">Cancelled</option>
+          <option value="REFUNDED">Refunded</option>
+        </select>
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+          className="px-3 py-2 rounded-md border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
+          aria-label="Filter by order type"
+        >
+          <option value="">All Types</option>
+          <option value="DINE_IN">Dine-in</option>
+          <option value="TAKEAWAY">Takeaway</option>
+          <option value="DELIVERY">Delivery</option>
         </select>
       </div>
 
@@ -78,16 +163,26 @@ export default function AdminOrdersPage() {
               <Skeleton key={i} className="h-16 w-full" />
             ))}
           </div>
-        ) : error ? (
-          <div className="p-6 text-center text-red-600">Failed to load orders</div>
+        ) : isError ? (
+          <div className="p-12 text-center">
+            <p className="text-red-600 mb-4">{getErrorMessage(error)}</p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Try again
+            </Button>
+          </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="p-12 text-center text-slate-500">No orders found</div>
+          <div className="p-12 text-center text-slate-500">
+            {searchQuery || statusFilter || typeFilter
+              ? 'No orders match your filters'
+              : 'No orders found'}
+          </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full min-w-[720px]">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Order</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Date</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">Total</th>
@@ -96,31 +191,19 @@ export default function AdminOrdersPage() {
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {filteredOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-slate-50">
-                    <td className="px-6 py-4">
-                      <div>
-                        <p className="font-medium text-slate-900">#{order.orderNumber}</p>
-                        <p className="text-sm text-slate-500">{order.branch?.name || 'N/A'}</p>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-slate-600">
-                      {new Date(order.createdAt).toLocaleString()}
-                    </td>
-                    <td className="px-6 py-4">
-                      <OrderStatusBadge status={order.status} />
-                    </td>
-                    <td className="px-6 py-4 font-medium text-slate-900">
-                      ${Number(order.totalAmount).toFixed(2)}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <Link href={`/orders/${order.id}`}>
-                        <Button variant="ghost" size="sm">
-                          <Eye className="h-4 w-4 mr-1" />
-                          View
-                        </Button>
-                      </Link>
-                    </td>
-                  </tr>
+                  <OrderRow
+                    key={order.id}
+                    order={order}
+                    expanded={expandedOrderId === order.id}
+                    onToggle={() =>
+                      setExpandedOrderId((current) => (current === order.id ? null : (order.id as string)))
+                    }
+                    onStatusChange={(status, note) =>
+                      statusMutation.mutate({ orderId: order.id as string, status, note })
+                    }
+                    onCancel={() => handleCancel(order)}
+                    isWorking={statusMutation.isPending || cancelMutation.isPending}
+                  />
                 ))}
               </tbody>
             </table>
@@ -128,5 +211,156 @@ export default function AdminOrdersPage() {
         )}
       </Card>
     </div>
+  );
+}
+
+function OrderRow({
+  order,
+  expanded,
+  onToggle,
+  onStatusChange,
+  onCancel,
+  isWorking,
+}: {
+  order: AdminOrder;
+  expanded: boolean;
+  onToggle: () => void;
+  onStatusChange: (status: string, note?: string) => void;
+  onCancel: () => void;
+  isWorking: boolean;
+}) {
+  const [note, setNote] = useState('');
+  const nextStatuses = getNextOrderStatuses(order.status);
+  const updatable = canUpdateOrderStatus(order.status);
+
+  return (
+    <>
+      <tr className="hover:bg-slate-50">
+        <td className="px-6 py-4">
+          <div>
+            <p className="font-medium text-slate-900">#{order.orderNumber}</p>
+            <p className="text-sm text-slate-500">{order.branch?.name || 'N/A'}</p>
+          </div>
+        </td>
+        <td className="px-6 py-4 text-sm text-slate-600">{getOrderTypeLabel(order.type)}</td>
+        <td className="px-6 py-4 text-sm text-slate-600">{formatDateTime(order.createdAt)}</td>
+        <td className="px-6 py-4">
+          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(order.status)}`}>
+            {getOrderStatusLabel(order.status)}
+          </span>
+        </td>
+        <td className="px-6 py-4 font-medium text-slate-900">{formatCurrency(order.totalAmount)}</td>
+        <td className="px-6 py-4 text-right">
+          <Button variant="ghost" size="sm" onClick={onToggle}>
+            {expanded ? <EyeOff className="h-4 w-4 mr-1" /> : <Eye className="h-4 w-4 mr-1" />}
+            {expanded ? 'Hide' : 'Details'}
+          </Button>
+        </td>
+      </tr>
+      {expanded && (
+        <tr>
+          <td colSpan={6} className="px-6 py-4 bg-slate-50/70">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900 mb-2">Order Details</h3>
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                    <dt className="text-slate-500">Payment</dt>
+                    <dd className="text-slate-900">{order.paymentStatus || '—'}</dd>
+                    <dt className="text-slate-500">Subtotal</dt>
+                    <dd className="text-slate-900">{formatCurrency(order.subtotal)}</dd>
+                    <dt className="text-slate-500">Tax</dt>
+                    <dd className="text-slate-900">{formatCurrency(order.taxAmount)}</dd>
+                    <dt className="text-slate-500">Total</dt>
+                    <dd className="font-semibold text-slate-900">{formatCurrency(order.totalAmount)}</dd>
+                    {order.tableNumber && (
+                      <>
+                        <dt className="text-slate-500">Table</dt>
+                        <dd className="text-slate-900">{order.tableNumber}</dd>
+                      </>
+                    )}
+                  </dl>
+                  {order.notes && (
+                    <p className="text-sm text-slate-600 mt-2">Note: {order.notes}</p>
+                  )}
+                </div>
+
+                {order.items && order.items.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 mb-2">Items</h3>
+                    <div className="space-y-2">
+                      {order.items.map((item, index) => (
+                        <div key={item.menuItemId || index} className="flex justify-between text-sm">
+                          <span className="text-slate-700">
+                            {item.quantity}x {item.menuItemName}
+                          </span>
+                          <span className="font-medium text-slate-900">{formatCurrency(item.subtotal)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-4">
+                {order.statusHistory && order.statusHistory.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 mb-2">Status History</h3>
+                    <div className="space-y-2">
+                      {order.statusHistory.map((history) => (
+                        <div key={history.id || `${history.status}-${history.createdAt}`} className="flex items-center gap-2 text-sm">
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(history.status)}`}>
+                            {getOrderStatusLabel(history.status)}
+                          </span>
+                          <span className="text-slate-500">{formatDateTime(history.createdAt)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {updatable && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 mb-2">Update Status</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {nextStatuses
+                        .filter((status) => status !== 'CANCELLED' && status !== 'REFUNDED')
+                        .map((status) => (
+                          <Button key={status} size="sm" onClick={() => onStatusChange(status, note || undefined)} disabled={isWorking}>
+                            <Check className="h-4 w-4 mr-1" />
+                            {getOrderStatusLabel(status)}
+                          </Button>
+                        ))}
+                    </div>
+                    <div className="mt-3">
+                      <Label htmlFor={`note-${order.id}`} className="text-xs text-slate-500">Note (optional)</Label>
+                      <Input
+                        id={`note-${order.id}`}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        placeholder="e.g. Customer requested extra sauce"
+                        className="mt-1"
+                      />
+                    </div>
+                    {nextStatuses.includes('CANCELLED') && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-3 text-red-600 border-red-200 hover:bg-red-50"
+                        onClick={onCancel}
+                        disabled={isWorking}
+                      >
+                        <X className="h-4 w-4 mr-1" />
+                        Cancel order
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
   );
 }

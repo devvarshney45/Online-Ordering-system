@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { Plus, Minus, Check, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
 export default function MenuItemPage() {
@@ -103,9 +104,9 @@ export default function MenuItemPage() {
         </Link>
 
         <div className="grid md:grid-cols-2 gap-8">
-          <div className="aspect-square rounded-lg overflow-hidden bg-slate-100">
+          <div className="aspect-square rounded-lg overflow-hidden bg-slate-100 relative">
             {item.imageUrl ? (
-              <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
+              <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
             ) : (
               <div className="h-full w-full flex items-center justify-center text-slate-400">
                 No image available

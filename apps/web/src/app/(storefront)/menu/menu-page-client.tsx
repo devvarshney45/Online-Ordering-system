@@ -35,7 +35,7 @@ export default function MenuPageClient() {
   }, [searchQuery, categoryFilter]);
 
   const { data: itemsData, isLoading: itemsLoading } = useQuery(getMenuItemsQueryOptions(tenantId, itemFilters));
-  const items: MenuItem[] = (itemsData as any)?.data || [];
+  const items = useMemo<MenuItem[]>(() => (itemsData as any)?.data || [], [itemsData]);
 
   const filteredItems = useMemo(() => {
     if (!dietaryFilters.vegetarian && !dietaryFilters.vegan && !dietaryFilters.glutenFree) {

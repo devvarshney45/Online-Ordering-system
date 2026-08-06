@@ -228,6 +228,8 @@ This monorepo follows standard Git flow conventions:
 | Payments              | ✅ Complete | Stripe mock, webhooks, unit tests                                                   |
 | Kitchen & Delivery    | ✅ Complete | Socket.IO KDS, driver OTP, BullMQ jobs                                              |
 | Notifications         | ✅ Complete | BullMQ worker, 7 event handlers                                                     |
+| Customer Storefront   | ✅ Complete | Menu browsing, cart, checkout, order tracking, customer auth                        |
+| Merchant Admin Portal | ✅ Complete | Dashboard analytics, order management, menu/category CRUD, branches, settings       |
 
 ## ✅ Validation Status
 
@@ -238,7 +240,8 @@ This monorepo follows standard Git flow conventions:
 | Prettier           | ✅ Pass    | Formatted and checked                 |
 | Build              | ✅ Pass    | API, Web, and Shared packages built   |
 | Prisma Generate    | ✅ Pass    | Client generated successfully         |
-| Jest Tests         | ✅ Pass    | 75 tests passing                      |
+| API Tests          | ✅ Pass    | 75 tests passing                      |
+| Web Tests          | ✅ Pass    | 15 tests passing                      |
 | Prisma Format      | ⚠️ Skipped | No DATABASE_URL in local environment  |
 | Prisma Validate    | ⚠️ Skipped | No DATABASE_URL in local environment  |
 | Database Migration | ⚠️ Skipped | Docker/PostgreSQL unavailable locally |

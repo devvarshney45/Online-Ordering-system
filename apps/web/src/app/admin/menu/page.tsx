@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -9,79 +9,131 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Plus, Edit, Trash2, GripVertical, ArrowLeft, Eye } from 'lucide-react';
-import { useAuthStore } from '@/store/useAuthStore';
+import {
+  Plus,
+  Edit,
+  Trash2,
+  ArrowLeft,
+  Eye,
+  ChevronUp,
+  ChevronDown,
+  RefreshCw,
+} from 'lucide-react';
+import { useAdminRequest } from '@/hooks/useAdminRequest';
 import { useToast } from '@/components/ui/toast';
+import { getErrorMessage, unwrapList } from '@/lib/admin';
+import { cn } from '@/lib/utils';
+
+interface MenuCategory {
+  id: string;
+  tenantId?: string;
+  name: string;
+  description?: string;
+  displayOrder?: number;
+  status?: string;
+}
+
+const CATEGORY_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
 
 export default function AdminMenuPage() {
-  const tenantId = 'demo-gourmet';
+  const { tenantId, headers } = useAdminRequest();
   const queryClient = useQueryClient();
   const { addToast } = useToast();
+
   const [isCreating, setIsCreating] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<any>(null);
+  const [editingCategory, setEditingCategory] = useState<MenuCategory | null>(null);
   const [categoryName, setCategoryName] = useState('');
   const [categoryDescription, setCategoryDescription] = useState('');
   const [categoryStatus, setCategoryStatus] = useState('ACTIVE');
 
-  const { data: categoriesData, isLoading } = useQuery({
-    queryKey: ['menu', 'categories', tenantId],
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+    queryKey: ['admin', 'menu', 'categories', tenantId],
     queryFn: async () => {
-      return api.get<{ data: any[] }>(`/menu/categories`, {
-        'x-tenant-id': tenantId,
-        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
-      });
+      return api.get<MenuCategory[] | { data: MenuCategory[] }>('/menu/categories', headers);
     },
+    enabled: Boolean(headers.Authorization),
   });
-  const categories: any[] = (categoriesData as any)?.data || [];
+
+  const categories = useMemo<MenuCategory[]>(() => unwrapList<MenuCategory>(data), [data]);
+
+  const invalidateCategories = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin', 'menu', 'categories', tenantId] });
+    queryClient.invalidateQueries({ queryKey: ['admin', 'menu', 'items', tenantId] });
+  };
 
   const createMutation = useMutation({
-    mutationFn: async (data: { name: string; description?: string; status: string }) => {
-      return api.post('/menu/categories', data, {
-        'x-tenant-id': tenantId,
-        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
-      });
+    mutationFn: async (payload: { name: string; description?: string; status: string }) => {
+      return api.post('/menu/categories', payload, headers);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['menu', 'categories', tenantId] });
+      invalidateCategories();
       setIsCreating(false);
       setCategoryName('');
       setCategoryDescription('');
+      setCategoryStatus('ACTIVE');
       addToast({ title: 'Category created', variant: 'success' });
+    },
+    onError: (err) => {
+      addToast({ title: 'Create failed', description: getErrorMessage(err), variant: 'destructive' });
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: { name?: string; description?: string; status?: string } }) => {
-      return api.patch(`/menu/categories/${id}`, data, {
-        'x-tenant-id': tenantId,
-        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
-      });
+    mutationFn: async ({ id, data: payload }: { id: string; data: Partial<Pick<MenuCategory, 'name' | 'description' | 'status'>> }) => {
+      return api.patch(`/menu/categories/${id}`, payload, headers);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['menu', 'categories', tenantId] });
+      invalidateCategories();
       setEditingCategory(null);
       addToast({ title: 'Category updated', variant: 'success' });
+    },
+    onError: (err) => {
+      addToast({ title: 'Update failed', description: getErrorMessage(err), variant: 'destructive' });
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return api.delete(`/menu/categories/${id}`, {
-        'x-tenant-id': tenantId,
-        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
-      });
+      return api.delete(`/menu/categories/${id}`, headers);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['menu', 'categories', tenantId] });
+      invalidateCategories();
       addToast({ title: 'Category deleted', variant: 'success' });
     },
+    onError: (err) => {
+      addToast({ title: 'Delete failed', description: getErrorMessage(err), variant: 'destructive' });
+    },
   });
+
+  const reorderMutation = useMutation({
+    mutationFn: async (ordered: MenuCategory[]) => {
+      return api.patch(
+        '/menu/categories/reorder',
+        { categoryOrders: ordered.map((category, index) => ({ id: category.id, displayOrder: index })) },
+        headers,
+      );
+    },
+    onSuccess: () => {
+      invalidateCategories();
+    },
+    onError: (err) => {
+      addToast({ title: 'Reorder failed', description: getErrorMessage(err), variant: 'destructive' });
+    },
+  });
+
+  const moveCategory = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= categories.length) return;
+    const reordered = [...categories];
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    reorderMutation.mutate(reordered);
+  };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     createMutation.mutate({
-      name: categoryName,
-      description: categoryDescription || undefined,
+      name: categoryName.trim(),
+      description: categoryDescription.trim() || undefined,
       status: categoryStatus,
     });
   };
@@ -92,18 +144,18 @@ export default function AdminMenuPage() {
     updateMutation.mutate({
       id: editingCategory.id,
       data: {
-        name: categoryName,
-        description: categoryDescription || undefined,
+        name: categoryName.trim(),
+        description: categoryDescription.trim() || undefined,
         status: categoryStatus,
       },
     });
   };
 
-  const startEdit = (category: any) => {
+  const startEdit = (category: MenuCategory) => {
     setEditingCategory(category);
     setCategoryName(category.name);
     setCategoryDescription(category.description || '');
-    setCategoryStatus(category.status);
+    setCategoryStatus(category.status || 'ACTIVE');
   };
 
   const cancelEdit = () => {
@@ -111,11 +163,18 @@ export default function AdminMenuPage() {
     setCategoryName('');
     setCategoryDescription('');
     setCategoryStatus('ACTIVE');
+    setIsCreating(false);
+  };
+
+  const handleDelete = (category: MenuCategory) => {
+    if (window.confirm(`Delete category "${category.name}"? Existing menu items will be kept but the category is removed.`)) {
+      deleteMutation.mutate(category.id);
+    }
   };
 
   return (
     <div className="p-6">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-4">
           <Link href="/admin">
             <Button variant="ghost" size="sm">
@@ -123,14 +182,23 @@ export default function AdminMenuPage() {
               Back
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900">Menu Categories</h1>
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">Menu Categories</h1>
+            <p className="text-sm text-slate-500">Organize and reorder your menu structure</p>
+          </div>
         </div>
-        {!isCreating && !editingCategory && (
-          <Button onClick={() => setIsCreating(true)}>
-            <Plus className="h-4 w-4 mr-1" />
-            Add Category
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw className={`h-4 w-4 mr-1 ${isFetching ? 'animate-spin' : ''}`} />
+            Refresh
           </Button>
-        )}
+          {!isCreating && !editingCategory && (
+            <Button onClick={() => { setIsCreating(true); setEditingCategory(null); }}>
+              <Plus className="h-4 w-4 mr-1" />
+              Add Category
+            </Button>
+          )}
+        </div>
       </div>
 
       {(isCreating || editingCategory) && (
@@ -140,13 +208,13 @@ export default function AdminMenuPage() {
           </h2>
           <form onSubmit={editingCategory ? handleUpdate : handleCreate} className="space-y-4">
             <div>
-              <Label htmlFor="name">Name</Label>
-              <Input id="name" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} required />
+              <Label htmlFor="category-name">Name</Label>
+              <Input id="category-name" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} required />
             </div>
             <div>
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="category-description">Description</Label>
               <textarea
-                id="description"
+                id="category-description"
                 value={categoryDescription}
                 onChange={(e) => setCategoryDescription(e.target.value)}
                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
@@ -154,15 +222,18 @@ export default function AdminMenuPage() {
               />
             </div>
             <div>
-              <Label htmlFor="status">Status</Label>
+              <Label htmlFor="category-status">Status</Label>
               <select
-                id="status"
+                id="category-status"
                 value={categoryStatus}
                 onChange={(e) => setCategoryStatus(e.target.value)}
                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
-                <option value="ACTIVE">Active</option>
-                <option value="INACTIVE">Inactive</option>
+                {CATEGORY_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {status === 'ACTIVE' ? 'Active' : 'Inactive'}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="flex gap-3">
@@ -184,14 +255,44 @@ export default function AdminMenuPage() {
               <Skeleton key={i} className="h-12 w-full" />
             ))}
           </div>
+        ) : isError ? (
+          <div className="p-12 text-center">
+            <p className="text-red-600 mb-4">{getErrorMessage(error)}</p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Try again
+            </Button>
+          </div>
         ) : categories.length === 0 ? (
-          <div className="p-12 text-center text-slate-500">No categories found</div>
+          <div className="p-12 text-center">
+            <p className="text-slate-500 mb-4">No categories found</p>
+            <Button onClick={() => { setIsCreating(true); setEditingCategory(null); }}>
+              <Plus className="h-4 w-4 mr-1" />
+              Add your first category
+            </Button>
+          </div>
         ) : (
           <div className="divide-y divide-slate-200">
-            {categories.map((category) => (
-              <div key={category.id} className="p-4 flex items-center justify-between hover:bg-slate-50">
+            {categories.map((category, index) => (
+              <div key={category.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50">
                 <div className="flex items-center gap-3">
-                  <GripVertical className="h-5 w-5 text-slate-400" />
+                  <div className="flex flex-col">
+                    <button
+                      onClick={() => moveCategory(index, -1)}
+                      disabled={index === 0 || reorderMutation.isPending}
+                      className="text-slate-400 hover:text-brand-600 disabled:opacity-30"
+                      aria-label={`Move ${category.name} up`}
+                    >
+                      <ChevronUp className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => moveCategory(index, 1)}
+                      disabled={index === categories.length - 1 || reorderMutation.isPending}
+                      className="text-slate-400 hover:text-brand-600 disabled:opacity-30"
+                      aria-label={`Move ${category.name} down`}
+                    >
+                      <ChevronDown className="h-4 w-4" />
+                    </button>
+                  </div>
                   <div>
                     <p className="font-medium text-slate-900">{category.name}</p>
                     {category.description && (
@@ -199,9 +300,9 @@ export default function AdminMenuPage() {
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className={cn('inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium', category.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-800')}>
-                    {category.status}
+                    {category.status || 'ACTIVE'}
                   </span>
                   <Link href={`/admin/menu/items?categoryId=${category.id}`}>
                     <Button variant="ghost" size="sm">
@@ -209,10 +310,10 @@ export default function AdminMenuPage() {
                       Items
                     </Button>
                   </Link>
-                  <Button variant="ghost" size="sm" onClick={() => startEdit(category)}>
+                  <Button variant="ghost" size="sm" onClick={() => startEdit(category)} aria-label={`Edit ${category.name}`}>
                     <Edit className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => deleteMutation.mutate(category.id)}>
+                  <Button variant="ghost" size="sm" onClick={() => handleDelete(category)} aria-label={`Delete ${category.name}`}>
                     <Trash2 className="h-4 w-4 text-red-600" />
                   </Button>
                 </div>
@@ -223,8 +324,4 @@ export default function AdminMenuPage() {
       </Card>
     </div>
   );
-}
-
-function cn(...classes: (string | undefined | false)[]) {
-  return classes.filter(Boolean).join(' ');
 }

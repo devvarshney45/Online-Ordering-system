@@ -34,4 +34,4 @@
 ## Phase 4: Customer Mobile View & Multi-Tenant Merchant Portal
 
 - [x] Responsive multi-tenant storefront UI for customer ordering (menu browsing with search/filters, item customizations, cart, checkout, order success, order tracking, customer auth, and shared storefront header/footer).
-- [ ] Merchant admin portal analytics, menu editor, and branch config UI.
+- [x] Merchant admin portal analytics, menu editor, and branch config UI (dashboard with charts, order management with status transitions, menu category/item CRUD, branch listing, settings, protected layout, and admin auth).

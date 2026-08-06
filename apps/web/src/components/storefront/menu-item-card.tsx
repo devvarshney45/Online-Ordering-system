@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { MenuItem } from '@/lib/api';
 import { useCartStore } from '@/store/useCartStore';
 import { Button } from '@/components/ui/button';
@@ -34,11 +35,12 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
       !item.isAvailable && 'opacity-60',
     )}>
       {item.imageUrl && (
-        <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-          <img
+        <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative">
+          <Image
             src={item.imageUrl}
             alt={item.name}
-            className="h-full w-full object-cover"
+            fill
+            className="object-cover"
           />
         </div>
       )}
