@@ -75,9 +75,7 @@ export class OrdersService {
 
     for (const item of dto.items) {
       if (!menuItemMap.has(item.menuItemId)) {
-        throw new NotFoundException(
-          `Menu item ${item.menuItemId} is not available at this branch`,
-        );
+        throw new NotFoundException(`Menu item ${item.menuItemId} is not available at this branch`);
       }
     }
 
@@ -139,7 +137,9 @@ export class OrdersService {
         await this.cartRepo.clearCart(tenantId, dto.cartSessionId);
       } catch (err) {
         // Non-fatal: cart clear failure should not roll back order
-        this.logger.warn(`Cart clear failed for session ${dto.cartSessionId}: ${(err as Error).message}`);
+        this.logger.warn(
+          `Cart clear failed for session ${dto.cartSessionId}: ${(err as Error).message}`,
+        );
       }
     }
 
@@ -270,9 +270,7 @@ export class OrdersService {
     // Only cancellable from PENDING or CONFIRMED
     const cancellable: OrderStatus[] = [OrderStatus.PENDING, OrderStatus.CONFIRMED];
     if (!cancellable.includes(order.status)) {
-      throw new BadRequestException(
-        `Order cannot be cancelled when status is ${order.status}`,
-      );
+      throw new BadRequestException(`Order cannot be cancelled when status is ${order.status}`);
     }
 
     const updated = await this.ordersRepo.updateStatus(

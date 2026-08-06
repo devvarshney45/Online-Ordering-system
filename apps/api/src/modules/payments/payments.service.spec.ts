@@ -143,9 +143,9 @@ describe('PaymentsService', () => {
         stripePaymentIntentId: 'pi_other_intent',
       });
 
-      await expect(
-        service.confirmPayment(tenantId, { orderId, paymentIntentId }),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.confirmPayment(tenantId, { orderId, paymentIntentId })).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 

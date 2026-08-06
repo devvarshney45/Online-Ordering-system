@@ -10,14 +10,7 @@ import {
   Query,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiHeader,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiHeader, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CartService } from './cart.service';
 import { AddCartItemDto, UpdateCartItemDto, CartResponseDto } from './dto/cart.dto';
 import { CurrentUser, JwtPayload } from '../../common/decorators/current-user.decorator';
@@ -45,7 +38,11 @@ export class CartController {
   @Get()
   @ApiOperation({ summary: 'Get active cart', description: 'Returns cart contents and totals' })
   @ApiResponse({ status: 200, description: 'Cart retrieved successfully', type: CartResponseDto })
-  @ApiQuery({ name: 'branchId', required: false, description: 'Branch context for item availability' })
+  @ApiQuery({
+    name: 'branchId',
+    required: false,
+    description: 'Branch context for item availability',
+  })
   async getCart(
     @Headers('x-tenant-id') tenantIdHeader: string,
     @Headers('x-session-id') sessionId: string,
@@ -61,7 +58,10 @@ export class CartController {
    * Add a menu item to the cart.
    */
   @Post('items')
-  @ApiOperation({ summary: 'Add item to cart', description: 'Validates availability and adds item with option customizations' })
+  @ApiOperation({
+    summary: 'Add item to cart',
+    description: 'Validates availability and adds item with option customizations',
+  })
   @ApiResponse({ status: 201, description: 'Item added successfully', type: CartResponseDto })
   @ApiResponse({ status: 400, description: 'Item unavailable or invalid options' })
   @ApiResponse({ status: 404, description: 'Menu item not found' })
@@ -82,7 +82,10 @@ export class CartController {
    * Setting quantity to 0 removes the item.
    */
   @Patch('items/:itemId')
-  @ApiOperation({ summary: 'Update cart item', description: 'Update quantity or options. Set quantity=0 to remove.' })
+  @ApiOperation({
+    summary: 'Update cart item',
+    description: 'Update quantity or options. Set quantity=0 to remove.',
+  })
   @ApiParam({ name: 'itemId', description: 'Cart item ID' })
   @ApiResponse({ status: 200, description: 'Cart item updated', type: CartResponseDto })
   @ApiResponse({ status: 404, description: 'Cart item not found in session' })

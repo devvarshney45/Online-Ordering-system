@@ -25,7 +25,12 @@ export class KitchenController {
   constructor(private readonly kitchenService: KitchenService) {}
 
   @Get('tickets/:branchId')
-  @Roles(UserRole.SUPER_ADMIN, UserRole.TENANT_ADMIN, UserRole.BRANCH_MANAGER, UserRole.KITCHEN_STAFF)
+  @Roles(
+    UserRole.SUPER_ADMIN,
+    UserRole.TENANT_ADMIN,
+    UserRole.BRANCH_MANAGER,
+    UserRole.KITCHEN_STAFF,
+  )
   @ApiOperation({ summary: 'Get active kitchen display system tickets for branch' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
   @ApiResponse({ status: 200, description: 'Active tickets returned', type: [KitchenTicketDto] })
@@ -40,7 +45,12 @@ export class KitchenController {
   }
 
   @Patch('tickets/:orderId/status')
-  @Roles(UserRole.SUPER_ADMIN, UserRole.TENANT_ADMIN, UserRole.BRANCH_MANAGER, UserRole.KITCHEN_STAFF)
+  @Roles(
+    UserRole.SUPER_ADMIN,
+    UserRole.TENANT_ADMIN,
+    UserRole.BRANCH_MANAGER,
+    UserRole.KITCHEN_STAFF,
+  )
   @ApiOperation({ summary: 'Update status of a kitchen display ticket' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
   @ApiResponse({ status: 200, description: 'Ticket status updated successfully' })

@@ -162,10 +162,11 @@ describe('OrdersService', () => {
       prisma.branch.findFirst = jest.fn().mockResolvedValue(null);
 
       await expect(
-        service.createOrder(
-          tenantId,
-          { branchId, type: OrderType.TAKEAWAY, items: [{ menuItemId, quantity: 1 }] } as never,
-        ),
+        service.createOrder(tenantId, {
+          branchId,
+          type: OrderType.TAKEAWAY,
+          items: [{ menuItemId, quantity: 1 }],
+        } as never),
       ).rejects.toThrow(NotFoundException);
     });
 
@@ -173,10 +174,11 @@ describe('OrdersService', () => {
       prisma.branch.findFirst = jest.fn().mockResolvedValue(mockBranch);
 
       await expect(
-        service.createOrder(
-          tenantId,
-          { branchId, type: OrderType.DELIVERY, items: [{ menuItemId, quantity: 1 }] } as never,
-        ),
+        service.createOrder(tenantId, {
+          branchId,
+          type: OrderType.DELIVERY,
+          items: [{ menuItemId, quantity: 1 }],
+        } as never),
       ).rejects.toThrow(BadRequestException);
     });
 
@@ -185,10 +187,11 @@ describe('OrdersService', () => {
       prisma.menuItem.findMany = jest.fn().mockResolvedValue([]); // item not found
 
       await expect(
-        service.createOrder(
-          tenantId,
-          { branchId, type: OrderType.TAKEAWAY, items: [{ menuItemId, quantity: 1 }] } as never,
-        ),
+        service.createOrder(tenantId, {
+          branchId,
+          type: OrderType.TAKEAWAY,
+          items: [{ menuItemId, quantity: 1 }],
+        } as never),
       ).rejects.toThrow(NotFoundException);
     });
   });
@@ -240,12 +243,7 @@ describe('OrdersService', () => {
       ordersRepo.findById.mockResolvedValue(mockOrder as never);
 
       await expect(
-        service.updateOrderStatus(
-          tenantId,
-          orderId,
-          { status: OrderStatus.DELIVERED },
-          userId,
-        ),
+        service.updateOrderStatus(tenantId, orderId, { status: OrderStatus.DELIVERED }, userId),
       ).rejects.toThrow(BadRequestException);
     });
   });

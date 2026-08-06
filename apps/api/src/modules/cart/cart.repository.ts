@@ -193,7 +193,12 @@ export class CartRepository {
       const client = this.redis.getClient();
       if (!client || client.status !== 'ready') return;
 
-      await client.set(this.cacheKey(tenantId, sessionId), JSON.stringify(data), 'EX', CART_TTL_SECONDS);
+      await client.set(
+        this.cacheKey(tenantId, sessionId),
+        JSON.stringify(data),
+        'EX',
+        CART_TTL_SECONDS,
+      );
     } catch (err) {
       this.logger.warn(`Cache write failed: ${(err as Error).message}`);
     }

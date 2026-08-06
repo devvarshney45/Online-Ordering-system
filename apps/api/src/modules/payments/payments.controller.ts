@@ -30,7 +30,11 @@ export class PaymentsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create Stripe PaymentIntent for an order' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
-  @ApiResponse({ status: 201, description: 'PaymentIntent created successfully', type: PaymentResponseDto })
+  @ApiResponse({
+    status: 201,
+    description: 'PaymentIntent created successfully',
+    type: PaymentResponseDto,
+  })
   async createPaymentIntent(
     @Headers('x-tenant-id') tenantId: string,
     @Body() dto: CreatePaymentIntentDto,
@@ -47,10 +51,7 @@ export class PaymentsController {
   @ApiOperation({ summary: 'Confirm payment for an order' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
   @ApiResponse({ status: 200, description: 'Payment confirmed successfully' })
-  async confirmPayment(
-    @Headers('x-tenant-id') tenantId: string,
-    @Body() dto: ConfirmPaymentDto,
-  ) {
+  async confirmPayment(@Headers('x-tenant-id') tenantId: string, @Body() dto: ConfirmPaymentDto) {
     if (!tenantId) {
       throw new BadRequestException('x-tenant-id header is required');
     }

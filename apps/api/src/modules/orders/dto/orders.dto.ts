@@ -97,7 +97,10 @@ export class CreateOrderDto {
   @IsString()
   tableNumber?: string;
 
-  @ApiPropertyOptional({ description: 'Delivery address (required for DELIVERY orders)', type: DeliveryAddressDto })
+  @ApiPropertyOptional({
+    description: 'Delivery address (required for DELIVERY orders)',
+    type: DeliveryAddressDto,
+  })
   @IsOptional()
   @IsObject()
   @ValidateNested()

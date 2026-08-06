@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../../common/prisma.service';
@@ -26,9 +21,12 @@ export class PaymentsService {
     private readonly eventEmitter: EventEmitter2,
   ) {
     const stripeKey = this.configService.get<string>('STRIPE_SECRET_KEY');
-    this.isMock = !stripeKey || stripeKey.startsWith('mock_') || stripeKey === 'sk_test_placeholder';
+    this.isMock =
+      !stripeKey || stripeKey.startsWith('mock_') || stripeKey === 'sk_test_placeholder';
     if (this.isMock) {
-      this.logger.log('PaymentsService running in MOCK mode (Stripe API key not provided or test placeholder)');
+      this.logger.log(
+        'PaymentsService running in MOCK mode (Stripe API key not provided or test placeholder)',
+      );
     }
   }
 
@@ -97,9 +95,7 @@ export class PaymentsService {
     }
 
     if (order.stripePaymentIntentId && order.stripePaymentIntentId !== dto.paymentIntentId) {
-      throw new BadRequestException(
-        `PaymentIntent ID mismatch for order ${dto.orderId}`,
-      );
+      throw new BadRequestException(`PaymentIntent ID mismatch for order ${dto.orderId}`);
     }
 
     const newOrderStatus =
@@ -235,7 +231,11 @@ export class PaymentsService {
   async getOrderPaymentStatus(
     tenantId: string,
     orderId: string,
-  ): Promise<{ orderId: string; paymentStatus: PaymentStatus; stripePaymentIntentId: string | null }> {
+  ): Promise<{
+    orderId: string;
+    paymentStatus: PaymentStatus;
+    stripePaymentIntentId: string | null;
+  }> {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId, tenantId },
       select: { id: true, paymentStatus: true, stripePaymentIntentId: true },

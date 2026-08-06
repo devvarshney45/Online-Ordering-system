@@ -47,10 +47,7 @@ export class KitchenGateway implements OnGatewayConnection, OnGatewayDisconnect 
   }
 
   @SubscribeMessage('join_branch')
-  handleJoinBranch(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() payload: JoinBranchPayload,
-  ) {
+  handleJoinBranch(@ConnectedSocket() client: Socket, @MessageBody() payload: JoinBranchPayload) {
     if (!payload?.branchId) {
       return { status: 'error', message: 'branchId is required' };
     }
@@ -107,7 +104,12 @@ export class KitchenGateway implements OnGatewayConnection, OnGatewayDisconnect 
    * Listen to domain event 'order.created' and notify branch KDS subscribers in real-time
    */
   @OnEvent('order.created')
-  handleOrderCreatedEvent(payload: { tenantId: string; orderId: string; orderNumber: string; branchId?: string }) {
+  handleOrderCreatedEvent(payload: {
+    tenantId: string;
+    orderId: string;
+    orderNumber: string;
+    branchId?: string;
+  }) {
     this.logger.log(`Domain Event order.created received for order ${payload.orderNumber}`);
     if (payload.branchId) {
       this.server.to(`branch:${payload.branchId}`).emit('order_created', payload);

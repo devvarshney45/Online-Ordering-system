@@ -3,12 +3,19 @@ import { IsString, IsNotEmpty, IsEnum, IsOptional } from 'class-validator';
 import { OrderStatus } from '@prisma/client';
 
 export class UpdateTicketStatusDto {
-  @ApiProperty({ enum: OrderStatus, description: 'New order status for kitchen ticket', example: OrderStatus.PREPARING })
+  @ApiProperty({
+    enum: OrderStatus,
+    description: 'New order status for kitchen ticket',
+    example: OrderStatus.PREPARING,
+  })
   @IsEnum(OrderStatus)
   @IsNotEmpty()
   status!: OrderStatus;
 
-  @ApiPropertyOptional({ description: 'Optional kitchen staff note', example: 'Started grilling burgers' })
+  @ApiPropertyOptional({
+    description: 'Optional kitchen staff note',
+    example: 'Started grilling burgers',
+  })
   @IsString()
   @IsOptional()
   note?: string;

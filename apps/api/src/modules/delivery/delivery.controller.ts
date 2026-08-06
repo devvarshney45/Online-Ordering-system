@@ -46,10 +46,7 @@ export class DeliveryController {
   @ApiOperation({ summary: 'Get active assigned deliveries for logged-in driver' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
   @ApiResponse({ status: 200, description: 'Assigned active deliveries list' })
-  async getMyDeliveries(
-    @Headers('x-tenant-id') tenantId: string,
-    @CurrentUser() user: JwtPayload,
-  ) {
+  async getMyDeliveries(@Headers('x-tenant-id') tenantId: string, @CurrentUser() user: JwtPayload) {
     if (!tenantId) {
       throw new BadRequestException('x-tenant-id header is required');
     }

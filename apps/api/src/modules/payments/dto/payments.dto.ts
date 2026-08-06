@@ -2,12 +2,19 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class CreatePaymentIntentDto {
-  @ApiProperty({ description: 'Order UUID to pay for', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiProperty({
+    description: 'Order UUID to pay for',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsString()
   @IsNotEmpty()
   orderId!: string;
 
-  @ApiPropertyOptional({ description: 'Currency code (defaults to USD)', example: 'USD', default: 'USD' })
+  @ApiPropertyOptional({
+    description: 'Currency code (defaults to USD)',
+    example: 'USD',
+    default: 'USD',
+  })
   @IsString()
   @IsOptional()
   currency?: string;

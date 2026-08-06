@@ -2,7 +2,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, Length } from 'class-validator';
 
 export class AssignDriverDto {
-  @ApiProperty({ description: 'User UUID of the assigned delivery driver', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiProperty({
+    description: 'User UUID of the assigned delivery driver',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsString()
   @IsNotEmpty()
   driverId!: string;

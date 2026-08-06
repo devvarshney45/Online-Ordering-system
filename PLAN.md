@@ -28,7 +28,7 @@
 
 - [x] Socket.IO room subscriptions per branch for Kitchen Display Systems, KDS ticket management, elapsed time tracking, and real-time domain event broadcasting.
 - [x] Delivery workflow with driver assignment, 6-digit OTP verification, and order completion.
-- [ ] BullMQ background worker queue processing for order status notifications.
+- [x] BullMQ background worker queue processing for order status notifications with 7 domain event handlers.
 - [x] Stripe Payment Gateway integration & mock test provider (PaymentIntent creation, manual confirmation, webhook handling for succeeded/failed events, and state machine updates).
 
 ## Phase 4: Customer Mobile View & Multi-Tenant Merchant Portal

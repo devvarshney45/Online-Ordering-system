@@ -43,7 +43,8 @@ export class OrdersController {
   @Post()
   @ApiOperation({
     summary: 'Place a new order',
-    description: 'Creates an order for the tenant. Automatically clears cart if cartSessionId provided.',
+    description:
+      'Creates an order for the tenant. Automatically clears cart if cartSessionId provided.',
   })
   @ApiResponse({ status: 201, description: 'Order created successfully' })
   @ApiResponse({ status: 400, description: 'Validation error or unavailable item' })
@@ -70,7 +71,10 @@ export class OrdersController {
     UserRole.KITCHEN_STAFF,
     UserRole.CUSTOMER,
   )
-  @ApiOperation({ summary: 'List orders', description: 'Paginated list. Customers see only their own orders.' })
+  @ApiOperation({
+    summary: 'List orders',
+    description: 'Paginated list. Customers see only their own orders.',
+  })
   @ApiResponse({ status: 200, description: 'Orders list returned' })
   async listOrders(
     @Headers('x-tenant-id') tenantIdHeader: string,
@@ -134,15 +138,11 @@ export class OrdersController {
    * Cancel an order (customer or manager).
    */
   @Delete(':id')
-  @Roles(
-    UserRole.SUPER_ADMIN,
-    UserRole.TENANT_ADMIN,
-    UserRole.BRANCH_MANAGER,
-    UserRole.CUSTOMER,
-  )
+  @Roles(UserRole.SUPER_ADMIN, UserRole.TENANT_ADMIN, UserRole.BRANCH_MANAGER, UserRole.CUSTOMER)
   @ApiOperation({
     summary: 'Cancel an order',
-    description: 'Only allowed for PENDING or CONFIRMED orders. Customers can only cancel their own.',
+    description:
+      'Only allowed for PENDING or CONFIRMED orders. Customers can only cancel their own.',
   })
   @ApiParam({ name: 'id', description: 'Order UUID' })
   @ApiResponse({ status: 200, description: 'Order cancelled' })

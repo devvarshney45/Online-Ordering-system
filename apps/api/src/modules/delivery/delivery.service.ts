@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../../common/prisma.service';
 import { OrdersService } from '../orders/orders.service';
@@ -50,14 +45,10 @@ export class DeliveryService {
     this.otpStore.set(orderId, otp);
 
     // Update order status to OUT_FOR_DELIVERY
-    const updatedOrder = await this.ordersService.updateOrderStatus(
-      tenantId,
-      orderId,
-      {
-        status: OrderStatus.OUT_FOR_DELIVERY,
-        note: `Driver ${driver.firstName} ${driver.lastName} assigned. OTP generated.`,
-      },
-    );
+    const updatedOrder = await this.ordersService.updateOrderStatus(tenantId, orderId, {
+      status: OrderStatus.OUT_FOR_DELIVERY,
+      note: `Driver ${driver.firstName} ${driver.lastName} assigned. OTP generated.`,
+    });
 
     this.eventEmitter.emit('order.delivery.assigned', {
       tenantId,
@@ -81,10 +72,7 @@ export class DeliveryService {
 
   async getDriverDeliveries(tenantId: string, driverId: string) {
     this.logger.log(`Fetching active deliveries for driver ${driverId}`);
-    const activeStatuses: OrderStatus[] = [
-      OrderStatus.READY,
-      OrderStatus.OUT_FOR_DELIVERY,
-    ];
+    const activeStatuses: OrderStatus[] = [OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY];
 
     const orders = await this.prisma.order.findMany({
       where: {
