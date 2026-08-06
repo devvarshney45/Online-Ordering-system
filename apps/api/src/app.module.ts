@@ -10,6 +10,8 @@ import { validateEnvironment } from './common/env.validation';
 
 import { AuthModule } from './modules/auth/auth.module';
 import { MenuModule } from './modules/menu/menu.module';
+import { CartModule } from './modules/cart/cart.module';
+import { OrdersModule } from './modules/orders/orders.module';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { MenuModule } from './modules/menu/menu.module';
     EventEmitterModule.forRoot(),
     AuthModule,
     MenuModule,
+    CartModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, RedisService],

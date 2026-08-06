@@ -1,0 +1,158 @@
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsUUID,
+  IsArray,
+  IsInt,
+  ValidateNested,
+  IsNotEmpty,
+  Min,
+  IsObject,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { OrderType, OrderStatus } from '@prisma/client';
+
+export class OrderItemOptionDto {
+  @ApiProperty()
+  @IsUUID()
+  optionGroupId!: string;
+
+  @ApiProperty()
+  @IsUUID()
+  optionId!: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  optionName!: string;
+
+  @ApiProperty()
+  additionalPrice!: number;
+}
+
+export class CreateOrderItemDto {
+  @ApiProperty({ description: 'Menu item ID' })
+  @IsUUID()
+  menuItemId!: string;
+
+  @ApiProperty({ minimum: 1 })
+  @IsInt()
+  @Min(1)
+  quantity!: number;
+
+  @ApiPropertyOptional({ type: [OrderItemOptionDto] })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemOptionDto)
+  selectedOptions?: OrderItemOptionDto[];
+
+  @ApiPropertyOptional({ description: 'Special instructions for this item' })
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}
+
+export class DeliveryAddressDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  street!: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  city!: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  postalCode!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  instructions?: string;
+}
+
+export class CreateOrderDto {
+  @ApiProperty({ description: 'Branch ID for this order' })
+  @IsUUID()
+  branchId!: string;
+
+  @ApiProperty({ enum: OrderType, description: 'Order type: DINE_IN, TAKEAWAY, or DELIVERY' })
+  @IsEnum(OrderType)
+  type!: OrderType;
+
+  @ApiProperty({ description: 'Order line items', type: [CreateOrderItemDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateOrderItemDto)
+  items!: CreateOrderItemDto[];
+
+  @ApiPropertyOptional({ description: 'Table number for dine-in orders' })
+  @IsOptional()
+  @IsString()
+  tableNumber?: string;
+
+  @ApiPropertyOptional({ description: 'Delivery address (required for DELIVERY orders)', type: DeliveryAddressDto })
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => DeliveryAddressDto)
+  deliveryAddress?: DeliveryAddressDto;
+
+  @ApiPropertyOptional({ description: 'Optional order-level notes' })
+  @IsOptional()
+  @IsString()
+  notes?: string;
+
+  @ApiPropertyOptional({ description: 'Cart session ID to clear after order placement' })
+  @IsOptional()
+  @IsString()
+  cartSessionId?: string;
+}
+
+export class UpdateOrderStatusDto {
+  @ApiProperty({ enum: OrderStatus, description: 'New order status' })
+  @IsEnum(OrderStatus)
+  status!: OrderStatus;
+
+  @ApiPropertyOptional({ description: 'Optional note about the status change' })
+  @IsOptional()
+  @IsString()
+  note?: string;
+}
+
+export class OrderFiltersDto {
+  @ApiPropertyOptional({ enum: OrderStatus })
+  @IsOptional()
+  @IsEnum(OrderStatus)
+  status?: OrderStatus;
+
+  @ApiPropertyOptional({ enum: OrderType })
+  @IsOptional()
+  @IsEnum(OrderType)
+  type?: OrderType;
+
+  @ApiPropertyOptional({ description: 'Branch ID filter' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ description: 'Results per page', default: 20 })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Type(() => Number)
+  limit?: number = 20;
+
+  @ApiPropertyOptional({ description: 'Page number', default: 1 })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Type(() => Number)
+  page?: number = 1;
+}

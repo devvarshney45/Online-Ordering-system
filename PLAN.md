@@ -20,8 +20,9 @@
 - [x] Password hashing with bcrypt, JWT Strategy, JwtAuthGuard, RolesGuard (RBAC), and CurrentUser decorator.
 - [x] Database seed script (`prisma/seed.ts`) with Demo Tenant, Branch, Admin, Manager, Kitchen, Driver, Customer users, and Menu hierarchy.
 - [x] Comprehensive Jest unit test suite covering Auth service, controller, and RolesGuard (14 passing tests).
-- [ ] Full CRUD operations for Menu, Categories, and Modifiers via API.
-- [ ] Cart state persistence & sync with Redis cache.
+- [x] Full CRUD operations for Menu, Categories, Option Groups, and Modifiers via API with Jest unit test suite.
+- [x] Cart state persistence & Redis cache sync with item customizations and total calculations.
+- [x] Order lifecycle engine, status state machine transitions, unique order numbering, and customer/staff role access control.
 
 ## Phase 3: Real-Time Kitchen Display System & Order Processing
 

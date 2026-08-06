@@ -23,6 +23,32 @@ enum RecordStatus {
   ARCHIVED
 }
 
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  PARTIALLY_REFUNDED
+  REFUNDED
+  FAILED
+}
+
 model SystemHealthCheck {
   id        String   @id @default(uuid())
   status    String   @default("HEALTHY")
@@ -46,6 +72,8 @@ model Tenant {
   categories       MenuCategory[]
   items            MenuItem[]
   auditLogs        AuditLog[]
+  cartSessions     CartSession[]
+  orders           Order[]
 
   @@map("tenants")
 }
@@ -65,6 +93,7 @@ model Branch {
   tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   users  User[]
   items  MenuItem[]
+  orders Order[]
 
   @@unique([tenantId, code])
   @@index([tenantId])
@@ -90,6 +119,7 @@ model User {
   customerProfile CustomerProfile?
   refreshTokens   RefreshToken[]
   auditLogs       AuditLog[]
+  orders          Order[]
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -156,6 +186,8 @@ model MenuItem {
   category     MenuCategory          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   branch       Branch?               @relation(fields: [branchId], references: [id], onDelete: SetNull)
   optionGroups MenuItemOptionGroup[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
 
   @@index([tenantId])
   @@index([categoryId])
@@ -222,3 +254,112 @@ model AuditLog {
   @@index([userId])
   @@map("audit_logs")
 }
+
+model CartSession {
+  id        String   @id @default(uuid())
+  tenantId  String
+  branchId  String?
+  userId    String?
+  sessionId String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items  CartItem[]
+
+  @@unique([tenantId, sessionId])
+  @@index([tenantId])
+  @@index([userId])
+  @@map("cart_sessions")
+}
+
+model CartItem {
+  id            String   @id @default(uuid())
+  cartSessionId String
+  menuItemId    String
+  quantity      Int      @default(1)
+  unitPrice     Decimal  @db.Decimal(10, 2)
+  selectedOptions Json   @default("[]")
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  cartSession CartSession @relation(fields: [cartSessionId], references: [id], onDelete: Cascade)
+  menuItem    MenuItem    @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@index([cartSessionId])
+  @@index([menuItemId])
+  @@map("cart_items")
+}
+
+model Order {
+  id            String        @id @default(uuid())
+  tenantId      String
+  branchId      String
+  userId        String?
+  orderNumber   String
+  type          OrderType     @default(DINE_IN)
+  status        OrderStatus   @default(PENDING)
+  paymentStatus PaymentStatus @default(UNPAID)
+  subtotal      Decimal       @db.Decimal(10, 2)
+  taxAmount     Decimal       @default(0.00) @db.Decimal(10, 2)
+  discountAmount Decimal      @default(0.00) @db.Decimal(10, 2)
+  totalAmount   Decimal       @db.Decimal(10, 2)
+  notes         String?
+  tableNumber   String?
+  deliveryAddress Json?
+  estimatedReadyAt DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  tenant         Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch         Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  user           User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+  statusHistory  OrderStatusHistory[]
+
+  @@unique([tenantId, orderNumber])
+  @@index([tenantId])
+  @@index([branchId])
+  @@index([userId])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id              String   @id @default(uuid())
+  orderId         String
+  menuItemId      String
+  menuItemName    String
+  quantity        Int      @default(1)
+  unitPrice       Decimal  @db.Decimal(10, 2)
+  taxRate         Decimal  @default(0.00) @db.Decimal(5, 2)
+  selectedOptions Json     @default("[]")
+  notes           String?
+  subtotal        Decimal  @db.Decimal(10, 2)
+  createdAt       DateTime @default(now())
+
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([menuItemId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(uuid())
+  orderId   String
+  status    OrderStatus
+  note      String?
+  changedBy String?
+  createdAt DateTime    @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_status_history")
+}
+
