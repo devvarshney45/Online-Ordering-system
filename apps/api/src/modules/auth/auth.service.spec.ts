@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { UnauthorizedException, ConflictException, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
+import * as crypto from 'crypto';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../../common/prisma.service';
 import { UserRole, RecordStatus } from '@prisma/client';
@@ -185,7 +186,8 @@ describe('AuthService', () => {
   describe('refreshToken rotation', () => {
     it('should rotate refresh token and revoke the previous token', async () => {
       const oldRefreshToken = 'old_refresh_token';
-      const tokenHash = await bcrypt.hash(oldRefreshToken, 10);
+      const sha256 = crypto.createHash('sha256').update(oldRefreshToken).digest('hex');
+      const tokenHash = await bcrypt.hash(sha256, 10);
 
       (jwtService.verifyAsync as jest.Mock).mockResolvedValue({
         sub: mockUserId,

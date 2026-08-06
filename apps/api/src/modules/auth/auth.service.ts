@@ -8,6 +8,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
+import * as crypto from 'crypto';
 import { PrismaService } from '../../common/prisma.service';
 import { RegisterDto, LoginDto, RefreshTokenDto, LogoutDto } from './dto/auth.dto';
 import { UserRole, RecordStatus } from '@prisma/client';
@@ -89,14 +90,20 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({
-      where: {
-        tenantId_email: {
-          tenantId: dto.tenantId,
-          email: dto.email.toLowerCase(),
-        },
-      },
-    });
+    const user = dto.tenantId
+      ? await this.prisma.user.findUnique({
+          where: {
+            tenantId_email: {
+              tenantId: dto.tenantId,
+              email: dto.email.toLowerCase(),
+            },
+          },
+        })
+      : await this.prisma.user.findFirst({
+          where: {
+            email: dto.email.toLowerCase(),
+          },
+        });
 
     if (!user || user.status !== RecordStatus.ACTIVE) {
       throw new UnauthorizedException('Invalid credentials or inactive account');
@@ -156,9 +163,10 @@ export class AuthService {
       },
     });
 
+    const sha256 = crypto.createHash('sha256').update(dto.refreshToken).digest('hex');
     let validTokenId: string | null = null;
     for (const tokenRecord of storedTokens) {
-      const isMatch = await bcrypt.compare(dto.refreshToken, tokenRecord.tokenHash);
+      const isMatch = await bcrypt.compare(sha256, tokenRecord.tokenHash);
       if (isMatch) {
         validTokenId = tokenRecord.id;
         break;
@@ -198,8 +206,11 @@ export class AuthService {
         ),
       });
     } catch {
-      // Even if JWT verification fails, attempt best effort revoke
+      // JWT verify failed, proceed with fallback database search
     }
+
+    const sha256 = crypto.createHash('sha256').update(dto.refreshToken).digest('hex');
+    let revoked = false;
 
     if (payload?.sub) {
       const storedTokens = await this.prisma.refreshToken.findMany({
@@ -207,7 +218,24 @@ export class AuthService {
       });
 
       for (const tokenRecord of storedTokens) {
-        const isMatch = await bcrypt.compare(dto.refreshToken, tokenRecord.tokenHash);
+        const isMatch = await bcrypt.compare(sha256, tokenRecord.tokenHash);
+        if (isMatch) {
+          await this.prisma.refreshToken.update({
+            where: { id: tokenRecord.id },
+            data: { isRevoked: true },
+          });
+          revoked = true;
+          break;
+        }
+      }
+    }
+
+    if (!revoked) {
+      const activeTokens = await this.prisma.refreshToken.findMany({
+        where: { isRevoked: false, expiresAt: { gt: new Date() } },
+      });
+      for (const tokenRecord of activeTokens) {
+        const isMatch = await bcrypt.compare(sha256, tokenRecord.tokenHash);
         if (isMatch) {
           await this.prisma.refreshToken.update({
             where: { id: tokenRecord.id },
@@ -255,21 +283,28 @@ export class AuthService {
     );
 
     const [accessToken, refreshToken] = await Promise.all([
-      this.jwtService.signAsync(payload, {
-        secret: accessSecret,
-        expiresIn: '15m',
-      }),
-      this.jwtService.signAsync(payload, {
-        secret: refreshSecret,
-        expiresIn: '7d',
-      }),
+      this.jwtService.signAsync(
+        { ...payload, jti: crypto.randomUUID() },
+        {
+          secret: accessSecret,
+          expiresIn: '15m',
+        },
+      ),
+      this.jwtService.signAsync(
+        { ...payload, jti: crypto.randomUUID() },
+        {
+          secret: refreshSecret,
+          expiresIn: '7d',
+        },
+      ),
     ]);
 
     return { accessToken, refreshToken };
   }
 
   private async storeRefreshToken(userId: string, refreshToken: string) {
-    const tokenHash = await bcrypt.hash(refreshToken, 10);
+    const sha256 = crypto.createHash('sha256').update(refreshToken).digest('hex');
+    const tokenHash = await bcrypt.hash(sha256, 10);
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 

@@ -48,17 +48,17 @@ export class RegisterDto {
 }
 
 export class LoginDto {
-  @ApiProperty({ example: 'b0e45c47-7b25-4c07-88ab-d7e127df9691', description: 'Tenant UUID' })
+  @ApiPropertyOptional({ example: 'bf263805-3c3b-4d0a-a634-246b85ce7da1', description: 'Tenant UUID (optional)' })
   @IsString()
-  @IsNotEmpty()
-  tenantId!: string;
+  @IsOptional()
+  tenantId?: string;
 
-  @ApiProperty({ example: 'customer@example.com', description: 'User email address' })
+  @ApiProperty({ example: 'admin@demogourmet.com', description: 'User email address' })
   @IsEmail()
   @IsNotEmpty()
   email!: string;
 
-  @ApiProperty({ example: 'SecurePassword123!', description: 'Password' })
+  @ApiProperty({ example: 'Password123!', description: 'Password' })
   @IsString()
   @IsNotEmpty()
   password!: string;
