@@ -214,6 +214,36 @@ npm run prisma:seed --workspace=@restaurant-saas/api
 
 ---
 
+## 🔑 Database Setup & Demo Credentials
+
+### Database Setup Commands
+
+```bash
+# 1. Start PostgreSQL (via Docker or local service)
+docker-compose up -d postgres
+
+# 2. Synchronize schema & apply initial migration
+npx prisma db push --schema=apps/api/prisma/schema.prisma
+
+# 3. Seed database with demo tenant, branch, users, and menu
+npm run prisma:seed --workspace=@restaurant-saas/api
+
+# 4. Check migration status
+npx prisma migrate status --schema=apps/api/prisma/schema.prisma
+```
+
+### Seeded Demo Accounts (Password: `Password123!`)
+
+| Role | Email | Access Scope |
+| --- | --- | --- |
+| **Tenant Admin** | `admin@demogourmet.com` | Full tenant admin & portal management |
+| **Branch Manager** | `manager@demogourmet.com` | Branch operations & menu management |
+| **Kitchen Staff** | `kitchen@demogourmet.com` | Real-time Kitchen Display System (KDS) |
+| **Delivery Driver** | `driver@demogourmet.com` | Driver dispatch & OTP verification |
+| **Customer** | `customer@demogourmet.com` | Storefront ordering & loyalty |
+
+---
+
 ## 🌿 Repository Workflow
 
 This monorepo follows standard Git flow conventions:
