@@ -9,6 +9,7 @@ import { RedisService } from './common/redis.service';
 import { validateEnvironment } from './common/env.validation';
 
 import { AuthModule } from './modules/auth/auth.module';
+import { MenuModule } from './modules/menu/menu.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { AuthModule } from './modules/auth/auth.module';
     }),
     EventEmitterModule.forRoot(),
     AuthModule,
+    MenuModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, RedisService],

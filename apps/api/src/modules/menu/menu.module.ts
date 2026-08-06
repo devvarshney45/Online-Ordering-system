@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { MenuController } from './menu.controller';
 import { MenuService } from './menu.service';
+import { MenuRepository } from './menu.repository';
+import { PrismaService } from '../../common/prisma.service';
 
 @Module({
   controllers: [MenuController],
-  providers: [MenuService],
-  exports: [MenuService],
+  providers: [MenuService, MenuRepository, PrismaService],
+  exports: [MenuService, MenuRepository],
 })
 export class MenuModule {}
