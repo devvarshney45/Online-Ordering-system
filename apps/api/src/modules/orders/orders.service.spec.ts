@@ -10,7 +10,6 @@ import { OrderStatus, OrderType, RecordStatus, UserRole } from '@prisma/client';
 describe('OrdersService', () => {
   let service: OrdersService;
   let ordersRepo: jest.Mocked<OrdersRepository>;
-  let cartRepo: jest.Mocked<CartRepository>;
   let prisma: jest.Mocked<PrismaService>;
   let eventEmitter: jest.Mocked<EventEmitter2>;
 

@@ -309,6 +309,7 @@ model Order {
   notes         String?
   tableNumber   String?
   deliveryAddress Json?
+  stripePaymentIntentId String?
   estimatedReadyAt DateTime?
   completedAt   DateTime?
   createdAt     DateTime      @default(now())

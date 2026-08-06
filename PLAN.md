@@ -28,7 +28,7 @@
 
 - [ ] Socket.IO room subscriptions per branch for Kitchen Display Systems.
 - [ ] BullMQ background worker queue processing for order status changes and delivery dispatching.
-- [ ] Stripe Payment Gateway webhook integration.
+- [x] Stripe Payment Gateway integration & mock test provider (PaymentIntent creation, manual confirmation, webhook handling for succeeded/failed events, and state machine updates).
 
 ## Phase 4: Customer Mobile View & Multi-Tenant Merchant Portal
 
