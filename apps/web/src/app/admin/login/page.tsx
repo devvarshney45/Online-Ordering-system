@@ -72,15 +72,15 @@ export default function AdminLoginPage() {
     <div className="min-h-screen bg-slate-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <div className="bg-brand-600 text-white p-3 rounded-xl inline-flex items-center justify-center mb-4">
+          <div className="bg-brand-600 text-white p-3 rounded-xl inline-flex items-center justify-center mb-4 shadow-lg shadow-brand-900/20">
             <Utensils className="h-8 w-8" />
           </div>
           <h2 className="text-3xl font-bold text-white">Merchant Portal</h2>
           <p className="mt-2 text-sm text-slate-400">Sign in to manage your restaurant</p>
         </div>
 
-        <div className="bg-slate-800 rounded-lg border border-slate-700 p-6 shadow-sm">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <div className="bg-slate-800 rounded-xl border border-slate-700 p-8 shadow-xl">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div>
               <Label htmlFor="tenantId" className="text-slate-300">
                 Tenant ID
@@ -89,7 +89,7 @@ export default function AdminLoginPage() {
                 id="tenantId"
                 {...register('tenantId')}
                 placeholder="demo-gourmet"
-                className="bg-slate-700 border-slate-600 text-white"
+                className="mt-1.5 bg-slate-700 border-slate-600 text-white"
               />
               {errors.tenantId && (
                 <p className="text-red-400 text-sm mt-1">{errors.tenantId.message}</p>
@@ -104,7 +104,7 @@ export default function AdminLoginPage() {
                 type="email"
                 {...register('email')}
                 placeholder="admin@example.com"
-                className="bg-slate-700 border-slate-600 text-white"
+                className="mt-1.5 bg-slate-700 border-slate-600 text-white"
               />
               {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email.message}</p>}
             </div>
@@ -116,7 +116,7 @@ export default function AdminLoginPage() {
                 id="password"
                 type="password"
                 {...register('password')}
-                className="bg-slate-700 border-slate-600 text-white"
+                className="mt-1.5 bg-slate-700 border-slate-600 text-white"
               />
               {errors.password && (
                 <p className="text-red-400 text-sm mt-1">{errors.password.message}</p>
@@ -129,7 +129,7 @@ export default function AdminLoginPage() {
 
           <div className="mt-6 text-center text-sm">
             <p className="text-slate-400">
-              <Link href="/" className="text-brand-400 hover:text-brand-300">
+              <Link href="/" className="text-brand-400 hover:text-brand-300 font-medium">
                 ← Back to storefront
               </Link>
             </p>

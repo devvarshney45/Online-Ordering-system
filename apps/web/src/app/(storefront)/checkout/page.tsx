@@ -1,7 +1,5 @@
 'use client';
 
-export const dynamic = 'force-dynamic';
-
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -181,13 +179,13 @@ export default function CheckoutPage() {
         <h1 className="text-2xl font-bold text-slate-900 mb-6">Checkout</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white rounded-lg border border-slate-200 p-6 space-y-4">
-            <h2 className="font-semibold text-slate-900">Order Details</h2>
+          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5">
+            <h2 className="font-semibold text-slate-900 text-base">Order Details</h2>
             <div>
               <Label htmlFor="type">Order Type</Label>
               <select
                 {...register('type')}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent"
               >
                 <option value="DINE_IN">Dine In</option>
                 <option value="TAKEAWAY">Takeaway</option>
@@ -200,7 +198,7 @@ export default function CheckoutPage() {
               <Label htmlFor="branchId">Branch</Label>
               <select
                 {...register('branchId')}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent"
               >
                 <option value="">Select branch</option>
                 {branches.map((branch) => (
@@ -246,35 +244,35 @@ export default function CheckoutPage() {
               <textarea
                 {...register('notes')}
                 placeholder="Any special instructions..."
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 resize-none"
                 rows={2}
               />
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-6">
-            <h2 className="font-semibold text-slate-900 mb-4">Order Summary</h2>
+          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+            <h2 className="font-semibold text-slate-900 text-base mb-4">Order Summary</h2>
             <div className="space-y-3 mb-4">
               {items.map((item) => (
                 <div key={item.id} className="flex justify-between text-sm">
                   <span className="text-slate-600">
                     {item.quantity}x {item.menuItemName}
                   </span>
-                  <span className="font-medium">${item.lineTotal.toFixed(2)}</span>
+                  <span className="font-medium text-slate-900">${item.lineTotal.toFixed(2)}</span>
                 </div>
               ))}
             </div>
             <div className="border-t border-slate-200 pt-3 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-slate-600">Subtotal</span>
-                <span>${getSubtotal().toFixed(2)}</span>
+                <span className="text-slate-900">${getSubtotal().toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-slate-600">Tax</span>
-                <span>${getTax().toFixed(2)}</span>
+                <span className="text-slate-900">${getTax().toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-base font-semibold">
-                <span>Total</span>
+                <span className="text-slate-900">Total</span>
                 <span className="text-brand-600">${getTotal().toFixed(2)}</span>
               </div>
             </div>

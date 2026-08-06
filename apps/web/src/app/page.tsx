@@ -73,52 +73,58 @@ export default function HomePage() {
   return (
     <StorefrontLayout>
       <div className="min-h-screen bg-slate-50 text-slate-900">
-        {/* Hero Section */}
-        <section className="relative px-6 py-16 max-w-7xl mx-auto w-full text-center flex flex-col items-center">
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 max-w-4xl leading-tight">
-            Fresh Food, <br />
-            <span className="text-brand-600">Delivered Fast</span>
-          </h1>
-          <p className="mt-4 text-lg text-slate-600 max-w-2xl">
-            Order from our menu and get fresh meals prepared with quality ingredients.
-          </p>
+        <section className="relative bg-white border-b border-slate-200">
+          <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24 text-center">
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 max-w-4xl mx-auto leading-tight">
+              Fresh Food, <br className="hidden sm:block" />
+              <span className="text-brand-600">Delivered Fast</span>
+            </h1>
+            <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+              Order from our menu and get fresh meals prepared with quality ingredients.
+            </p>
 
-          <form onSubmit={handleSearch} className="mt-8 w-full max-w-lg flex flex-col sm:flex-row gap-3">
-            <div className="flex-1">
+            <form onSubmit={handleSearch} className="mt-8 w-full max-w-lg mx-auto flex flex-col sm:flex-row gap-3">
               <input
                 name="search"
                 placeholder="Search menu..."
-                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                className="flex-1 px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent"
               />
-            </div>
-            <Button type="submit" size="lg" className="h-12 px-6">
-              Search
-            </Button>
-          </form>
+              <Button type="submit" size="lg" className="h-12 px-6">
+                Search
+              </Button>
+            </form>
 
-          <div className="mt-6 flex flex-wrap justify-center gap-4">
-            <Link href="/menu">
-              <Button size="lg" variant="default">
-                View Menu
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </Button>
-            </Link>
-            <Link href="/admin">
-              <Button size="lg" variant="outline">
-                Merchant Portal
-              </Button>
-            </Link>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <Link href="/menu">
+                <Button size="lg" variant="default">
+                  View Menu
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/admin">
+                <Button size="lg" variant="outline">
+                  Merchant Portal
+                </Button>
+              </Link>
+            </div>
           </div>
         </section>
 
-        {/* Featured Dishes */}
-        <section className="px-6 py-12 max-w-7xl mx-auto w-full">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Featured Dishes</h2>
+        <section className="mx-auto max-w-7xl px-6 py-12 sm:py-16">
+          <div className="flex items-end justify-between mb-8">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">Featured Dishes</h2>
+              <p className="mt-1 text-slate-600">Popular picks our guests love</p>
+            </div>
+            <Link href="/menu" className="hidden sm:inline-flex items-center text-sm font-medium text-brand-600 hover:text-brand-700">
+              View full menu <ArrowRight className="ml-1 h-4 w-4" />
+            </Link>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {featuredDishes.map((dish) => (
-              <Card key={dish.id} className="bg-white border-slate-200 text-slate-900">
-                <CardHeader>
-                  <CardTitle className="text-lg text-slate-900">{dish.name}</CardTitle>
+              <Card key={dish.id} className="group border-slate-200 bg-white shadow-sm transition-all hover:shadow-md">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg text-slate-900 group-hover:text-brand-700 transition-colors">{dish.name}</CardTitle>
                   <p className="text-brand-600 font-bold font-mono text-lg mt-1">
                     ${dish.price.toFixed(2)}
                   </p>
@@ -140,16 +146,22 @@ export default function HomePage() {
               </Card>
             ))}
           </div>
+          <div className="mt-6 sm:hidden">
+            <Link href="/menu">
+              <Button variant="ghost" className="w-full">View full menu</Button>
+            </Link>
+          </div>
         </section>
 
-        {/* Cart Summary */}
         {itemCount > 0 && (
-          <section className="px-6 py-8 max-w-7xl mx-auto w-full">
-            <div className="bg-white rounded-lg border border-slate-200 p-6 flex items-center justify-between">
+          <section className="mx-auto max-w-7xl px-6 pb-12">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <ShoppingBag className="h-6 w-6 text-brand-600" />
+                <div className="bg-brand-50 text-brand-700 p-2 rounded-lg">
+                  <ShoppingBag className="h-6 w-6" />
+                </div>
                 <div>
-                  <p className="font-semibold text-slate-900">{itemCount} items in cart</p>
+                  <p className="font-semibold text-slate-900">{itemCount} item{itemCount === 1 ? '' : 's'} in cart</p>
                   <p className="text-sm text-slate-600">Total: ${getTotal().toFixed(2)}</p>
                 </div>
               </div>

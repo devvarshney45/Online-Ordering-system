@@ -323,43 +323,43 @@ export default function AdminMenuPage() {
                 key={category.id}
                 className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50"
               >
-                <div className="flex items-center gap-3">
-                  <div className="flex flex-col">
-                    <button
-                      onClick={() => moveCategory(index, -1)}
-                      disabled={index === 0 || reorderMutation.isPending}
-                      className="text-slate-400 hover:text-brand-600 disabled:opacity-30"
-                      aria-label={`Move ${category.name} up`}
-                    >
-                      <ChevronUp className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => moveCategory(index, 1)}
-                      disabled={index === categories.length - 1 || reorderMutation.isPending}
-                      className="text-slate-400 hover:text-brand-600 disabled:opacity-30"
-                      aria-label={`Move ${category.name} down`}
-                    >
-                      <ChevronDown className="h-4 w-4" />
-                    </button>
-                  </div>
-                  <div>
-                    <p className="font-medium text-slate-900">{category.name}</p>
-                    {category.description && (
-                      <p className="text-sm text-slate-500">{category.description}</p>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span
-                    className={cn(
-                      'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium',
-                      category.status === 'ACTIVE'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-slate-100 text-slate-800',
-                    )}
-                  >
-                    {category.status || 'ACTIVE'}
-                  </span>
+            <div className="flex items-center gap-3">
+              <div className="flex flex-col">
+                <button
+                  onClick={() => moveCategory(index, -1)}
+                  disabled={index === 0 || reorderMutation.isPending}
+                  className="text-slate-400 hover:text-brand-600 disabled:opacity-30 transition-colors"
+                  aria-label={`Move ${category.name} up`}
+                >
+                  <ChevronUp className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => moveCategory(index, 1)}
+                  disabled={index === categories.length - 1 || reorderMutation.isPending}
+                  className="text-slate-400 hover:text-brand-600 disabled:opacity-30 transition-colors"
+                  aria-label={`Move ${category.name} down`}
+                >
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+              </div>
+              <div>
+                <p className="font-medium text-slate-900">{category.name}</p>
+                {category.description && (
+                  <p className="text-sm text-slate-500">{category.description}</p>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span
+                className={cn(
+                  'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border',
+                  category.status === 'ACTIVE'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-slate-100 text-slate-700 border-slate-200',
+                )}
+              >
+                {category.status || 'ACTIVE'}
+              </span>
                   <Link href={`/admin/menu/items?categoryId=${category.id}`}>
                     <Button variant="ghost" size="sm">
                       <Eye className="h-4 w-4 mr-1" />

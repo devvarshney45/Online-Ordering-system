@@ -37,18 +37,18 @@ export default function AdminSettingsPage() {
               <Skeleton className="h-4 w-1/4" />
             </div>
           ) : tenant ? (
-            <div className="space-y-3">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="rounded-lg border border-slate-200 p-4">
                 <p className="text-sm text-slate-500">Restaurant Name</p>
-                <p className="font-medium text-slate-900">{tenant.name}</p>
+                <p className="font-medium text-slate-900 mt-1">{tenant.name}</p>
               </div>
-              <div>
+              <div className="rounded-lg border border-slate-200 p-4">
                 <p className="text-sm text-slate-500">Slug</p>
-                <p className="font-medium text-slate-900">{tenant.slug}</p>
+                <p className="font-medium text-slate-900 mt-1">{tenant.slug}</p>
               </div>
-              <div>
+              <div className="rounded-lg border border-slate-200 p-4">
                 <p className="text-sm text-slate-500">Status</p>
-                <p className="font-medium text-slate-900">{tenant.status}</p>
+                <p className="font-medium text-slate-900 mt-1">{tenant.status}</p>
               </div>
             </div>
           ) : (

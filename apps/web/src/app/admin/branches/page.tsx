@@ -41,11 +41,11 @@ export default function AdminBranchesPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {branches.map((branch) => (
-            <Card key={branch.id} className="p-6">
+            <Card key={branch.id} className="p-6 hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="bg-brand-100 p-2 rounded-lg">
-                    <MapPin className="h-6 w-6 text-brand-600" />
+                  <div className="bg-brand-50 text-brand-700 p-2.5 rounded-lg border border-brand-100">
+                    <MapPin className="h-6 w-6" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-slate-900">{branch.name}</h3>
@@ -54,10 +54,10 @@ export default function AdminBranchesPage() {
                 </div>
                 <span
                   className={cn(
-                    'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium',
+                    'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border',
                     branch.isOpen
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-slate-100 text-slate-800',
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-slate-100 text-slate-700 border-slate-200',
                   )}
                 >
                   {branch.isOpen ? 'Open' : 'Closed'}

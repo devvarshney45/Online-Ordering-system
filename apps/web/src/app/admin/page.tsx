@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -31,11 +31,11 @@ export default function AdminDashboardPage() {
     enabled: Boolean(headers.Authorization),
   });
 
-  const orders = useMemo<AdminOrder[]>(() => data?.data || [], [data]);
+  const orders = React.useMemo<AdminOrder[]>(() => data?.data || [], [data]);
 
-  const analytics = useMemo(() => aggregateAnalytics(orders, data?.total), [orders, data?.total]);
+  const analytics = React.useMemo(() => aggregateAnalytics(orders, data?.total), [orders, data?.total]);
 
-  const recentOrders = useMemo(
+  const recentOrders = React.useMemo(
     () =>
       [...orders]
         .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
@@ -43,12 +43,12 @@ export default function AdminDashboardPage() {
     [orders],
   );
 
-  const maxDayCount = useMemo(
+  const maxDayCount = React.useMemo(
     () => Math.max(1, ...analytics.byDay.map((d) => d.count)),
     [analytics.byDay],
   );
 
-  const statusTotals = useMemo(() => {
+  const statusTotals = React.useMemo(() => {
     const total = Object.values(analytics.byStatus).reduce((sum, n) => sum + n, 0);
     return total > 0 ? total : 1;
   }, [analytics.byStatus]);
@@ -61,12 +61,12 @@ export default function AdminDashboardPage() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-32 rounded-lg" />
+            <Skeleton key={i} className="h-32 rounded-xl" />
           ))}
         </div>
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Skeleton className="h-72 rounded-lg lg:col-span-2" />
-          <Skeleton className="h-72 rounded-lg" />
+          <Skeleton className="h-72 rounded-xl lg:col-span-2" />
+          <Skeleton className="h-72 rounded-xl" />
         </div>
       </div>
     );
@@ -82,7 +82,7 @@ export default function AdminDashboardPage() {
           </div>
           <p className="text-lg font-medium text-slate-900 mb-1">Could not load dashboard data</p>
           <p className="text-sm text-slate-500 mb-6">{getErrorMessage(error)}</p>
-          <Button onClick={() => refetch()}>Try again</Button>
+          <Button variant="outline" onClick={() => refetch()}>Try again</Button>
         </Card>
       </div>
     );
@@ -217,7 +217,7 @@ export default function AdminDashboardPage() {
                   <div>
                     <Link
                       href="/admin/orders"
-                      className="font-medium text-slate-900 hover:text-brand-600"
+                      className="font-medium text-slate-900 hover:text-brand-600 transition-colors"
                     >
                       #{order.orderNumber}
                     </Link>
