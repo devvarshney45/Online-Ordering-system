@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "cd ../.. && npm run build --workspace=apps/web",
+  "buildCommand": "npx next build",
   "outputDirectory": ".next",
   "framework": "nextjs"
 }
