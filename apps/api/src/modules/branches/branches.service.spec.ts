@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BranchesService } from './branches.service';
 import { BranchesRepository } from './branches.repository';
+import { PrismaService } from '../../common/prisma.service';
+import { TenantCacheService } from '../../common/tenant-cache.service';
 import { NotFoundException, ConflictException } from '@nestjs/common';
 import { RecordStatus } from '@prisma/client';
 
@@ -25,6 +27,8 @@ describe('BranchesService', () => {
                     provide: BranchesRepository,
                     useValue: mockRepository,
                 },
+                { provide: PrismaService, useValue: {} },
+                { provide: TenantCacheService, useValue: { resolveTenantId: jest.fn(id => id) } },
             ],
         }).compile();
 

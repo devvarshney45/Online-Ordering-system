@@ -6,6 +6,7 @@ import { OrdersRepository } from './orders.repository';
 import { CartRepository } from '../cart/cart.repository';
 import { PrismaService } from '../../common/prisma.service';
 import { QrCodesService } from '../qr-codes/qr-codes.service';
+import { AdminConfigService } from '../admin-config/admin-config.service';
 import { OrderStatus, OrderType, RecordStatus, UserRole } from '@prisma/client';
 
 describe('OrdersService', () => {
@@ -126,6 +127,7 @@ describe('OrdersService', () => {
         { provide: PrismaService, useValue: mockPrisma },
         { provide: QrCodesService, useValue: mockQrCodesService },
         { provide: EventEmitter2, useValue: mockEventEmitter },
+        { provide: AdminConfigService, useValue: { isOrderingPaused: jest.fn().mockReturnValue(false) } },
       ],
     }).compile();
 

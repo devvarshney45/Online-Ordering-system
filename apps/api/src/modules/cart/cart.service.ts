@@ -148,6 +148,9 @@ export class CartService {
     if (!item) {
       throw new NotFoundException(`Menu item ${menuItemId} not found`);
     }
+    if (item.isAvailable === false) {
+      throw new BadRequestException(`Menu item ${menuItemId} is currently unavailable`);
+    }
     return item;
   }
 

@@ -45,6 +45,11 @@ describe('DeliveryService', () => {
       user: {
         findFirst: jest.fn(),
       },
+      deliveryOtp: {
+        upsert: jest.fn(),
+        findUnique: jest.fn(),
+        update: jest.fn(),
+      },
     };
 
     const mockOrdersService = {
