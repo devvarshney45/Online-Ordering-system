@@ -206,28 +206,31 @@ export default function AdminOrdersPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px]">
-              <thead className="bg-slate-50 border-b border-slate-200">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                    Order
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                    Type
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                    Date
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                    Total
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
+               <thead className="bg-slate-50 border-b border-slate-200">
+                 <tr>
+                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                     Order
+                   </th>
+                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                     Type
+                   </th>
+                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                     Date
+                   </th>
+                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                     Scheduled
+                   </th>
+                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                     Status
+                   </th>
+                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                     Total
+                   </th>
+                   <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase">
+                     Actions
+                   </th>
+                 </tr>
+               </thead>
               <tbody className="divide-y divide-slate-200">
                 {filteredOrders.map((order) => (
                   <OrderRow
@@ -285,6 +288,7 @@ function OrderRow({
         </td>
         <td className="px-6 py-4 text-sm text-slate-600">{getOrderTypeLabel(order.type)}</td>
         <td className="px-6 py-4 text-sm text-slate-600">{formatDateTime(order.createdAt)}</td>
+        <td className="px-6 py-4 text-sm text-slate-600">{formatDateTime(order.scheduledAt)}</td>
         <td className="px-6 py-4">
           <span
             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(order.status)}`}
@@ -304,7 +308,7 @@ function OrderRow({
       </tr>
       {expanded && (
         <tr>
-          <td colSpan={6} className="px-6 py-4 bg-slate-50/70">
+          <td colSpan={7} className="px-6 py-4 bg-slate-50/70">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div>

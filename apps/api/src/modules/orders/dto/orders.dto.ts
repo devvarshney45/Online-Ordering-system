@@ -9,6 +9,7 @@ import {
   IsNotEmpty,
   Min,
   IsObject,
+  IsDateString,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -121,6 +122,16 @@ export class CreateOrderDto {
   @IsOptional()
   @IsString()
   cartSessionId?: string;
+
+  @ApiPropertyOptional({ description: 'Schedule order for future (ISO datetime)' })
+  @IsOptional()
+  @IsDateString()
+  scheduledAt?: string;
+
+  @ApiPropertyOptional({ description: 'Coupon code to apply' })
+  @IsOptional()
+  @IsString()
+  couponCode?: string;
 }
 
 export class UpdateOrderStatusDto {

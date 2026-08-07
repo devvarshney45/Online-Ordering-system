@@ -75,6 +75,7 @@ model Tenant {
   cartSessions     CartSession[]
   orders           Order[]
   qrCodes          QrCode[]
+  coupons          Coupon[]
 
   @@map("tenants")
 }
@@ -143,6 +144,30 @@ model CustomerProfile {
 
   @@index([tenantId])
   @@map("customer_profiles")
+}
+
+model Coupon {
+  id              String   @id @default(uuid())
+  tenantId        String
+  code            String
+  description     String?
+  discountType    String   @default("PERCENTAGE")
+  discountValue   Decimal  @db.Decimal(10, 2)
+  minOrderAmount  Decimal? @db.Decimal(10, 2)
+  maxDiscountAmount Decimal? @db.Decimal(10, 2)
+  validFrom       DateTime
+  validUntil      DateTime
+  usageLimit      Int?
+  usageCount      Int      @default(0)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@map("coupons")
 }
 
 model MenuCategory {
@@ -315,6 +340,9 @@ model Order {
   stripePaymentIntentId String?
   estimatedReadyAt DateTime?
   completedAt   DateTime?
+  scheduledAt   DateTime?
+  couponCode    String?
+  couponDiscountAmount Decimal? @db.Decimal(10, 2)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 

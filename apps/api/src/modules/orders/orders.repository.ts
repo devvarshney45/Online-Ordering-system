@@ -24,6 +24,9 @@ export interface CreateOrderData {
   tableNumber?: string;
   deliveryAddress?: object;
   qrCodeId?: string;
+  scheduledAt?: Date;
+  couponCode?: string;
+  couponDiscountAmount?: number;
   items: Array<{
     menuItemId: string;
     menuItemName: string;
@@ -51,11 +54,15 @@ export class OrdersRepository {
         status: OrderStatus.PENDING,
         subtotal: data.subtotal,
         taxAmount: data.taxAmount,
+        discountAmount: data.couponDiscountAmount || 0,
         totalAmount: data.totalAmount,
         notes: data.notes ?? null,
         tableNumber: data.tableNumber ?? null,
         deliveryAddress: (data.deliveryAddress ?? null) as Prisma.InputJsonValue,
         qrCodeId: data.qrCodeId ?? null,
+        scheduledAt: data.scheduledAt ?? null,
+        couponCode: data.couponCode ?? null,
+        couponDiscountAmount: (data.couponDiscountAmount ?? null) as Prisma.Decimal | null,
         items: {
           create: data.items.map((item) => ({
             menuItemId: item.menuItemId,

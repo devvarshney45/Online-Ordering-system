@@ -30,6 +30,8 @@ const checkoutSchema = z.object({
     })
     .optional(),
   notes: z.string().optional(),
+  scheduledAt: z.string().optional(),
+  couponCode: z.string().optional(),
 }).superRefine((data, ctx) => {
   if (data.type === 'DELIVERY' && (!data.deliveryAddress || !data.deliveryAddress.street)) {
     ctx.addIssue({
@@ -44,6 +46,14 @@ const checkoutSchema = z.object({
       code: z.ZodIssueCode.custom,
       message: 'Table number is required',
       path: ['tableNumber'],
+    });
+  }
+
+  if (data.scheduledAt && new Date(data.scheduledAt) < new Date()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Scheduled time must be in the future',
+      path: ['scheduledAt'],
     });
   }
 });
@@ -136,6 +146,8 @@ function CheckoutPageContent() {
         ...(qrCodeId && { qrCodeId }),
         ...(data.deliveryAddress && { deliveryAddress: data.deliveryAddress }),
         ...(data.notes && { notes: data.notes }),
+        ...(data.scheduledAt && { scheduledAt: data.scheduledAt }),
+        ...(data.couponCode && { couponCode: data.couponCode }),
         ...(sessionId && { cartSessionId: sessionId }),
       };
 
@@ -392,6 +404,39 @@ function CheckoutPageContent() {
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
                 rows={2}
               />
+            </div>
+
+            {/* Schedule Order */}
+            <div>
+              <Label htmlFor="scheduledAt" className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block">
+                Schedule Order (Optional)
+              </Label>
+              <Input
+                id="scheduledAt"
+                type="datetime-local"
+                {...register('scheduledAt')}
+                className="rounded-xl border-slate-200 bg-white h-10 text-xs sm:text-sm font-medium"
+              />
+              {errors.scheduledAt && (
+                <p className="text-rose-600 text-xs font-bold mt-1">{errors.scheduledAt.message}</p>
+              )}
+              <p className="text-[10px] text-slate-500 mt-1">Leave empty for ASAP</p>
+            </div>
+
+            {/* Coupon Code */}
+            <div>
+              <Label htmlFor="couponCode" className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block">
+                Coupon Code (Optional)
+              </Label>
+              <Input
+                id="couponCode"
+                {...register('couponCode')}
+                placeholder="Enter coupon code"
+                className="rounded-xl border-slate-200 bg-white h-10 text-xs sm:text-sm font-medium"
+              />
+              {errors.couponCode && (
+                <p className="text-rose-600 text-xs font-bold mt-1">{errors.couponCode.message}</p>
+              )}
             </div>
           </div>
 

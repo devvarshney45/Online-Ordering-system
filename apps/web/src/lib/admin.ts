@@ -135,6 +135,7 @@ export interface AdminOrder {
   discountAmount?: number | string;
   totalAmount?: number | string;
   createdAt?: string;
+  scheduledAt?: string;
   tableNumber?: string;
   notes?: string;
   branch?: { id?: string; name?: string; code?: string };

@@ -2,9 +2,9 @@
 
 export const dynamic = 'force-dynamic';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { api, unwrapApiResponse } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
@@ -12,15 +12,18 @@ import { OrderStatusBadge } from '@/components/storefront/order-status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Clock, Sparkles } from 'lucide-react';
+import { ArrowLeft, Clock, Sparkles, XCircle } from 'lucide-react';
+import { useToast } from '@/components/ui/toast';
 
 
 export default function OrderDetailPage({ params }: { params: { orderId: string } }) {
   const router = useRouter();
-  const { isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
   const queryClient = useQueryClient();
+  const [isCancelling, setIsCancelling] = useState(false);
   const tenantId = 'demo-gourmet';
   const orderId = params.orderId;
+  const { addToast } = useToast();
 
   useRealtimeOrders(
     tenantId,
@@ -47,6 +50,30 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
     enabled: !!orderId && isAuthenticated,
   });
   const order: any = unwrapApiResponse<any>(data as any);
+
+  const cancelMutation = useMutation({
+    mutationFn: async () => {
+      return api.delete(`/orders/${orderId}`, {
+        'x-tenant-id': tenantId,
+        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
+      });
+    },
+    onSuccess: () => {
+      addToast({ title: 'Order cancelled', description: 'Your order has been cancelled.', variant: 'success' });
+      queryClient.invalidateQueries({ queryKey: ['orders', tenantId, 'detail', orderId] });
+      queryClient.invalidateQueries({ queryKey: ['orders', tenantId, user?.id] });
+    },
+    onError: (err) => {
+      addToast({ title: 'Cancel failed', description: err instanceof Error ? err.message : 'Unknown error', variant: 'destructive' });
+    },
+  });
+
+  const handleCancel = () => {
+    if (window.confirm('Cancel this order? This cannot be undone.')) {
+      setIsCancelling(true);
+      cancelMutation.mutate();
+    }
+  };
 
   if (!isAuthenticated) {
     return null;
@@ -104,6 +131,16 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
               </p>
             </div>
             <OrderStatusBadge status={order.status} />
+            {order.userId === user?.id && (order.status === 'PENDING' || order.status === 'CONFIRMED') && (
+              <Button
+                onClick={handleCancel}
+                disabled={isCancelling || cancelMutation.isPending}
+                className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl px-4 h-9 text-xs font-bold"
+              >
+                <XCircle className="h-4 w-4 mr-1.5" />
+                {isCancelling || cancelMutation.isPending ? 'Cancelling...' : 'Cancel Order'}
+              </Button>
+            )}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80">
@@ -123,6 +160,12 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total</p>
               <p className="font-black text-sm text-slate-900">${Number(order.totalAmount).toFixed(2)}</p>
             </div>
+            {order.scheduledAt && (
+              <div className="col-span-2 sm:col-span-4">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Scheduled For</p>
+                <p className="font-extrabold text-xs text-slate-900">{new Date(order.scheduledAt).toLocaleString()}</p>
+              </div>
+            )}
           </div>
 
           {order.items && order.items.length > 0 && (

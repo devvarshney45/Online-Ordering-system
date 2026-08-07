@@ -89,6 +89,7 @@ export class OrdersService {
     // 5. Compute line-item totals
     let subtotal = 0;
     let taxAmount = 0;
+    let discountAmount = 0;
 
     const orderItems = dto.items.map((item) => {
       const menuItem = menuItemMap.get(item.menuItemId)!;
@@ -117,12 +118,19 @@ export class OrdersService {
 
     subtotal = Math.round(subtotal * 100) / 100;
     taxAmount = Math.round(taxAmount * 100) / 100;
-    const totalAmount = Math.round((subtotal + taxAmount) * 100) / 100;
 
-    // 6. Generate unique order number
+    // 6. Validate coupon if provided
+    const coupon = await this.validateAndApplyCoupon(tenantId, dto.couponCode, subtotal);
+    if (coupon) {
+      discountAmount = coupon.discountAmount;
+    }
+
+    const totalAmount = Math.round((subtotal + taxAmount - discountAmount) * 100) / 100;
+
+    // 7. Generate unique order number
     const orderNumber = await this.ordersRepo.generateOrderNumber(tenantId);
 
-    // 7. Persist order atomically
+    // 8. Persist order atomically
     const order = await this.ordersRepo.create({
       tenantId,
       branchId: dto.branchId,
@@ -136,6 +144,9 @@ export class OrdersService {
       tableNumber: dto.tableNumber,
       deliveryAddress: dto.deliveryAddress,
       qrCodeId: dto.qrCodeId,
+      scheduledAt: dto.scheduledAt ? new Date(dto.scheduledAt) : undefined,
+      couponCode: dto.couponCode,
+      couponDiscountAmount: discountAmount > 0 ? discountAmount : undefined,
       items: orderItems,
     });
 
@@ -300,5 +311,50 @@ export class OrdersService {
 
     this.eventEmitter.emit('order.cancelled', { tenantId, orderId });
     return updated!;
+  }
+
+  private async validateAndApplyCoupon(tenantId: string, couponCode: string | undefined, subtotal: number) {
+    if (!couponCode) return null;
+
+    const coupon = await this.prisma.coupon.findFirst({
+      where: { tenantId, code: couponCode, isActive: true },
+    });
+
+    if (!coupon) {
+      throw new BadRequestException('Invalid or expired coupon');
+    }
+
+    const now = new Date();
+    if (now < new Date(coupon.validFrom) || now > new Date(coupon.validUntil)) {
+      throw new BadRequestException('Coupon is not valid at this time');
+    }
+
+    if (coupon.minOrderAmount && subtotal < Number(coupon.minOrderAmount)) {
+      throw new BadRequestException(`Minimum order amount of ${coupon.minOrderAmount} required for this coupon`);
+    }
+
+    if (coupon.usageLimit && coupon.usageCount >= coupon.usageLimit) {
+      throw new BadRequestException('Coupon usage limit exceeded');
+    }
+
+    let discountAmount = 0;
+    if (coupon.discountType === 'PERCENTAGE') {
+      discountAmount = (subtotal * Number(coupon.discountValue)) / 100;
+    } else {
+      discountAmount = Number(coupon.discountValue);
+    }
+
+    if (coupon.maxDiscountAmount && discountAmount > Number(coupon.maxDiscountAmount)) {
+      discountAmount = Number(coupon.maxDiscountAmount);
+    }
+
+    discountAmount = Math.round(discountAmount * 100) / 100;
+
+    await this.prisma.coupon.update({
+      where: { id: coupon.id },
+      data: { usageCount: { increment: 1 } },
+    });
+
+    return { discountAmount };
   }
 }

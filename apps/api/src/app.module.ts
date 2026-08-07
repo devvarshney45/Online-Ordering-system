@@ -16,6 +16,9 @@ import { BranchesModule } from './modules/branches/branches.module';
 import { QrCodesModule } from './modules/qr-codes/qr-codes.module';
 import { KitchenModule } from './modules/kitchen/kitchen.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { ReportingModule } from './modules/reporting/reporting.module';
+import { CouponsModule } from './modules/coupons/coupons.module';
+import { LoyaltyModule } from './modules/loyalty/loyalty.module';
 
 @Module({
   imports: [
@@ -32,6 +35,9 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     QrCodesModule,
     KitchenModule,
     NotificationsModule,
+    ReportingModule,
+    CouponsModule,
+    LoyaltyModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, RedisService],
