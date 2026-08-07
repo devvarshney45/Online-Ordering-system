@@ -17,7 +17,7 @@ export function useRealtimeOrders(tenantId: string | undefined, onOrderCreated?:
   }, [onOrderCreated, onOrderStatusChanged]);
 
   useEffect(() => {
-    if (!tenantId) return;
+    if (!tenantId || typeof window === 'undefined') return;
 
     if (!socket) {
       socket = io(SOCKET_URL, {

@@ -2,6 +2,30 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { api, unwrapApiResponse } from '@/lib/api';
 
+const getBrowserStorage = () => {
+  if (typeof window === 'undefined') return null;
+  return window.localStorage;
+};
+
+const createSafeStorage = () => ({
+  getItem: (name: string): string | null => {
+    const storage = getBrowserStorage();
+    return storage ? storage.getItem(name) : null;
+  },
+  setItem: (name: string, value: string) => {
+    const storage = getBrowserStorage();
+    if (storage) {
+      storage.setItem(name, value);
+    }
+  },
+  removeItem: (name: string) => {
+    const storage = getBrowserStorage();
+    if (storage) {
+      storage.removeItem(name);
+    }
+  },
+});
+
 export interface CartItem {
   id: string;
   menuItemId: string;
@@ -57,11 +81,12 @@ const buildCartItemId = (item: Omit<CartItem, 'quantity'>) => {
 };
 
 const getInitialSessionId = () => {
-  if (typeof window !== 'undefined') {
-    let sid = localStorage.getItem('cart-session-id');
+  const storage = getBrowserStorage();
+  if (storage) {
+    let sid = storage.getItem('cart-session-id');
     if (!sid) {
       sid = crypto.randomUUID();
-      localStorage.setItem('cart-session-id', sid);
+      storage.setItem('cart-session-id', sid);
     }
     return sid;
   }
@@ -80,8 +105,9 @@ export const useCartStore = create<CartState>()(
 
       setHydrated: (isHydrated) => set({ isHydrated }),
       setSession: (sessionId) => {
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('cart-session-id', sessionId);
+        const storage = getBrowserStorage();
+        if (storage) {
+          storage.setItem('cart-session-id', sessionId);
         }
         set({ sessionId });
       },
@@ -275,7 +301,7 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'cart-storage',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => createSafeStorage()),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);
       },

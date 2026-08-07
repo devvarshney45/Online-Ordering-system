@@ -25,16 +25,16 @@ export interface AuthState {
 const createStorage = () => ({
   getItem: (name: string): string | null => {
     if (typeof window === 'undefined') return null;
-    return localStorage.getItem(name);
+    return window.localStorage.getItem(name);
   },
   setItem: (name: string, value: string) => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem(name, value);
+      window.localStorage.setItem(name, value);
     }
   },
   removeItem: (name: string) => {
     if (typeof window !== 'undefined') {
-      localStorage.removeItem(name);
+      window.localStorage.removeItem(name);
     }
   },
 });
