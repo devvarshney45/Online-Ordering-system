@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { api, unwrapApiResponse } from '@/lib/api';
 
 export interface CartItem {
   id: string;
@@ -25,10 +26,11 @@ interface CartState {
   setSession: (sessionId: string) => void;
   setTenant: (tenantId: string) => void;
   setBranch: (branchId: string) => void;
-  addItem: (item: Omit<CartItem, 'quantity'>) => void;
-  removeItem: (id: string) => void;
-  updateQuantity: (id: string, quantity: number) => void;
-  clearCart: () => void;
+  addItem: (item: Omit<CartItem, 'quantity'>) => Promise<void>;
+  removeItem: (id: string) => Promise<void>;
+  updateQuantity: (id: string, quantity: number) => Promise<void>;
+  clearCart: () => Promise<void>;
+  loadCart: () => Promise<void>;
   getSubtotal: () => number;
   getTax: () => number;
   getTotal: () => number;
@@ -53,6 +55,14 @@ const generateSessionId = () => {
   return crypto.randomUUID();
 };
 
+const buildCartItemId = (item: Omit<CartItem, 'quantity'>) => {
+  const optionSignature = item.selectedOptions
+    .map((opt) => `${opt.optionGroupId}:${opt.optionId}`)
+    .sort()
+    .join('|');
+  return `${item.menuItemId}:${optionSignature}:${item.notes || ''}`;
+};
+
 export const useCartStore = create<CartState>((set, get) => ({
   items: [],
   sessionId: generateSessionId(),
@@ -63,35 +73,174 @@ export const useCartStore = create<CartState>((set, get) => ({
   setTenant: (tenantId) => set({ tenantId }),
   setBranch: (branchId) => set({ branchId }),
 
-  addItem: (item) =>
-    set((state) => {
-      const existing = state.items.find((i) => i.id === item.id);
-      if (existing) {
-        return {
-          items: state.items.map((i) =>
-            i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i,
-          ),
-        };
+  addItem: async (item) => {
+    const tenantId = get().tenantId || 'demo-gourmet';
+    const sessionId = get().sessionId || generateSessionId();
+
+    try {
+      const response = await api.post<{
+        sessionId: string;
+        tenantId: string;
+        branchId?: string;
+        items: CartItem[];
+      }>('/cart/items', {
+        menuItemId: item.menuItemId,
+        quantity: 1,
+        selectedOptions: item.selectedOptions,
+        notes: item.notes,
+      }, {
+        'x-tenant-id': tenantId,
+        'x-session-id': sessionId,
+      });
+
+      const cart = unwrapApiResponse(response) || response;
+      if (cart) {
+        set({
+          sessionId: cart.sessionId || sessionId,
+          tenantId: cart.tenantId || tenantId,
+          branchId: cart.branchId || get().branchId,
+          items: cart.items.map((entry) => ({ ...entry, id: entry.id || buildCartItemId(entry) })),
+        });
       }
-      return { items: [...state.items, { ...item, quantity: 1 }] };
-    }),
-
-  removeItem: (id) =>
-    set((state) => ({
-      items: state.items.filter((i) => i.id !== id),
-    })),
-
-  updateQuantity: (id, quantity) => {
-    if (quantity <= 0) {
-      get().removeItem(id);
-      return;
+    } catch {
+      const cartItemId = buildCartItemId(item);
+      set((state) => {
+        const existing = state.items.find((i) => i.id === cartItemId);
+        if (existing) {
+          return {
+            items: state.items.map((i) =>
+              i.id === cartItemId
+                ? {
+                    ...i,
+                    quantity: i.quantity + 1,
+                    lineTotal: Math.round((i.unitPrice * (i.quantity + 1)) * 100) / 100,
+                  }
+                : i,
+            ),
+          };
+        }
+        return {
+          items: [
+            ...state.items,
+            {
+              ...item,
+              id: cartItemId,
+              quantity: 1,
+              lineTotal: Math.round(item.unitPrice * 100) / 100,
+            },
+          ],
+        };
+      });
     }
-    set((state) => ({
-      items: state.items.map((i) => (i.id === id ? { ...i, quantity } : i)),
-    }));
   },
 
-  clearCart: () => set({ items: [] }),
+  removeItem: async (id) => {
+    const tenantId = get().tenantId || 'demo-gourmet';
+    const sessionId = get().sessionId || generateSessionId();
+
+    try {
+      const response = await api.delete<{
+        sessionId: string;
+        tenantId: string;
+        branchId?: string;
+        items: CartItem[];
+      }>(`/cart/items/${id}`, {
+        'x-tenant-id': tenantId,
+        'x-session-id': sessionId,
+      });
+      const cart = unwrapApiResponse(response) || response;
+      if (cart) {
+        set({
+          sessionId: cart.sessionId || sessionId,
+          tenantId: cart.tenantId || tenantId,
+          branchId: cart.branchId || get().branchId,
+          items: cart.items.map((entry) => ({ ...entry, id: entry.id || buildCartItemId(entry) })),
+        });
+      }
+    } catch {
+      set((state) => ({ items: state.items.filter((item) => item.id !== id) }));
+    }
+  },
+
+  updateQuantity: async (id, quantity) => {
+    if (quantity <= 0) {
+      await get().removeItem(id);
+      return;
+    }
+
+    const tenantId = get().tenantId || 'demo-gourmet';
+    const sessionId = get().sessionId || generateSessionId();
+
+    try {
+      const response = await api.patch<{
+        sessionId: string;
+        tenantId: string;
+        branchId?: string;
+        items: CartItem[];
+      }>(`/cart/items/${id}`, { quantity }, {
+        'x-tenant-id': tenantId,
+        'x-session-id': sessionId,
+      });
+      const cart = unwrapApiResponse(response) || response;
+      if (cart) {
+        set({
+          sessionId: cart.sessionId || sessionId,
+          tenantId: cart.tenantId || tenantId,
+          branchId: cart.branchId || get().branchId,
+          items: cart.items.map((entry) => ({ ...entry, id: entry.id || buildCartItemId(entry) })),
+        });
+      }
+    } catch {
+      set((state) => ({
+        items: state.items.map((item) =>
+          item.id === id ? { ...item, quantity, lineTotal: Math.round(item.unitPrice * quantity * 100) / 100 } : item,
+        ),
+      }));
+    }
+  },
+
+  clearCart: async () => {
+    const tenantId = get().tenantId || 'demo-gourmet';
+    const sessionId = get().sessionId || generateSessionId();
+
+    try {
+      await api.delete('/cart', {
+        'x-tenant-id': tenantId,
+        'x-session-id': sessionId,
+      });
+      set({ items: [] });
+    } catch {
+      set({ items: [] });
+    }
+  },
+
+  loadCart: async () => {
+    const tenantId = get().tenantId || 'demo-gourmet';
+    const sessionId = get().sessionId || generateSessionId();
+
+    try {
+      const response = await api.get<{
+        sessionId: string;
+        tenantId: string;
+        branchId?: string;
+        items: CartItem[];
+      }>('/cart', {
+        'x-tenant-id': tenantId,
+        'x-session-id': sessionId,
+      });
+      const cart = unwrapApiResponse(response) || response;
+      if (cart) {
+        set({
+          sessionId: cart.sessionId || sessionId,
+          tenantId: cart.tenantId || tenantId,
+          branchId: cart.branchId || get().branchId,
+          items: cart.items.map((entry) => ({ ...entry, id: entry.id || buildCartItemId(entry) })),
+        });
+      }
+    } catch {
+      // keep local state as-is
+    }
+  },
 
   getSubtotal: () => get().items.reduce((acc, item) => acc + item.lineTotal, 0),
   getTax: () => {

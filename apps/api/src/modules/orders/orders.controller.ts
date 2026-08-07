@@ -31,7 +31,6 @@ import { UserRole } from '@prisma/client';
 @ApiTags('Orders')
 @ApiBearerAuth()
 @ApiHeader({ name: 'x-tenant-id', required: false, description: 'Tenant ID (fallback if no JWT)' })
-@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('orders')
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}

@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, unwrapApiResponse } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { OrderStatusBadge } from '@/components/storefront/order-status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,7 +27,7 @@ export default function AccountOrdersPage() {
     },
     enabled: isAuthenticated,
   });
-  const orders: any[] = (data as any)?.data || [];
+  const orders: any[] = unwrapApiResponse<any[]>(data as any) || [];
 
   useEffect(() => {
     if (!isAuthenticated) {

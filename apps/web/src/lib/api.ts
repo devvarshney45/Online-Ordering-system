@@ -1,4 +1,4 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE}${path}`;
@@ -16,6 +16,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   return response.json();
+}
+
+export function unwrapApiResponse<T>(payload: T | { data: T; meta?: unknown } | undefined): T | undefined {
+  if (!payload) return undefined;
+  if (typeof payload === 'object' && 'data' in payload && !Array.isArray(payload)) {
+    return (payload as { data: T }).data;
+  }
+  return payload as T;
 }
 
 export const api = {

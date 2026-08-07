@@ -7,7 +7,7 @@ import { MenuItemCard } from '@/components/storefront/menu-item-card';
 import { CategoryNav } from '@/components/storefront/category-nav';
 import { CategorySkeleton, MenuItemSkeleton } from '@/components/ui/skeleton';
 import { getMenuQueryOptions, getMenuItemsQueryOptions } from '@/lib/query-keys';
-import { MenuCategory, MenuItem } from '@/lib/api';
+import { MenuCategory, MenuItem, unwrapApiResponse } from '@/lib/api';
 import { Filter, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -27,7 +27,10 @@ export default function MenuPageClient() {
   const { data: categoriesData, isLoading: categoriesLoading } = useQuery(
     getMenuQueryOptions(tenantId),
   );
-  const categories: MenuCategory[] = (categoriesData as any)?.data || [];
+  const categories: MenuCategory[] = useMemo(
+    () => unwrapApiResponse<MenuCategory[]>(categoriesData as any) || [],
+    [categoriesData],
+  );
 
   const itemFilters = useMemo(() => {
     const filters: Record<string, unknown> = { page: 1, limit: 50 };
@@ -39,7 +42,7 @@ export default function MenuPageClient() {
   const { data: itemsData, isLoading: itemsLoading } = useQuery(
     getMenuItemsQueryOptions(tenantId, itemFilters),
   );
-  const items = useMemo<MenuItem[]>(() => (itemsData as any)?.data || [], [itemsData]);
+  const items = useMemo<MenuItem[]>(() => unwrapApiResponse<MenuItem[]>(itemsData as any) || [], [itemsData]);
 
   const filteredItems = useMemo(() => {
     if (!dietaryFilters.vegetarian && !dietaryFilters.vegan && !dietaryFilters.glutenFree) {

@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { getMenuItemQueryOptions } from '@/lib/query-keys';
+import { unwrapApiResponse } from '@/lib/api';
 import { useCartStore } from '@/store/useCartStore';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -18,7 +19,7 @@ export default function MenuItemPage() {
   const itemId = params.itemId as string;
   const tenantId = 'demo-gourmet';
   const { data, isLoading, error } = useQuery(getMenuItemQueryOptions(tenantId, itemId));
-  const item: any = (data as any)?.data;
+  const item: any = unwrapApiResponse<any>(data as any);
   const addItem = useCartStore((state) => state.addItem);
   const [quantity, setQuantity] = useState(1);
   const [selectedOptions, setSelectedOptions] = useState<

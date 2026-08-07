@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/toast';
-import { api } from '@/lib/api';
+import { api, unwrapApiResponse } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 
 const checkoutSchema = z.object({
@@ -28,6 +28,22 @@ const checkoutSchema = z.object({
     })
     .optional(),
   notes: z.string().optional(),
+}).superRefine((data, ctx) => {
+  if (data.type === 'DELIVERY' && (!data.deliveryAddress || !data.deliveryAddress.street)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Delivery address is required',
+      path: ['deliveryAddress', 'street'],
+    });
+  }
+
+  if (data.type === 'DINE_IN' && (!data.tableNumber || data.tableNumber.trim().length === 0)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Table number is required',
+      path: ['tableNumber'],
+    });
+  }
 });
 
 type CheckoutForm = z.infer<typeof checkoutSchema>;
@@ -35,7 +51,7 @@ type CheckoutForm = z.infer<typeof checkoutSchema>;
 export default function CheckoutPage() {
   const router = useRouter();
   const { addToast } = useToast();
-  const { items, getSubtotal, getTax, getTotal, clearCart, tenantId, sessionId, branchId } =
+  const { items, getSubtotal, getTax, getTotal, clearCart, tenantId, sessionId, branchId, setTenant, setBranch } =
     useCartStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
@@ -50,12 +66,14 @@ export default function CheckoutPage() {
       );
     },
   });
-  const branches: { id: string; name: string; code: string }[] = (branchesData as any)?.data || [];
+  const branches: { id: string; name: string; code: string }[] =
+    unwrapApiResponse<{ id: string; name: string; code: string }[]>(branchesData as any) || [];
 
   const {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<CheckoutForm>({
     resolver: zodResolver(checkoutSchema),
@@ -66,6 +84,19 @@ export default function CheckoutPage() {
   });
 
   const orderType = watch('type');
+
+  useEffect(() => {
+    setTenant(tenantIdForQuery);
+  }, [setTenant, tenantIdForQuery]);
+
+  useEffect(() => {
+    if (branches.length > 0 && !branchId) {
+      setValue('branchId', branches[0].id);
+    }
+    if (branchId) {
+      setValue('branchId', branchId);
+    }
+  }, [branchId, branches, setValue]);
 
   useEffect(() => {
     if (items.length === 0) {
@@ -101,13 +132,17 @@ export default function CheckoutPage() {
         ...(sessionId && { cartSessionId: sessionId }),
       };
 
+      const authHeaders: Record<string, string> = useAuthStore.getState().accessToken
+        ? { Authorization: `Bearer ${useAuthStore.getState().accessToken}` }
+        : {};
+
       const response = await api.post<{ id: string; orderNumber: string }>(`/orders`, orderData, {
         'x-tenant-id': tenantIdForQuery,
-        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
+        ...authHeaders,
       });
 
       setOrderId(response.id);
-      clearCart();
+      await clearCart();
       addToast({
         title: 'Order placed successfully!',
         description: `Order #${response.orderNumber}`,

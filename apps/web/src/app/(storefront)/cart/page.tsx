@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/useCartStore';
@@ -16,6 +16,11 @@ export default function CartPage() {
   const getSubtotal = useCartStore((state) => state.getSubtotal);
   const getTax = useCartStore((state) => state.getTax);
   const getTotal = useCartStore((state) => state.getTotal);
+  const loadCart = useCartStore((state) => state.loadCart);
+
+  useEffect(() => {
+    void loadCart();
+  }, [loadCart]);
 
   if (items.length === 0) {
     return (

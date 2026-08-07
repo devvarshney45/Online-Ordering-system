@@ -6,7 +6,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, unwrapApiResponse } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { OrderStatusBadge } from '@/components/storefront/order-status-badge';
@@ -31,7 +31,7 @@ export default function OrderSuccessPage() {
     },
     enabled: !!orderId,
   });
-  const order: any = (data as any)?.data;
+  const order: any = unwrapApiResponse<any>(data as any);
 
   const copyOrderNumber = () => {
     if (order?.orderNumber) {
