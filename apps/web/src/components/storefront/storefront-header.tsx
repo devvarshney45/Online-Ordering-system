@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, Search, ShoppingBag, User, Utensils, ChevronDown, Sparkles } from 'lucide-react';
+import { Menu, Search, ShoppingBag, User, Utensils, ChevronDown } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCartStore } from '@/store/useCartStore';

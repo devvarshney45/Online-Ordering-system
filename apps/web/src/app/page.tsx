@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/useCartStore';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
-import { ShoppingBag, ArrowRight, Search, Sparkles, Clock, ShieldCheck, Star, UtensilsCrossed, Plus, Check } from 'lucide-react';
+import { ShoppingBag, ArrowRight, Search, Sparkles, Clock, ShieldCheck, Star, UtensilsCrossed, Plus } from 'lucide-react';
+
 import StorefrontLayout from '@/components/storefront/storefront-layout';
 
 export default function HomePage() {
@@ -173,7 +174,7 @@ export default function HomePage() {
                     <UtensilsCrossed className="h-10 w-10" />
                   </div>
                   <div className="absolute top-3 right-3 bg-slate-900/80 text-white text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur">
-                    Chef's Choice
+                    Chef&apos;s Choice
                   </div>
                 </div>
 
