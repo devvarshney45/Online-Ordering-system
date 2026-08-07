@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -48,11 +48,14 @@ const checkoutSchema = z.object({
 
 type CheckoutForm = z.infer<typeof checkoutSchema>;
 
-export default function CheckoutPage() {
+function CheckoutPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const qrCodeIdFromUrl = searchParams.get('qrCodeId') || '';
   const { addToast } = useToast();
-  const { items, getSubtotal, getTax, getTotal, clearCart, tenantId, sessionId, branchId, setTenant, setBranch } =
+  const { items, getSubtotal, getTax, getTotal, clearCart, tenantId, sessionId, branchId, qrCodeId: qrCodeIdFromStore, setTenant } =
     useCartStore();
+  const qrCodeId = qrCodeIdFromUrl || qrCodeIdFromStore || '';
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
 
@@ -80,6 +83,7 @@ export default function CheckoutPage() {
     defaultValues: {
       type: 'TAKEAWAY',
       branchId: branchId || branches[0]?.id || '',
+      tableNumber: qrCodeId ? 'QR' : undefined,
     },
   });
 
@@ -127,6 +131,7 @@ export default function CheckoutPage() {
           notes: item.notes,
         })),
         ...(data.tableNumber && { tableNumber: data.tableNumber }),
+        ...(qrCodeId && { qrCodeId }),
         ...(data.deliveryAddress && { deliveryAddress: data.deliveryAddress }),
         ...(data.notes && { notes: data.notes }),
         ...(sessionId && { cartSessionId: sessionId }),
@@ -319,5 +324,13 @@ export default function CheckoutPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={null}>
+      <CheckoutPageContent />
+    </Suspense>
   );
 }
