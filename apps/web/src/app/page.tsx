@@ -8,8 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { ShoppingBag, ArrowRight, Search, Sparkles, Clock, ShieldCheck, Star, UtensilsCrossed, Plus } from 'lucide-react';
 
-import StorefrontLayout from '@/components/storefront/storefront-layout';
-
 export default function HomePage() {
   const router = useRouter();
   const addItem = useCartStore((state) => state.addItem);
@@ -78,8 +76,7 @@ export default function HomePage() {
   };
 
   return (
-    <StorefrontLayout>
-      <div className="min-h-screen bg-slate-50/50 text-slate-900">
+    <div className="min-h-screen bg-slate-50/50 text-slate-900">
         {/* Dark Hero Section matching reference site dark theme */}
         <section className="relative bg-gradient-to-br from-[#0B0C1E] via-[#12132A] to-[#1A1B3A] text-white pt-16 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-slate-800">
           <div className="absolute inset-0 bg-[radial-[#3B82F6]/10_1px,transparent_1px] [background-size:24px_24px] pointer-events-none opacity-40" />
@@ -254,7 +251,6 @@ export default function HomePage() {
           </section>
         )}
       </div>
-    </StorefrontLayout>
   );
 }
 
