@@ -132,6 +132,7 @@ export type Order = {
   tenantId: string;
   branchId: string;
   userId?: string;
+  qrCodeId?: string;
   orderNumber: string;
   type: string;
   status: string;

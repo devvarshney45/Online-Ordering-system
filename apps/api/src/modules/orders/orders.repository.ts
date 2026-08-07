@@ -23,6 +23,7 @@ export interface CreateOrderData {
   notes?: string;
   tableNumber?: string;
   deliveryAddress?: object;
+  qrCodeId?: string;
   items: Array<{
     menuItemId: string;
     menuItemName: string;
@@ -54,6 +55,7 @@ export class OrdersRepository {
         notes: data.notes ?? null,
         tableNumber: data.tableNumber ?? null,
         deliveryAddress: (data.deliveryAddress ?? null) as Prisma.InputJsonValue,
+        qrCodeId: data.qrCodeId ?? null,
         items: {
           create: data.items.map((item) => ({
             menuItemId: item.menuItemId,

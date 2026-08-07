@@ -97,6 +97,11 @@ export class CreateOrderDto {
   @IsString()
   tableNumber?: string;
 
+  @ApiPropertyOptional({ description: 'QR code ID used to establish branch/table context' })
+  @IsOptional()
+  @IsString()
+  qrCodeId?: string;
+
   @ApiPropertyOptional({
     description: 'Delivery address (required for DELIVERY orders)',
     type: DeliveryAddressDto,

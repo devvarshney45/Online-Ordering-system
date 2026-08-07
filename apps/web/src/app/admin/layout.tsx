@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Utensils,
   MapPin,
+  QrCode,
   Settings,
   LogOut,
   Menu,
@@ -21,6 +22,7 @@ const adminNavItems = [
   { href: '/admin/orders', label: 'Orders', icon: ClipboardList },
   { href: '/admin/menu', label: 'Menu', icon: Utensils },
   { href: '/admin/branches', label: 'Branches', icon: MapPin },
+  { href: '/admin/qr-codes', label: 'QR Codes', icon: QrCode },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 

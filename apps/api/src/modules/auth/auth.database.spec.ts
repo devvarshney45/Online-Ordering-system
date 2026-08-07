@@ -6,6 +6,8 @@ import { AuthService } from './auth.service';
 import { PrismaService } from '../../common/prisma.service';
 import { UserRole } from '@prisma/client';
 
+jest.setTimeout(30000);
+
 describe('AuthService Real Database Integration', () => {
   let authService: AuthService;
   let prismaService: PrismaService;

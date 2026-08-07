@@ -5,12 +5,14 @@ import { OrdersService } from './orders.service';
 import { OrdersRepository } from './orders.repository';
 import { CartRepository } from '../cart/cart.repository';
 import { PrismaService } from '../../common/prisma.service';
+import { QrCodesService } from '../qr-codes/qr-codes.service';
 import { OrderStatus, OrderType, RecordStatus, UserRole } from '@prisma/client';
 
 describe('OrdersService', () => {
   let service: OrdersService;
   let ordersRepo: jest.Mocked<OrdersRepository>;
   let prisma: jest.Mocked<PrismaService>;
+  let qrCodesService: jest.Mocked<QrCodesService>;
   let eventEmitter: jest.Mocked<EventEmitter2>;
 
   const tenantId = 'tenant-uuid-1';
@@ -112,12 +114,17 @@ describe('OrdersService', () => {
       emit: jest.fn(),
     };
 
+    const mockQrCodesService = {
+      validateForOrder: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OrdersService,
         { provide: OrdersRepository, useValue: mockOrdersRepo },
         { provide: CartRepository, useValue: mockCartRepo },
         { provide: PrismaService, useValue: mockPrisma },
+        { provide: QrCodesService, useValue: mockQrCodesService },
         { provide: EventEmitter2, useValue: mockEventEmitter },
       ],
     }).compile();
@@ -125,6 +132,7 @@ describe('OrdersService', () => {
     service = module.get<OrdersService>(OrdersService);
     ordersRepo = module.get(OrdersRepository);
     prisma = module.get(PrismaService);
+    qrCodesService = module.get(QrCodesService);
     eventEmitter = module.get(EventEmitter2);
   });
 
@@ -193,6 +201,35 @@ describe('OrdersService', () => {
           items: [{ menuItemId, quantity: 1 }],
         } as never),
       ).rejects.toThrow(NotFoundException);
+    });
+
+    it('should validate an active QR code before creating an order', async () => {
+      prisma.branch.findFirst = jest.fn().mockResolvedValue(mockBranch);
+      prisma.menuItem.findMany = jest.fn().mockResolvedValue([mockMenuItem]);
+      qrCodesService.validateForOrder.mockResolvedValue({ id: 'qr-1', branchId, isActive: true } as never);
+      ordersRepo.generateOrderNumber.mockResolvedValue('ORD-20260806-0001');
+      ordersRepo.create.mockResolvedValue(mockOrder as never);
+
+      await service.createOrder(
+        tenantId,
+        {
+          branchId,
+          type: OrderType.DINE_IN,
+          qrCodeId: 'qr-1',
+          tableNumber: 'A1',
+          items: [{ menuItemId, quantity: 1 }],
+        } as never,
+        userId,
+      );
+
+      expect(qrCodesService.validateForOrder).toHaveBeenCalledWith(tenantId, 'qr-1', branchId);
+      expect(ordersRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({ branchId, tableNumber: 'A1' }),
+      );
+      expect(eventEmitter.emit).toHaveBeenCalledWith(
+        'order.created',
+        expect.objectContaining({ branchId }),
+      );
     });
   });
 

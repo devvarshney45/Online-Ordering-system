@@ -23,9 +23,11 @@ interface CartState {
   sessionId: string;
   tenantId: string;
   branchId?: string;
+  qrCodeId?: string;
   setSession: (sessionId: string) => void;
   setTenant: (tenantId: string) => void;
   setBranch: (branchId: string) => void;
+  setQrCode: (qrCodeId: string) => void;
   addItem: (item: Omit<CartItem, 'quantity'>) => Promise<void>;
   removeItem: (id: string) => Promise<void>;
   updateQuantity: (id: string, quantity: number) => Promise<void>;
@@ -68,10 +70,12 @@ export const useCartStore = create<CartState>((set, get) => ({
   sessionId: generateSessionId(),
   tenantId: '',
   branchId: undefined,
+  qrCodeId: undefined,
 
   setSession: (sessionId) => set({ sessionId }),
   setTenant: (tenantId) => set({ tenantId }),
   setBranch: (branchId) => set({ branchId }),
+  setQrCode: (qrCodeId) => set({ qrCodeId }),
 
   addItem: async (item) => {
     const tenantId = get().tenantId || 'demo-gourmet';
@@ -255,6 +259,7 @@ export const useCartStore = create<CartState>((set, get) => ({
       sessionId: cart.sessionId,
       tenantId: cart.tenantId,
       branchId: cart.branchId || undefined,
+      qrCodeId: get().qrCodeId,
       items: cart.items.map((item) => ({
         ...item,
         id: item.id || `${item.menuItemId}-${Date.now()}`,

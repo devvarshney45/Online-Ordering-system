@@ -9,6 +9,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../../common/prisma.service';
 import { OrdersRepository, OrderWithRelations } from './orders.repository';
 import { CartRepository } from '../cart/cart.repository';
+import { QrCodesService } from '../qr-codes/qr-codes.service';
 import { CreateOrderDto, UpdateOrderStatusDto, OrderFiltersDto } from './dto/orders.dto';
 import { OrderStatus, OrderType, RecordStatus, UserRole } from '@prisma/client';
 
@@ -33,6 +34,7 @@ export class OrdersService {
     private readonly ordersRepo: OrdersRepository,
     private readonly cartRepo: CartRepository,
     private readonly prisma: PrismaService,
+    private readonly qrCodesService: QrCodesService,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -49,12 +51,17 @@ export class OrdersService {
       throw new NotFoundException(`Branch ${dto.branchId} not found`);
     }
 
-    // 2. Validate delivery address for DELIVERY orders
+    // 2. Validate QR context when provided
+    if (dto.qrCodeId) {
+      await this.qrCodesService.validateForOrder(tenantId, dto.qrCodeId, dto.branchId);
+    }
+
+    // 3. Validate delivery address for DELIVERY orders
     if (dto.type === OrderType.DELIVERY && !dto.deliveryAddress) {
       throw new BadRequestException('Delivery address is required for DELIVERY orders');
     }
 
-    // 3. Resolve and validate all menu items
+    // 4. Resolve and validate all menu items
     if (!dto.items || dto.items.length === 0) {
       throw new BadRequestException('Order must contain at least one item');
     }
@@ -79,7 +86,7 @@ export class OrdersService {
       }
     }
 
-    // 4. Compute line-item totals
+    // 5. Compute line-item totals
     let subtotal = 0;
     let taxAmount = 0;
 
@@ -112,10 +119,10 @@ export class OrdersService {
     taxAmount = Math.round(taxAmount * 100) / 100;
     const totalAmount = Math.round((subtotal + taxAmount) * 100) / 100;
 
-    // 5. Generate unique order number
+    // 6. Generate unique order number
     const orderNumber = await this.ordersRepo.generateOrderNumber(tenantId);
 
-    // 6. Persist order atomically
+    // 7. Persist order atomically
     const order = await this.ordersRepo.create({
       tenantId,
       branchId: dto.branchId,
@@ -128,10 +135,11 @@ export class OrdersService {
       notes: dto.notes,
       tableNumber: dto.tableNumber,
       deliveryAddress: dto.deliveryAddress,
+      qrCodeId: dto.qrCodeId,
       items: orderItems,
     });
 
-    // 7. Clear cart session if provided
+    // 8. Clear cart session if provided
     if (dto.cartSessionId) {
       try {
         await this.cartRepo.clearCart(tenantId, dto.cartSessionId);
@@ -143,8 +151,14 @@ export class OrdersService {
       }
     }
 
-    // 8. Emit domain event
-    this.eventEmitter.emit('order.created', { tenantId, orderId: order.id, orderNumber });
+    // 9. Emit domain event
+    this.eventEmitter.emit('order.created', {
+      tenantId,
+      orderId: order.id,
+      orderNumber,
+      branchId: dto.branchId,
+      qrCodeId: dto.qrCodeId,
+    });
 
     return order;
   }
@@ -242,12 +256,15 @@ export class OrdersService {
       throw new NotFoundException(`Order ${orderId} not found`);
     }
 
+    const branchId = updated.branchId ?? order.branchId;
+
     // Emit domain event
     this.eventEmitter.emit('order.status.changed', {
       tenantId,
       orderId,
       previousStatus: order.status,
       newStatus: dto.status,
+      branchId,
     });
 
     return updated;

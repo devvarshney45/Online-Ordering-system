@@ -74,6 +74,7 @@ model Tenant {
   auditLogs        AuditLog[]
   cartSessions     CartSession[]
   orders           Order[]
+  qrCodes          QrCode[]
 
   @@map("tenants")
 }
@@ -94,6 +95,7 @@ model Branch {
   users  User[]
   items  MenuItem[]
   orders Order[]
+  qrCodes QrCode[]
 
   @@unique([tenantId, code])
   @@index([tenantId])
@@ -298,6 +300,7 @@ model Order {
   tenantId      String
   branchId      String
   userId        String?
+  qrCodeId      String?
   orderNumber   String
   type          OrderType     @default(DINE_IN)
   status        OrderStatus   @default(PENDING)
@@ -348,6 +351,27 @@ model OrderItem {
   @@index([orderId])
   @@index([menuItemId])
   @@map("order_items")
+}
+
+model QrCode {
+  id           String       @id @default(uuid())
+  tenantId     String
+  branchId     String
+  code         String       @unique
+  label        String?
+  tableNumber  String?
+  isActive     Boolean      @default(true)
+  status       RecordStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  deletedAt    DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([branchId])
+  @@map("qr_codes")
 }
 
 model OrderStatusHistory {
