@@ -11,6 +11,8 @@ import { OrderStatusBadge } from '@/components/storefront/order-status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
+import { ArrowLeft, Clock, Sparkles } from 'lucide-react';
+
 
 export default function OrderDetailPage({ params }: { params: { orderId: string } }) {
   const router = useRouter();
@@ -42,19 +44,25 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <Skeleton className="h-8 w-48" />
+      <div className="min-h-screen bg-slate-50/60 flex items-center justify-center p-4">
+        <div className="bg-white rounded-3xl border border-slate-200 p-8 max-w-md w-full text-center space-y-4">
+          <Skeleton className="h-8 w-48 mx-auto rounded-xl" />
+          <Skeleton className="h-4 w-32 mx-auto rounded-md" />
+        </div>
       </div>
     );
   }
 
   if (error || !order) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-slate-500 text-lg">Order not found</p>
+      <div className="min-h-screen bg-slate-50/60 flex items-center justify-center p-4">
+        <div className="text-center bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full shadow-xl">
+          <p className="text-slate-900 font-extrabold text-xl mb-2">Order Not Found</p>
+          <p className="text-slate-400 text-xs mb-6">Could not retrieve tracking details for this order.</p>
           <Link href="/account/orders">
-            <Button className="mt-4">Back to Orders</Button>
+            <Button className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl px-6 h-10">
+              Back to Orders
+            </Button>
           </Link>
         </div>
       </div>
@@ -62,59 +70,67 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen bg-slate-50/60 py-10 px-4 sm:px-6 lg:px-8 pb-20">
+      <div className="mx-auto max-w-3xl">
         <Link
           href="/account/orders"
-          className="inline-flex items-center text-sm text-slate-600 hover:text-slate-900 mb-6"
+          className="inline-flex items-center text-xs font-bold text-slate-700 bg-white border border-slate-200/90 hover:bg-slate-950 hover:text-white px-4 py-2.5 rounded-xl mb-6 transition-all shadow-sm group"
         >
-          ← Back to Orders
+          <ArrowLeft className="h-4 w-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
+          Back to My Orders
         </Link>
 
-        <div className="bg-white rounded-lg border border-slate-200 p-6 mb-6">
-          <div className="flex items-center justify-between mb-6">
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xl mb-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6">
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">Order #{order.orderNumber}</h1>
-              <p className="text-sm text-slate-500">{new Date(order.createdAt).toLocaleString()}</p>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold uppercase tracking-wider mb-2">
+                <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                <span>Live Order Tracking</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900">Order #{order.orderNumber}</h1>
+              <p className="text-xs text-slate-400 mt-1 flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5" />
+                {new Date(order.createdAt).toLocaleString()}
+              </p>
             </div>
             <OrderStatusBadge status={order.status} />
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mb-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80">
             <div>
-              <p className="text-sm text-slate-500">Branch</p>
-              <p className="font-medium text-slate-900">{order.branch?.name || 'N/A'}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Branch</p>
+              <p className="font-extrabold text-xs text-slate-900">{order.branch?.name || 'Main Kitchen'}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-500">Type</p>
-              <p className="font-medium text-slate-900">{order.type}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Service Type</p>
+              <p className="font-extrabold text-xs text-slate-900">{order.type}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-500">Payment Status</p>
-              <p className="font-medium text-slate-900">{order.paymentStatus}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Payment</p>
+              <p className="font-extrabold text-xs text-slate-900">{order.paymentStatus}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-500">Total</p>
-              <p className="font-medium text-slate-900">${Number(order.totalAmount).toFixed(2)}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total</p>
+              <p className="font-black text-sm text-slate-900">${Number(order.totalAmount).toFixed(2)}</p>
             </div>
           </div>
 
           {order.items && order.items.length > 0 && (
-            <div>
-              <h3 className="font-semibold text-slate-900 mb-3">Items</h3>
-              <div className="space-y-3">
+            <div className="border-t border-slate-100 pt-4 space-y-3">
+              <h3 className="font-extrabold text-slate-900 text-sm">Items Breakdown</h3>
+              <div className="space-y-2">
                 {order.items.map((item: any) => (
                   <div
                     key={item.id}
-                    className="flex justify-between items-start border-b border-slate-100 pb-2 last:border-0"
+                    className="flex justify-between items-start p-3 bg-slate-50 rounded-xl text-xs sm:text-sm font-medium"
                   >
                     <div>
-                      <p className="font-medium text-slate-900">
+                      <p className="font-bold text-slate-900">
                         {item.quantity}x {item.menuItemName}
                       </p>
-                      {item.notes && <p className="text-xs text-slate-500 mt-1">{item.notes}</p>}
+                      {item.notes && <p className="text-xs text-slate-500 mt-0.5 italic">Note: {item.notes}</p>}
                     </div>
-                    <span className="font-medium">${Number(item.subtotal).toFixed(2)}</span>
+                    <span className="font-bold text-slate-900">${Number(item.subtotal).toFixed(2)}</span>
                   </div>
                 ))}
               </div>
@@ -122,16 +138,19 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
           )}
 
           {order.statusHistory && order.statusHistory.length > 0 && (
-            <div className="mt-6">
-              <h3 className="font-semibold text-slate-900 mb-3">Status History</h3>
-              <div className="space-y-2">
+            <div className="border-t border-slate-100 pt-6">
+              <h3 className="font-extrabold text-slate-900 text-sm mb-4 flex items-center gap-2">
+                <Clock className="h-4 w-4 text-amber-500" /> Status Timeline History
+              </h3>
+              <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
                 {order.statusHistory.map((history: any) => (
-                  <div key={history.id} className="flex items-center gap-3 text-sm">
+                  <div key={history.id} className="relative flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+                    <span className="absolute -left-6 top-1.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-4 ring-white" />
                     <OrderStatusBadge status={history.status} />
-                    <span className="text-slate-500">
+                    <span className="text-slate-400 font-semibold text-[11px]">
                       {new Date(history.createdAt).toLocaleString()}
                     </span>
-                    {history.note && <span className="text-slate-600">— {history.note}</span>}
+                    {history.note && <span className="text-slate-600 font-medium">— {history.note}</span>}
                   </div>
                 ))}
               </div>
@@ -142,3 +161,4 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
     </div>
   );
 }
+

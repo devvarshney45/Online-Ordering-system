@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -10,9 +10,7 @@ import { api, unwrapApiResponse } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { OrderStatusBadge } from '@/components/storefront/order-status-badge';
-import { ArrowLeft, Copy, Check } from 'lucide-react';
-import { useState } from 'react';
-
+import { ArrowLeft, Copy, Check, CheckCircle2, Sparkles } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 
 export default function OrderSuccessPage() {
@@ -43,10 +41,11 @@ export default function OrderSuccessPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-center">
-          <Skeleton className="h-8 w-48 mx-auto mb-4" />
-          <Skeleton className="h-4 w-64 mx-auto" />
+      <div className="min-h-screen bg-slate-50/60 flex items-center justify-center p-4">
+        <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full text-center space-y-4">
+          <Skeleton className="h-12 w-12 rounded-full mx-auto" />
+          <Skeleton className="h-6 w-3/4 mx-auto rounded-lg" />
+          <Skeleton className="h-4 w-1/2 mx-auto rounded-md" />
         </div>
       </div>
     );
@@ -54,11 +53,14 @@ export default function OrderSuccessPage() {
 
   if (error || !order) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-slate-500 text-lg">Order not found</p>
+      <div className="min-h-screen bg-slate-50/60 flex items-center justify-center p-4">
+        <div className="text-center bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full shadow-xl">
+          <p className="text-slate-900 font-extrabold text-xl mb-2">Order Not Found</p>
+          <p className="text-slate-400 text-xs mb-6">Could not locate order details for the given ID.</p>
           <Link href="/menu">
-            <Button className="mt-4">Back to Menu</Button>
+            <Button className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl px-6 h-10">
+              Back to Menu
+            </Button>
           </Link>
         </div>
       </div>
@@ -66,86 +68,83 @@ export default function OrderSuccessPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen bg-slate-50/60 py-10 px-4 sm:px-6 lg:px-8 pb-20">
+      <div className="mx-auto max-w-2xl">
         <Link
           href="/menu"
-          className="inline-flex items-center text-sm text-slate-600 hover:text-slate-900 mb-6"
+          className="inline-flex items-center text-xs font-bold text-slate-700 bg-white border border-slate-200/90 hover:bg-slate-950 hover:text-white px-4 py-2.5 rounded-xl mb-6 transition-all shadow-sm group"
         >
-          <ArrowLeft className="h-4 w-4 mr-1" />
+          <ArrowLeft className="h-4 w-4 mr-1.5 group-hover:-translate-x-0.5 transition-transform" />
           Back to Menu
         </Link>
 
-        <div className="bg-white rounded-lg border border-slate-200 p-6 mb-6">
-          <div className="text-center mb-6">
-            <div className="bg-emerald-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-              <svg
-                className="h-8 w-8 text-emerald-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xl mb-6 space-y-6">
+          <div className="text-center border-b border-slate-100 pb-6">
+            <div className="bg-emerald-100 text-emerald-600 rounded-2xl w-16 h-16 flex items-center justify-center mx-auto mb-4 shadow-sm">
+              <CheckCircle2 className="h-8 w-8" />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900">Order Confirmed!</h1>
-            <p className="text-slate-600 mt-2">Thank you for your order</p>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Order Received</span>
+            </div>
+            <h1 className="text-3xl font-black text-slate-900">Order Confirmed!</h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">Thank you! Your order is being processed by our kitchen staff.</p>
           </div>
 
-          <div className="bg-slate-50 rounded-lg p-4 mb-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-500">Order Number</p>
-                <p className="text-lg font-mono font-bold text-slate-900">{order.orderNumber}</p>
-              </div>
-              <button
-                onClick={copyOrderNumber}
-                className="p-2 text-slate-400 hover:text-slate-600"
-                aria-label="Copy order number"
-              >
-                {copied ? (
-                  <Check className="h-5 w-5 text-emerald-600" />
-                ) : (
-                  <Copy className="h-5 w-5" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 mb-6">
+          {/* Copyable Order Number Card */}
+          <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex items-center justify-between shadow-md">
             <div>
-              <p className="text-sm text-slate-500">Status</p>
+              <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Order Reference</p>
+              <p className="text-xl sm:text-2xl font-mono font-black text-amber-400 tracking-tight">#{order.orderNumber}</p>
+            </div>
+            <button
+              onClick={copyOrderNumber}
+              className="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl transition-all border border-slate-700 flex items-center gap-1.5 text-xs font-bold"
+              aria-label="Copy order number"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4 text-emerald-400" /> Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4 text-amber-400" /> Copy ID
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Details Overview Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Status</p>
               <OrderStatusBadge status={order.status} />
             </div>
             <div>
-              <p className="text-sm text-slate-500">Payment</p>
-              <p className="font-medium text-slate-900">{order.paymentStatus}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Payment</p>
+              <p className="font-extrabold text-xs text-slate-900">{order.paymentStatus}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-500">Type</p>
-              <p className="font-medium text-slate-900">{order.type}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Type</p>
+              <p className="font-extrabold text-xs text-slate-900">{order.type}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-500">Total</p>
-              <p className="font-medium text-slate-900">${Number(order.totalAmount).toFixed(2)}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total</p>
+              <p className="font-black text-sm text-slate-900">${Number(order.totalAmount).toFixed(2)}</p>
             </div>
           </div>
 
+          {/* Items Breakdown */}
           {order.items && order.items.length > 0 && (
-            <div>
-              <h3 className="font-semibold text-slate-900 mb-3">Order Items</h3>
+            <div className="border-t border-slate-100 pt-4 space-y-3">
+              <h3 className="font-extrabold text-slate-900 text-sm">Ordered Items</h3>
               <div className="space-y-2">
                 {order.items.map((item: any) => (
-                  <div key={item.id} className="flex justify-between text-sm">
-                    <span className="text-slate-600">
-                      {item.quantity}x {item.menuItemName}
+                  <div key={item.id} className="flex justify-between items-center text-xs sm:text-sm font-medium p-2 bg-slate-50 rounded-xl">
+                    <span className="text-slate-700">
+                      <strong className="text-slate-900">{item.quantity}x</strong> {item.menuItemName}
                     </span>
-                    <span className="font-medium">${Number(item.subtotal).toFixed(2)}</span>
+                    <span className="font-bold text-slate-900">${Number(item.subtotal).toFixed(2)}</span>
                   </div>
                 ))}
               </div>
@@ -153,17 +152,20 @@ export default function OrderSuccessPage() {
           )}
         </div>
 
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row gap-3">
           <Link href="/account/orders" className="flex-1">
-            <Button variant="outline" className="w-full">
-              View All Orders
+            <Button variant="outline" className="w-full h-12 border-slate-200 text-slate-700 font-bold rounded-2xl">
+              View All My Orders
             </Button>
           </Link>
           <Link href="/menu" className="flex-1">
-            <Button className="w-full">Continue Shopping</Button>
+            <Button className="w-full h-12 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-2xl shadow-md border-0 transition-all">
+              Continue Shopping
+            </Button>
           </Link>
         </div>
       </div>
     </div>
   );
 }
+
