@@ -1,9 +1,10 @@
-import { Controller, Post, Get, Body, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Body, HttpCode, HttpStatus, UseGuards, Req, Delete, Param } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { RegisterDto, LoginDto, RefreshTokenDto, LogoutDto } from './dto/auth.dto';
+import { RegisterDto, LoginDto, RefreshTokenDto, LogoutDto, RequestOtpDto, VerifyOtpDto, OAuthLoginDto, RevokeSessionDto } from './dto/auth.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser, JwtPayload } from '../../common/decorators/current-user.decorator';
+import { Request } from 'express';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -28,6 +29,27 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
+  @Post('otp/request')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Request OTP code for passwordless login' })
+  async requestOtp(@Body() dto: RequestOtpDto) {
+    return this.authService.requestOtp(dto);
+  }
+
+  @Post('otp/verify')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Verify OTP code and authenticate user' })
+  async verifyOtp(@Body() dto: VerifyOtpDto, @Req() req: Request) {
+    return this.authService.verifyOtp(dto, req.headers['user-agent'], req.ip);
+  }
+
+  @Post('oauth/login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Authenticate user using external OAuth provider' })
+  async oauthLogin(@Body() dto: OAuthLoginDto, @Req() req: Request) {
+    return this.authService.oauthLogin(dto, req.headers['user-agent'], req.ip);
+  }
+
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Rotate refresh token and issue new access token' })
@@ -45,6 +67,22 @@ export class AuthController {
     return this.authService.logout(dto);
   }
 
+  @Get('sessions')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get active device sessions for current user' })
+  async getSessions(@CurrentUser() user: JwtPayload) {
+    return this.authService.getUserSessions(user.sub);
+  }
+
+  @Delete('sessions/:sessionId')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Revoke a specific device session' })
+  async revokeSession(@CurrentUser() user: JwtPayload, @Param('sessionId') sessionId: string) {
+    return this.authService.revokeUserSession(user.sub, sessionId);
+  }
+
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -55,3 +93,4 @@ export class AuthController {
     return this.authService.getMe(user.sub);
   }
 }
+

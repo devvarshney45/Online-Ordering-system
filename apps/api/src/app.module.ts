@@ -29,6 +29,7 @@ import { TablesModule } from './modules/tables/tables.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { ShiftsModule } from './modules/shifts/shifts.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
+import { PosModule } from './modules/pos/pos.module';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { SubscriptionsModule } from './modules/subscriptions/subscriptions.modul
     InventoryModule,
     ShiftsModule,
     SubscriptionsModule,
+    PosModule,
   ],
   controllers: [AppController],
   providers: [AppService, RedisService],

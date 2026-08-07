@@ -23,6 +23,20 @@ export class CreateBranchDto {
   @IsOptional()
   phone?: string;
 
+  @ApiPropertyOptional({ example: '08:00' })
+  @IsString()
+  @IsOptional()
+  openingTime?: string;
+
+  @ApiPropertyOptional({ example: '22:00' })
+  @IsString()
+  @IsOptional()
+  closingTime?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  isOrderingPaused?: boolean;
+
   @ApiPropertyOptional({ enum: RecordStatus })
   @IsEnum(RecordStatus)
   @IsOptional()
@@ -49,6 +63,20 @@ export class UpdateBranchDto {
   @IsString()
   @IsOptional()
   phone?: string;
+
+  @ApiPropertyOptional({ example: '08:00' })
+  @IsString()
+  @IsOptional()
+  openingTime?: string;
+
+  @ApiPropertyOptional({ example: '22:00' })
+  @IsString()
+  @IsOptional()
+  closingTime?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  isOrderingPaused?: boolean;
 
   @ApiPropertyOptional({ enum: RecordStatus })
   @IsEnum(RecordStatus)

@@ -88,4 +88,56 @@ export class InventoryService {
       },
     });
   }
+
+  async deductOrderInventory(tenantId: string, branchId: string, items: { menuItemId: string; quantity: number }[]) {
+    return this.prisma.$transaction(async (tx) => {
+      for (const item of items) {
+        const recipes = await tx.recipe.findMany({
+          where: { tenantId, menuItemId: item.menuItemId },
+          include: { inventoryItem: true },
+        });
+
+        for (const recipe of recipes) {
+          const invItem = recipe.inventoryItem;
+          const required = Number(recipe.quantityRequired) * item.quantity;
+          const currentQty = Number(invItem.quantity);
+
+          if (currentQty < required) {
+            // Log low stock / insufficient stock event
+            console.warn(`[INVENTORY_WARNING] Insufficient stock for ${invItem.name} in branch ${branchId}. Available: ${currentQty}, Required: ${required}`);
+            // Prevent negative stock by clamping to 0
+            const newQty = Math.max(0, currentQty - required);
+            await tx.inventoryItem.update({
+              where: { id: invItem.id },
+              data: { quantity: newQty },
+            });
+            // Disable menu item if inventory depleted
+            if (newQty === 0) {
+              await tx.menuItem.update({
+                where: { id: item.menuItemId },
+                data: { isAvailable: false },
+              });
+            }
+          } else {
+            const newQty = currentQty - required;
+            await tx.inventoryItem.update({
+              where: { id: invItem.id },
+              data: { quantity: newQty },
+            });
+
+            if (newQty <= Number(invItem.minReorderLevel)) {
+              console.warn(`[INVENTORY_LOW_STOCK] Low stock alert for ${invItem.name}. Current: ${newQty}, MinReorder: ${invItem.minReorderLevel}`);
+            }
+
+            if (newQty === 0) {
+              await tx.menuItem.update({
+                where: { id: item.menuItemId },
+                data: { isAvailable: false },
+              });
+            }
+          }
+        }
+      }
+    });
+  }
 }

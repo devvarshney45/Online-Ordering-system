@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../../common/prisma.service';
+import { TenantCacheService } from '../../common/tenant-cache.service';
 import { UserRole } from '@prisma/client';
 
 jest.setTimeout(30000);
@@ -18,7 +19,7 @@ describe('AuthService Real Database Integration', () => {
         ConfigModule.forRoot({ isGlobal: true }),
         JwtModule.register({}),
       ],
-      providers: [AuthService, PrismaService],
+      providers: [AuthService, PrismaService, TenantCacheService],
     }).compile();
 
     authService = module.get<AuthService>(AuthService);

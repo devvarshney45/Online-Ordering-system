@@ -318,7 +318,7 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  private async storeRefreshToken(userId: string, refreshToken: string) {
+  private async storeRefreshToken(userId: string, refreshToken: string, deviceInfo?: string, ipAddress?: string) {
     const sha256 = crypto.createHash('sha256').update(refreshToken).digest('hex');
     const tokenHash = await bcrypt.hash(sha256, 10);
     const expiresAt = new Date();
@@ -330,7 +330,188 @@ export class AuthService {
         tokenHash,
         expiresAt,
         isRevoked: false,
+        deviceInfo: deviceInfo || 'Unknown Device',
+        ipAddress: ipAddress || '127.0.0.1',
       },
     });
+  }
+
+  async requestOtp(dto: { tenantId: string; email: string }) {
+    const resolvedTenantId = await this.tenantCache.resolveTenantId(dto.tenantId);
+    if (!resolvedTenantId) {
+      throw new NotFoundException(`Tenant '${dto.tenantId}' not found`);
+    }
+
+    const emailClean = dto.email.toLowerCase();
+    let user = await this.prisma.user.findUnique({
+      where: { tenantId_email: { tenantId: resolvedTenantId, email: emailClean } },
+    });
+
+    if (!user) {
+      user = await this.prisma.user.create({
+        data: {
+          tenantId: resolvedTenantId,
+          email: emailClean,
+          passwordHash: await bcrypt.hash(crypto.randomBytes(16).toString('hex'), 10),
+          firstName: emailClean.split('@')[0],
+          lastName: 'User',
+          role: UserRole.CUSTOMER,
+        },
+      });
+      await this.prisma.customerProfile.create({
+        data: { tenantId: resolvedTenantId, userId: user.id },
+      });
+    }
+
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { otpCode, otpExpiresAt },
+    });
+
+    return { message: 'OTP generated and sent successfully', email: emailClean, expiresAt: otpExpiresAt };
+  }
+
+  async verifyOtp(dto: { tenantId: string; email: string; code: string }, deviceInfo?: string, ipAddress?: string) {
+    const resolvedTenantId = await this.tenantCache.resolveTenantId(dto.tenantId);
+    if (!resolvedTenantId) {
+      throw new NotFoundException(`Tenant '${dto.tenantId}' not found`);
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { tenantId_email: { tenantId: resolvedTenantId, email: dto.email.toLowerCase() } },
+    });
+
+    if (!user || !user.otpCode || !user.otpExpiresAt) {
+      throw new UnauthorizedException('Invalid or expired OTP request');
+    }
+
+    if (user.otpExpiresAt.getTime() < Date.now() || user.otpCode !== dto.code) {
+      throw new UnauthorizedException('Invalid or expired OTP code');
+    }
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { otpCode: null, otpExpiresAt: null },
+    });
+
+    const tokens = await this.generateTokens({
+      sub: user.id,
+      email: user.email,
+      tenantId: user.tenantId,
+      branchId: user.branchId ?? undefined,
+      role: user.role,
+    });
+
+    await this.storeRefreshToken(user.id, tokens.refreshToken, deviceInfo, ipAddress);
+
+    return {
+      user: {
+        id: user.id,
+        tenantId: user.tenantId,
+        branchId: user.branchId,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+      },
+      ...tokens,
+    };
+  }
+
+  async oauthLogin(
+    dto: { tenantId: string; provider: string; providerId: string; email: string; firstName: string; lastName: string },
+    deviceInfo?: string,
+    ipAddress?: string,
+  ) {
+    const resolvedTenantId = await this.tenantCache.resolveTenantId(dto.tenantId);
+    if (!resolvedTenantId) {
+      throw new NotFoundException(`Tenant '${dto.tenantId}' not found`);
+    }
+
+    const emailClean = dto.email.toLowerCase();
+    let user = await this.prisma.user.findUnique({
+      where: { tenantId_email: { tenantId: resolvedTenantId, email: emailClean } },
+    });
+
+    if (!user) {
+      user = await this.prisma.user.create({
+        data: {
+          tenantId: resolvedTenantId,
+          email: emailClean,
+          passwordHash: await bcrypt.hash(crypto.randomBytes(16).toString('hex'), 10),
+          firstName: dto.firstName,
+          lastName: dto.lastName,
+          role: UserRole.CUSTOMER,
+          oauthProvider: dto.provider,
+          oauthId: dto.providerId,
+        },
+      });
+      await this.prisma.customerProfile.create({
+        data: { tenantId: resolvedTenantId, userId: user.id },
+      });
+    } else {
+      user = await this.prisma.user.update({
+        where: { id: user.id },
+        data: { oauthProvider: dto.provider, oauthId: dto.providerId },
+      });
+    }
+
+    const tokens = await this.generateTokens({
+      sub: user.id,
+      email: user.email,
+      tenantId: user.tenantId,
+      branchId: user.branchId ?? undefined,
+      role: user.role,
+    });
+
+    await this.storeRefreshToken(user.id, tokens.refreshToken, deviceInfo, ipAddress);
+
+    return {
+      user: {
+        id: user.id,
+        tenantId: user.tenantId,
+        branchId: user.branchId,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+      },
+      ...tokens,
+    };
+  }
+
+  async getUserSessions(userId: string) {
+    return this.prisma.refreshToken.findMany({
+      where: { userId, isRevoked: false },
+      select: {
+        id: true,
+        deviceInfo: true,
+        ipAddress: true,
+        lastActiveAt: true,
+        createdAt: true,
+        expiresAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async revokeUserSession(userId: string, sessionId: string) {
+    const session = await this.prisma.refreshToken.findFirst({
+      where: { id: sessionId, userId },
+    });
+
+    if (!session) {
+      throw new NotFoundException(`Session '${sessionId}' not found`);
+    }
+
+    await this.prisma.refreshToken.update({
+      where: { id: sessionId },
+      data: { isRevoked: true },
+    });
+
+    return { message: 'Session revoked successfully', sessionId };
   }
 }

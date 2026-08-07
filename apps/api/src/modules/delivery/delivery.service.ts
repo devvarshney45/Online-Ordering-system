@@ -43,6 +43,13 @@ export class DeliveryService {
     // Generate secure 6-digit OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     this.otpStore.set(orderId, otp);
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    await this.prisma.deliveryOtp.upsert({
+      where: { orderId },
+      create: { orderId, otpCode: otp, expiresAt },
+      update: { otpCode: otp, isVerified: false, expiresAt },
+    });
 
     // Update order status to OUT_FOR_DELIVERY
     const updatedOrder = await this.ordersService.updateOrderStatus(tenantId, orderId, {

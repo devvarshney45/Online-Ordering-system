@@ -76,21 +76,25 @@ model Tenant {
   orders           Order[]
   qrCodes          QrCode[]
   coupons          Coupon[]
+  gatewayConfig    TenantGatewayConfig?
 
   @@map("tenants")
 }
 
 model Branch {
-  id        String       @id @default(uuid())
-  tenantId  String
-  name      String
-  code      String
-  address   String
-  phone     String?
-  status    RecordStatus @default(ACTIVE)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
-  deletedAt DateTime?
+  id               String       @id @default(uuid())
+  tenantId         String
+  name             String
+  code             String
+  address          String
+  phone            String?
+  openingTime      String?      @default("08:00")
+  closingTime      String?      @default("22:00")
+  isOrderingPaused Boolean      @default(false)
+  status           RecordStatus @default(ACTIVE)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  deletedAt        DateTime?
 
   tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   users  User[]
@@ -113,6 +117,10 @@ model User {
   lastName     String
   role         UserRole     @default(CUSTOMER)
   status       RecordStatus @default(ACTIVE)
+  otpCode      String?
+  otpExpiresAt DateTime?
+  oauthProvider String?
+  oauthId      String?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   deletedAt    DateTime?
@@ -251,12 +259,15 @@ model MenuItemOption {
 }
 
 model RefreshToken {
-  id        String   @id @default(uuid())
-  userId    String
-  tokenHash String
-  expiresAt DateTime
-  isRevoked Boolean  @default(false)
-  createdAt DateTime @default(now())
+  id           String   @id @default(uuid())
+  userId       String
+  tokenHash    String
+  expiresAt    DateTime
+  isRevoked    Boolean  @default(false)
+  deviceInfo   String?
+  ipAddress    String?
+  lastActiveAt DateTime @default(now())
+  createdAt    DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -576,5 +587,32 @@ model TenantSubscription {
 
   @@map("tenant_subscriptions")
 }
+
+model TenantGatewayConfig {
+  id                         String   @id @default(uuid())
+  tenantId                   String   @unique
+  paymentProvider            String   @default("STRIPE")
+  encryptedPaymentKey        String?
+  notificationProvider       String   @default("TWILIO")
+  encryptedNotificationKey   String?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_gateway_configs")
+}
+
+model DeliveryOtp {
+  id         String   @id @default(uuid())
+  orderId    String   @unique
+  otpCode    String
+  isVerified Boolean  @default(false)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@map("delivery_otps")
+}
+
 
 

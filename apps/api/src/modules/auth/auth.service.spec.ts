@@ -6,6 +6,7 @@ import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../../common/prisma.service';
+import { TenantCacheService } from '../../common/tenant-cache.service';
 import { UserRole, RecordStatus } from '@prisma/client';
 
 describe('AuthService', () => {
@@ -47,12 +48,19 @@ describe('AuthService', () => {
       get: jest.fn((key: string, defaultValue: string) => defaultValue),
     };
 
+    const mockTenantCache = {
+      resolveTenantId: jest.fn().mockImplementation((id: string) => Promise.resolve(id)),
+      getTenantSlug: jest.fn().mockResolvedValue('demo-gourmet'),
+      setTenantSlug: jest.fn().mockResolvedValue(undefined),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: JwtService, useValue: mockJwt },
         { provide: ConfigService, useValue: mockConfig },
+        { provide: TenantCacheService, useValue: mockTenantCache },
       ],
     }).compile();
 

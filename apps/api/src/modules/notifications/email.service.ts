@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import * as nodemailer from 'nodemailer';
-import type { Transporter } from 'nodemailer';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const nodemailer = require('nodemailer');
 
 export interface OrderEmailData {
   to: string;
@@ -19,7 +19,7 @@ export interface OrderEmailData {
 @Injectable()
 export class EmailService implements OnModuleInit {
   private readonly logger = new Logger(EmailService.name);
-  private transporter!: Transporter;
+  private transporter!: any;
   private previewAccount?: { user: string; pass: string; host: string };
   private fromAddress!: string;
 

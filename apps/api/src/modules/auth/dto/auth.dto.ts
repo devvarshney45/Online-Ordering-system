@@ -77,3 +77,71 @@ export class LogoutDto {
   @IsNotEmpty()
   refreshToken!: string;
 }
+
+export class RequestOtpDto {
+  @ApiProperty({ example: 'tenant-uuid', description: 'Tenant UUID' })
+  @IsString()
+  @IsNotEmpty()
+  tenantId!: string;
+
+  @ApiProperty({ example: 'customer@example.com', description: 'User email address' })
+  @IsEmail()
+  @IsNotEmpty()
+  email!: string;
+}
+
+export class VerifyOtpDto {
+  @ApiProperty({ example: 'tenant-uuid', description: 'Tenant UUID' })
+  @IsString()
+  @IsNotEmpty()
+  tenantId!: string;
+
+  @ApiProperty({ example: 'customer@example.com', description: 'User email address' })
+  @IsEmail()
+  @IsNotEmpty()
+  email!: string;
+
+  @ApiProperty({ example: '123456', description: '6-digit OTP code' })
+  @IsString()
+  @IsNotEmpty()
+  code!: string;
+}
+
+export class OAuthLoginDto {
+  @ApiProperty({ example: 'tenant-uuid', description: 'Tenant UUID' })
+  @IsString()
+  @IsNotEmpty()
+  tenantId!: string;
+
+  @ApiProperty({ example: 'GOOGLE', description: 'OAuth Provider (GOOGLE, APPLE, GITHUB)' })
+  @IsString()
+  @IsNotEmpty()
+  provider!: string;
+
+  @ApiProperty({ example: 'oauth-provider-user-id-123', description: 'Provider Account ID' })
+  @IsString()
+  @IsNotEmpty()
+  providerId!: string;
+
+  @ApiProperty({ example: 'user@example.com', description: 'Email from OAuth provider' })
+  @IsEmail()
+  @IsNotEmpty()
+  email!: string;
+
+  @ApiProperty({ example: 'John', description: 'First Name' })
+  @IsString()
+  @IsNotEmpty()
+  firstName!: string;
+
+  @ApiProperty({ example: 'Doe', description: 'Last Name' })
+  @IsString()
+  @IsNotEmpty()
+  lastName!: string;
+}
+
+export class RevokeSessionDto {
+  @ApiProperty({ description: 'Refresh token ID to revoke' })
+  @IsString()
+  @IsNotEmpty()
+  sessionId!: string;
+}
