@@ -12,6 +12,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { MenuModule } from './modules/menu/menu.module';
 import { CartModule } from './modules/cart/cart.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { BranchesModule } from './modules/branches/branches.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { OrdersModule } from './modules/orders/orders.module';
     MenuModule,
     CartModule,
     OrdersModule,
+    BranchesModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, RedisService],
