@@ -90,11 +90,18 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = dto.tenantId
+    const tenantId = await this.resolveTenantId(dto.tenantId);
+    console.log('[auth.login] incoming', {
+      tenantIdentifier: dto.tenantId,
+      resolvedTenantId: tenantId,
+      email: dto.email,
+    });
+
+    const user = tenantId
       ? await this.prisma.user.findUnique({
           where: {
             tenantId_email: {
-              tenantId: dto.tenantId,
+              tenantId,
               email: dto.email.toLowerCase(),
             },
           },
@@ -131,6 +138,26 @@ export class AuthService {
       user: userWithoutPassword,
       ...tokens,
     };
+  }
+
+  private async resolveTenantId(tenantIdentifier?: string): Promise<string | null> {
+    if (!tenantIdentifier) {
+      return null;
+    }
+
+    const tenantById = await this.prisma.tenant.findUnique({
+      where: { id: tenantIdentifier },
+    });
+
+    if (tenantById) {
+      return tenantById.id;
+    }
+
+    const tenantBySlug = await this.prisma.tenant.findUnique({
+      where: { slug: tenantIdentifier },
+    });
+
+    return tenantBySlug?.id ?? null;
   }
 
   async refreshToken(dto: RefreshTokenDto) {

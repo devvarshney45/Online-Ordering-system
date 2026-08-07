@@ -5,10 +5,11 @@ export interface User {
   id: string;
   tenantId: string;
   email: string;
-  firstName: string;
-  lastName: string;
+  firstName?: string;
+  lastName?: string;
   role: string;
   branchId?: string;
+  status?: string;
 }
 
 export interface AuthState {
@@ -46,7 +47,16 @@ export const useAuthStore = create<AuthState>()(
       refreshToken: null,
       isAuthenticated: false,
       login: (user, accessToken, refreshToken) =>
-        set({ user, accessToken, refreshToken, isAuthenticated: true }),
+        set({
+          user: {
+            ...user,
+            firstName: user.firstName ?? '',
+            lastName: user.lastName ?? '',
+          },
+          accessToken,
+          refreshToken,
+          isAuthenticated: true,
+        }),
       logout: () =>
         set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false }),
       updateUser: (userData) =>

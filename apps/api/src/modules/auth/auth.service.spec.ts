@@ -25,6 +25,7 @@ describe('AuthService', () => {
       },
       user: {
         findUnique: jest.fn(),
+        findFirst: jest.fn(),
         create: jest.fn(),
       },
       customerProfile: {
@@ -138,6 +139,7 @@ describe('AuthService', () => {
   describe('login', () => {
     it('should authenticate valid credentials and return JWT tokens', async () => {
       const hashedPassword = await bcrypt.hash(mockPassword, 10);
+      (prismaService.tenant.findUnique as jest.Mock).mockResolvedValue({ id: mockTenantId });
       (prismaService.user.findUnique as jest.Mock).mockResolvedValue({
         id: mockUserId,
         tenantId: mockTenantId,
@@ -156,6 +158,45 @@ describe('AuthService', () => {
         password: mockPassword,
       });
 
+      expect(prismaService.tenant.findUnique).toHaveBeenCalledWith({
+        where: { id: mockTenantId },
+      });
+      expect(prismaService.user.findUnique).toHaveBeenCalledWith({
+        where: { tenantId_email: { tenantId: mockTenantId, email: mockEmail } },
+      });
+      expect(result.accessToken).toBe('access_token_123');
+      expect(result.refreshToken).toBe('refresh_token_123');
+    });
+
+    it('should resolve a tenant slug and authenticate valid credentials', async () => {
+      const hashedPassword = await bcrypt.hash(mockPassword, 10);
+      (prismaService.tenant.findUnique as jest.Mock)
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ id: mockTenantId });
+      (prismaService.user.findUnique as jest.Mock).mockResolvedValue({
+        id: mockUserId,
+        tenantId: mockTenantId,
+        email: mockEmail,
+        passwordHash: hashedPassword,
+        role: UserRole.CUSTOMER,
+        status: RecordStatus.ACTIVE,
+      });
+      (jwtService.signAsync as jest.Mock)
+        .mockResolvedValueOnce('access_token_123')
+        .mockResolvedValueOnce('refresh_token_123');
+
+      const result = await authService.login({
+        tenantId: 'demo-gourmet',
+        email: mockEmail,
+        password: mockPassword,
+      });
+
+      expect(prismaService.tenant.findUnique).toHaveBeenNthCalledWith(1, {
+        where: { id: 'demo-gourmet' },
+      });
+      expect(prismaService.tenant.findUnique).toHaveBeenNthCalledWith(2, {
+        where: { slug: 'demo-gourmet' },
+      });
       expect(prismaService.user.findUnique).toHaveBeenCalledWith({
         where: { tenantId_email: { tenantId: mockTenantId, email: mockEmail } },
       });

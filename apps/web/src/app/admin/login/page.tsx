@@ -13,7 +13,7 @@ import { useToast } from '@/components/ui/toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Utensils } from 'lucide-react';
+import { Utensils, ShieldCheck, Sparkles } from 'lucide-react';
 
 const loginSchema = z.object({
   tenantId: z.string().min(1, 'Tenant ID is required'),
@@ -41,13 +41,27 @@ export default function AdminLoginPage() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginForm) => {
-      return api.post<{ user: any; accessToken: string; refreshToken: string }>(
+      const response = await api.post<{ user: any; accessToken: string; refreshToken: string }>(
         '/auth/login',
         data,
       );
+
+      if (!response?.user || !response.accessToken || !response.refreshToken) {
+        throw new Error('Authentication response was missing user or token data.');
+      }
+
+      return response;
     },
     onSuccess: (response) => {
-      login(response.user, response.accessToken, response.refreshToken);
+      login(
+        {
+          ...response.user,
+          firstName: response.user.firstName ?? '',
+          lastName: response.user.lastName ?? '',
+        },
+        response.accessToken,
+        response.refreshToken,
+      );
       addToast({
         title: 'Welcome back!',
         description: `Signed in as ${response.user.email}`,
@@ -69,73 +83,81 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full">
+    <div className="min-h-screen bg-gradient-to-br from-[#0B0C1E] via-[#12132A] to-[#1A1B3A] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 text-white relative">
+      <div className="max-w-md w-full relative z-10">
         <div className="text-center mb-8">
-          <div className="bg-brand-600 text-white p-3 rounded-xl inline-flex items-center justify-center mb-4 shadow-lg shadow-brand-900/20">
-            <Utensils className="h-8 w-8" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-amber-400 text-xs font-bold uppercase tracking-wider mb-4">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Merchant Portal</span>
           </div>
-          <h2 className="text-3xl font-bold text-white">Merchant Portal</h2>
-          <p className="mt-2 text-sm text-slate-400">Sign in to manage your restaurant</p>
+          
+          <div className="bg-amber-400 text-slate-950 p-3.5 rounded-2xl inline-flex items-center justify-center mb-3 shadow-lg shadow-amber-400/20">
+            <Utensils className="h-8 w-8 font-black" />
+          </div>
+          <h2 className="text-3xl font-black text-white tracking-tight">Merchant Access</h2>
+          <p className="mt-1.5 text-xs sm:text-sm text-slate-300">Sign in to manage your restaurant operations</p>
         </div>
 
-        <div className="bg-slate-800 rounded-xl border border-slate-700 p-8 shadow-xl">
+        <div className="bg-slate-900/90 rounded-3xl border border-slate-800 p-8 shadow-2xl backdrop-blur-md">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div>
-              <Label htmlFor="tenantId" className="text-slate-300">
+              <Label htmlFor="tenantId" className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5">
                 Tenant ID
               </Label>
               <Input
                 id="tenantId"
                 {...register('tenantId')}
                 placeholder="demo-gourmet"
-                className="mt-1.5 bg-slate-700 border-slate-600 text-white"
+                className="bg-slate-950/80 border-slate-800 text-white placeholder-slate-500 rounded-xl h-11 text-sm focus:ring-2 focus:ring-amber-400"
               />
               {errors.tenantId && (
-                <p className="text-red-400 text-sm mt-1">{errors.tenantId.message}</p>
+                <p className="text-rose-400 text-xs font-bold mt-1.5">{errors.tenantId.message}</p>
               )}
             </div>
             <div>
-              <Label htmlFor="email" className="text-slate-300">
-                Email
+              <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5">
+                Email Address
               </Label>
               <Input
                 id="email"
                 type="email"
                 {...register('email')}
                 placeholder="admin@example.com"
-                className="mt-1.5 bg-slate-700 border-slate-600 text-white"
+                className="bg-slate-950/80 border-slate-800 text-white placeholder-slate-500 rounded-xl h-11 text-sm focus:ring-2 focus:ring-amber-400"
               />
-              {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email.message}</p>}
+              {errors.email && <p className="text-rose-400 text-xs font-bold mt-1.5">{errors.email.message}</p>}
             </div>
             <div>
-              <Label htmlFor="password" className="text-slate-300">
+              <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5">
                 Password
               </Label>
               <Input
                 id="password"
                 type="password"
                 {...register('password')}
-                className="mt-1.5 bg-slate-700 border-slate-600 text-white"
+                className="bg-slate-950/80 border-slate-800 text-white placeholder-slate-500 rounded-xl h-11 text-sm focus:ring-2 focus:ring-amber-400"
               />
               {errors.password && (
-                <p className="text-red-400 text-sm mt-1">{errors.password.message}</p>
+                <p className="text-rose-400 text-xs font-bold mt-1.5">{errors.password.message}</p>
               )}
             </div>
-            <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
-              {loginMutation.isPending ? 'Signing in...' : 'Sign in'}
+            <Button
+              type="submit"
+              className="w-full h-12 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base rounded-2xl shadow-lg shadow-amber-400/20 active:scale-95 transition-all border-0"
+              disabled={loginMutation.isPending}
+            >
+              {loginMutation.isPending ? 'Signing in...' : 'Sign In to Console'}
             </Button>
           </form>
 
-          <div className="mt-6 text-center text-sm">
-            <p className="text-slate-400">
-              <Link href="/" className="text-brand-400 hover:text-brand-300 font-medium">
-                ← Back to storefront
-              </Link>
-            </p>
+          <div className="mt-6 text-center text-xs">
+            <Link href="/" className="text-amber-400 hover:text-amber-300 font-bold transition-colors">
+              &larr; Return to customer storefront
+            </Link>
           </div>
         </div>
       </div>
     </div>
   );
 }
+
