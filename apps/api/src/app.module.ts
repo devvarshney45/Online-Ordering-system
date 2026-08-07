@@ -4,7 +4,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { PrismaService } from './common/prisma.service';
+import { PrismaModule } from './common/prisma.module';
 import { RedisService } from './common/redis.service';
 import { validateEnvironment } from './common/env.validation';
 
@@ -19,6 +19,16 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { ReportingModule } from './modules/reporting/reporting.module';
 import { CouponsModule } from './modules/coupons/coupons.module';
 import { LoyaltyModule } from './modules/loyalty/loyalty.module';
+import { TenantsModule } from './modules/tenants/tenants.module';
+import { PaymentsModule } from './modules/payments/payments.module';
+import { CheckoutModule } from './modules/checkout/checkout.module';
+import { CustomersModule } from './modules/customers/customers.module';
+import { DeliveryModule } from './modules/delivery/delivery.module';
+import { AdminConfigModule } from './modules/admin-config/admin-config.module';
+import { TablesModule } from './modules/tables/tables.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
+import { ShiftsModule } from './modules/shifts/shifts.module';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 
 @Module({
   imports: [
@@ -27,6 +37,7 @@ import { LoyaltyModule } from './modules/loyalty/loyalty.module';
       validate: validateEnvironment,
     }),
     EventEmitterModule.forRoot(),
+    PrismaModule,
     AuthModule,
     MenuModule,
     CartModule,
@@ -38,9 +49,19 @@ import { LoyaltyModule } from './modules/loyalty/loyalty.module';
     ReportingModule,
     CouponsModule,
     LoyaltyModule,
+    TenantsModule,
+    PaymentsModule,
+    CheckoutModule,
+    CustomersModule,
+    DeliveryModule,
+    AdminConfigModule,
+    TablesModule,
+    InventoryModule,
+    ShiftsModule,
+    SubscriptionsModule,
   ],
   controllers: [AppController],
-  providers: [AppService, PrismaService, RedisService],
-  exports: [PrismaService, RedisService],
+  providers: [AppService, RedisService],
+  exports: [RedisService],
 })
 export class AppModule {}

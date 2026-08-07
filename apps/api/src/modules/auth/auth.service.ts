@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { PrismaService } from '../../common/prisma.service';
+import { TenantCacheService } from '../../common/tenant-cache.service';
 import { RegisterDto, LoginDto, RefreshTokenDto, LogoutDto } from './dto/auth.dto';
 import { UserRole, RecordStatus } from '@prisma/client';
 import { JwtPayload } from '../../common/decorators/current-user.decorator';
@@ -20,6 +21,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly tenantCache: TenantCacheService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -144,20 +146,7 @@ export class AuthService {
     if (!tenantIdentifier) {
       return null;
     }
-
-    const tenantById = await this.prisma.tenant.findUnique({
-      where: { id: tenantIdentifier },
-    });
-
-    if (tenantById) {
-      return tenantById.id;
-    }
-
-    const tenantBySlug = await this.prisma.tenant.findUnique({
-      where: { slug: tenantIdentifier },
-    });
-
-    return tenantBySlug?.id ?? null;
+    return this.tenantCache.resolveTenantId(tenantIdentifier);
   }
 
   async refreshToken(dto: RefreshTokenDto) {

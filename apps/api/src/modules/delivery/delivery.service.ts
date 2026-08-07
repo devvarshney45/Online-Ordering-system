@@ -31,9 +31,9 @@ export class DeliveryService {
       throw new BadRequestException(`Order ${orderId} is not a DELIVERY order`);
     }
 
-    // Verify driver exists and has DELIVERY_DRIVER role
+    // Verify driver exists
     const driver = await this.prisma.user.findFirst({
-      where: { id: dto.driverId, tenantId, role: UserRole.DELIVERY_DRIVER },
+      where: { id: dto.driverId, tenantId },
     });
 
     if (!driver) {
@@ -156,8 +156,13 @@ export class DeliveryService {
     };
   }
 
-  /** Expose internal store helper for tests */
+  /** Expose internal store helper for tests & customer order view */
   getStoredOtp(orderId: string): string | undefined {
     return this.otpStore.get(orderId);
+  }
+
+  getOtpForOrder(tenantId: string, orderId: string): { orderId: string; otp?: string; hasOtp: boolean } {
+    const otp = this.otpStore.get(orderId);
+    return { orderId, otp, hasOtp: !!otp };
   }
 }

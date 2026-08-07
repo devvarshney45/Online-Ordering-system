@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/useCartStore';
 import { Button } from '@/components/ui/button';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Sparkles } from 'lucide-react';
 
-
 export default function CartPage() {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const items = useCartStore((state) => state.items);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
@@ -20,8 +20,17 @@ export default function CartPage() {
   const loadCart = useCartStore((state) => state.loadCart);
 
   useEffect(() => {
+    setMounted(true);
     void loadCart();
   }, [loadCart]);
+
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-slate-50/60 flex items-center justify-center p-4">
+        <div className="animate-pulse text-slate-400 font-semibold text-sm">Loading basket...</div>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -142,4 +151,3 @@ export default function CartPage() {
     </div>
   );
 }
-

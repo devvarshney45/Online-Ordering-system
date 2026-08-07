@@ -21,6 +21,16 @@ export class QrCodesController {
     });
   }
 
+  @Get()
+  @ApiOperation({ summary: 'List all QR codes for a tenant' })
+  @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID or slug' })
+  async findAll(@Headers('x-tenant-id') tenantId: string) {
+    if (!tenantId) {
+      throw new BadRequestException('x-tenant-id header is required');
+    }
+    return this.qrCodesService.findAllForTenant(tenantId);
+  }
+
   @Get(':id/validate')
   @ApiOperation({ summary: 'Validate a QR code for ordering' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })

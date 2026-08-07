@@ -7,9 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAdminRequest } from '@/hooks/useAdminRequest';
-import { api } from '@/lib/api';
+import { api, unwrapApiResponse } from '@/lib/api';
 import { useToast } from '@/components/ui/toast';
-import { Download, Printer, QrCode } from 'lucide-react';
+import { Download, Printer, QrCode as QrIcon, MapPin, Table, Sparkles, ExternalLink } from 'lucide-react';
 
 export default function AdminQrCodesPage() {
   const { tenantId, headers } = useAdminRequest();
@@ -21,13 +21,20 @@ export default function AdminQrCodesPage() {
 
   const { data: branchesData } = useQuery({
     queryKey: ['branches', tenantId],
-    queryFn: async () => api.get<{ data: { id: string; name: string; code: string }[] }>(`/branches/tenant/${tenantId}`, headers),
+    queryFn: async () => api.get<any[]>(`/branches/tenant/${tenantId}`, headers),
     enabled: Boolean(tenantId),
   });
 
   const branches = useMemo(() => {
-    return ((branchesData as any)?.data || []) as { id: string; name: string; code: string }[];
+    return (unwrapApiResponse<any[]>(branchesData as any) || []) as { id: string; name: string; code: string }[];
   }, [branchesData]);
+
+  // Default to first branch when loaded
+  React.useEffect(() => {
+    if (branches.length > 0 && !branchId) {
+      setBranchId(branches[0].id);
+    }
+  }, [branches, branchId]);
 
   const createQr = async () => {
     if (!branchId) {
@@ -54,30 +61,39 @@ export default function AdminQrCodesPage() {
     }
   };
 
-  const qrImageUrl = createdQr
-    ? `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(`${window.location.origin}/?qrCodeId=${createdQr.id}&branchId=${createdQr.branchId}`)}`
-    : null;
+  const getQrUrl = (qrId: string, bId: string) => {
+    if (typeof window === 'undefined') return '';
+    return `${window.location.origin}/?qrCodeId=${qrId}&branchId=${bId}`;
+  };
 
-  const handleDownload = () => {
-    if (!qrImageUrl || !createdQr) return;
+  const getQrImageUrl = (qrId: string, bId: string) => {
+    const targetUrl = getQrUrl(qrId, bId);
+    return `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(targetUrl)}`;
+  };
+
+  const handleDownload = (qrId: string, bId: string, code: string) => {
+    const imgUrl = getQrImageUrl(qrId, bId);
     const link = document.createElement('a');
-    link.href = qrImageUrl;
-    link.download = `qr-${createdQr.code}.png`;
+    link.href = imgUrl;
+    link.download = `qr-${code}.png`;
     link.click();
   };
 
-  const handlePrint = () => {
-    if (!qrImageUrl || !createdQr) return;
+  const handlePrint = (qrId: string, bId: string, code: string, qrLabel: string) => {
+    const imgUrl = getQrImageUrl(qrId, bId);
+    const branchName = branches.find((b) => b.id === bId)?.name || 'Branch';
+    const targetUrl = getQrUrl(qrId, bId);
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
     printWindow.document.write(`
       <html>
-        <head><title>Print QR - ${createdQr.code}</title></head>
-        <body style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;">
-          <h2>${label} - ${branches.find(b => b.id === createdQr.branchId)?.name || 'Branch'}</h2>
-          <img src="${qrImageUrl}" style="width:400px;height:400px;" />
-          <p>Scan to order</p>
-          <p style="font-size:12px;color:#666;">${window.location.origin}/?qrCodeId=${createdQr.id}&branchId=${createdQr.branchId}</p>
+        <head><title>Print QR - ${code}</title></head>
+        <body style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif;">
+          <h2 style="margin-bottom:4px;">${qrLabel}</h2>
+          <h4 style="margin-top:0;color:#666;">${branchName}</h4>
+          <img src="${imgUrl}" style="width:360px;height:360px;border:1px solid #ddd;padding:16px;border-radius:16px;" />
+          <p style="font-weight:bold;margin-top:16px;">Scan with Camera to Order</p>
+          <p style="font-size:11px;color:#888;">${targetUrl}</p>
         </body>
       </html>
     `);
@@ -86,63 +102,134 @@ export default function AdminQrCodesPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">QR Codes</h1>
-        <p className="text-sm text-slate-500">Generate table ordering links that open the storefront with branch context.</p>
+    <div className="p-6 space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Table QR Codes</h1>
+        <p className="text-sm text-slate-500">Generate table ordering QR codes that link directly to branch menus.</p>
       </div>
 
-      <Card className="max-w-2xl p-6 space-y-4">
-        <div>
-          <Label htmlFor="branch">Branch</Label>
-          <select id="branch" value={branchId} onChange={(e) => setBranchId(e.target.value)} className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
-            <option value="">Select branch</option>
-            {branches.map((branch: { id: string; name: string; code: string }) => (
-              <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <Label htmlFor="label">Label</Label>
-          <Input id="label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Table QR" />
-        </div>
-
-        <div>
-          <Label htmlFor="tableNumber">Table Number</Label>
-          <Input id="tableNumber" value={tableNumber} onChange={(e) => setTableNumber(e.target.value)} placeholder="A1" />
-        </div>
-
-        <Button onClick={createQr} className="w-full">
-          <QrCode className="h-4 w-4 mr-2" />
-          Create QR Code
-        </Button>
-      </Card>
-
-      {createdQr && qrImageUrl && (
-        <Card className="max-w-2xl p-6 mt-6 space-y-4">
-          <div className="text-center">
-            <h3 className="text-lg font-bold text-slate-900 mb-2">QR Code Ready</h3>
-            <p className="text-sm text-slate-500 mb-4">Scan to open the storefront for this branch</p>
-            <div className="flex justify-center mb-4">
-              <img src={qrImageUrl} alt="QR Code" className="border border-slate-200 rounded-lg shadow-sm" />
-            </div>
-            <p className="text-xs text-slate-500 mb-4 break-all">
-              {window.location.origin}/?qrCodeId={createdQr.id}&branchId={createdQr.branchId}
-            </p>
-            <div className="flex gap-2 justify-center">
-              <Button onClick={handleDownload} variant="outline">
-                <Download className="h-4 w-4 mr-2" />
-                Download
-              </Button>
-              <Button onClick={handlePrint} variant="outline">
-                <Printer className="h-4 w-4 mr-2" />
-                Print
-              </Button>
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Creator Card */}
+        <Card className="p-6 space-y-4 border-slate-200/90 rounded-2xl shadow-sm">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+            <QrIcon className="h-5 w-5 text-amber-500" />
+            <h2 className="font-bold text-slate-900 text-base">Generate New Table QR</h2>
           </div>
+
+          <div>
+            <Label htmlFor="branch" className="text-xs font-bold uppercase text-slate-500 mb-1 block">Target Branch *</Label>
+            <select
+              id="branch"
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none"
+            >
+              <option value="">Select branch</option>
+              {branches.map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.name} ({branch.code})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <Label htmlFor="label" className="text-xs font-bold uppercase text-slate-500 mb-1 block">Label / Title</Label>
+            <Input id="label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Table QR" className="rounded-xl" />
+          </div>
+
+          <div>
+            <Label htmlFor="tableNumber" className="text-xs font-bold uppercase text-slate-500 mb-1 block">Table Number</Label>
+            <Input id="tableNumber" value={tableNumber} onChange={(e) => setTableNumber(e.target.value)} placeholder="e.g. 01, VIP-A" className="rounded-xl" />
+          </div>
+
+          <Button onClick={createQr} className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold h-11 rounded-xl shadow-md">
+            <QrIcon className="h-4 w-4 mr-2" />
+            Create Table QR Code
+          </Button>
         </Card>
-      )}
+
+        {/* Live Preview Card */}
+        <Card className="p-6 border-slate-200/90 rounded-2xl shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+              <h2 className="font-bold text-slate-900 text-base flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-amber-500" />
+                Active QR Preview
+              </h2>
+              {createdQr && <span className="text-xs font-mono bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-bold">{createdQr.code}</span>}
+            </div>
+
+            {createdQr ? (
+              <div className="text-center space-y-3">
+                <div className="flex justify-center">
+                  <img
+                    src={getQrImageUrl(createdQr.id, createdQr.branchId)}
+                    alt="QR Code"
+                    className="w-48 h-48 border border-slate-200 rounded-2xl p-2 shadow-md bg-white"
+                  />
+                </div>
+                <p className="text-xs text-slate-500 break-all px-4 font-mono">
+                  {getQrUrl(createdQr.id, createdQr.branchId)}
+                </p>
+              </div>
+            ) : (
+              <div className="text-center py-12 space-y-2">
+                <QrIcon className="h-16 w-16 text-slate-200 mx-auto" />
+                <p className="font-bold text-slate-700 text-sm">No QR generated yet</p>
+                <p className="text-xs text-slate-400">Fill in the form on the left to generate a printable QR code for any branch table.</p>
+              </div>
+            )}
+          </div>
+
+          {createdQr && (
+            <div className="flex gap-2 pt-4 border-t border-slate-100 mt-4">
+              <Button onClick={() => handleDownload(createdQr.id, createdQr.branchId, createdQr.code)} variant="outline" className="flex-1 rounded-xl">
+                <Download className="h-4 w-4 mr-1.5" />
+                Download PNG
+              </Button>
+              <Button onClick={() => handlePrint(createdQr.id, createdQr.branchId, createdQr.code, label)} variant="outline" className="flex-1 rounded-xl">
+                <Printer className="h-4 w-4 mr-1.5" />
+                Print Sign
+              </Button>
+            </div>
+          )}
+        </Card>
+      </div>
+
+      {/* Preset / Sample Table QR Directory */}
+      <Card className="p-6 border-slate-200/90 rounded-2xl shadow-sm">
+        <h2 className="font-bold text-slate-900 text-base mb-4 flex items-center gap-2">
+          <Table className="h-5 w-5 text-amber-500" />
+          Default Seeded Table QR Codes
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { id: 'q1111111-1111-1111-1111-111111111111', code: 'TABLE-01', table: '1', label: 'Main Dining Table 1', branch: 'Downtown Flagship', branchId: 'b1111111-1111-1111-1111-111111111111' },
+            { id: 'q2222222-2222-2222-2222-222222222222', code: 'TABLE-02', table: '2', label: 'Window View Table 2', branch: 'Downtown Flagship', branchId: 'b1111111-1111-1111-1111-111111111111' },
+            { id: 'q3333333-3333-3333-3333-333333333333', code: 'TABLE-03', table: '3', label: 'VIP Booth Table 3', branch: 'Uptown Gourmet', branchId: 'b2222222-2222-2222-2222-222222222222' },
+            { id: 'q4444444-4444-4444-4444-444444444444', code: 'TABLE-04', table: '4', label: 'Patio Terrace Table 4', branch: 'Westside Express', branchId: 'b3333333-3333-3333-3333-333333333333' },
+          ].map((item) => (
+            <div key={item.code} className="border border-slate-200 rounded-xl p-4 flex flex-col items-center text-center bg-slate-50/50 hover:bg-white hover:shadow-md transition-all">
+              <img src={getQrImageUrl(item.id, item.branchId)} alt={item.code} className="w-28 h-28 border border-slate-200 rounded-lg p-1 bg-white mb-3" />
+              <span className="font-bold text-slate-900 text-sm">{item.label}</span>
+              <span className="text-xs text-slate-500 font-medium flex items-center gap-1 mt-0.5">
+                <MapPin className="h-3 w-3 text-amber-500" /> {item.branch}
+              </span>
+              <div className="flex gap-2 mt-3 w-full">
+                <a
+                  href={`/?qrCodeId=${item.id}&branchId=${item.branchId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex-1 text-[11px] font-bold text-slate-700 hover:text-amber-600 bg-white border border-slate-200 rounded-lg py-1.5 flex items-center justify-center gap-1"
+                >
+                  <ExternalLink className="h-3 w-3" /> Scan / Test
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

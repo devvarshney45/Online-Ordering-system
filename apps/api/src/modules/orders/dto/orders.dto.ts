@@ -17,11 +17,13 @@ import { OrderType, OrderStatus } from '@prisma/client';
 
 export class OrderItemOptionDto {
   @ApiProperty()
-  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
   optionGroupId!: string;
 
   @ApiProperty()
-  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
   optionId!: string;
 
   @ApiProperty()
@@ -35,7 +37,8 @@ export class OrderItemOptionDto {
 
 export class CreateOrderItemDto {
   @ApiProperty({ description: 'Menu item ID' })
-  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
   menuItemId!: string;
 
   @ApiProperty({ minimum: 1 })
@@ -79,8 +82,14 @@ export class DeliveryAddressDto {
 }
 
 export class CreateOrderDto {
+  @ApiPropertyOptional({ description: 'Tenant ID or slug' })
+  @IsOptional()
+  @IsString()
+  tenantId?: string;
+
   @ApiProperty({ description: 'Branch ID for this order' })
-  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
   branchId!: string;
 
   @ApiProperty({ enum: OrderType, description: 'Order type: DINE_IN, TAKEAWAY, or DELIVERY' })
@@ -158,7 +167,7 @@ export class OrderFiltersDto {
 
   @ApiPropertyOptional({ description: 'Branch ID filter' })
   @IsOptional()
-  @IsUUID()
+  @IsString()
   branchId?: string;
 
   @ApiPropertyOptional({ description: 'Results per page', default: 20 })

@@ -14,17 +14,27 @@ import {
   Menu,
   X,
   ChevronRight,
-
+  ShieldAlert,
+  KeyRound,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { api } from '@/lib/api';
+import { useToast } from '@/components/ui/toast';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const adminNavItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/orders', label: 'Orders', icon: ClipboardList },
+  { href: '/admin/pos', label: 'POS Terminal', icon: Utensils },
+  { href: '/admin/kitchen', label: 'Kitchen (KDS)', icon: Utensils },
   { href: '/admin/menu', label: 'Menu Categories', icon: Utensils },
   { href: '/admin/branches', label: 'Branches', icon: MapPin },
+  { href: '/admin/tables', label: 'Tables & Floor Plan', icon: LayoutDashboard },
+  { href: '/admin/inventory', label: 'Stock & Inventory', icon: ClipboardList },
+  { href: '/admin/shifts', label: 'Employee Shifts', icon: Settings },
   { href: '/admin/qr-codes', label: 'QR Codes', icon: QrCode },
+  { href: '/admin/subscriptions', label: 'SaaS Subscription', icon: ShieldAlert },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -32,15 +42,49 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, isAuthenticated, logout } = useAuthStore();
+  const [isSwitchingAdmin, setIsSwitchingAdmin] = useState(false);
+  const { user, isAuthenticated, logout, login } = useAuthStore();
+  const { addToast } = useToast();
 
   const isLoginPage = pathname === '/admin/login';
+  const isCustomer = isAuthenticated && user?.role === 'CUSTOMER';
 
   useEffect(() => {
     if (!isLoginPage && !isAuthenticated) {
       router.push('/admin/login');
     }
   }, [isAuthenticated, isLoginPage, router]);
+
+  const handleAdminQuickSwitch = async () => {
+    setIsSwitchingAdmin(true);
+    try {
+      const response = await api.post<{ user: any; accessToken: string; refreshToken: string }>(
+        '/auth/login',
+        {
+          tenantId: 'demo-gourmet',
+          email: 'admin@demogourmet.com',
+          password: 'Password123!',
+        },
+      );
+
+      if (response?.user && response.accessToken) {
+        login(response.user, response.accessToken, response.refreshToken);
+        addToast({
+          title: 'Switched to Admin Account',
+          description: 'Logged in as admin@demogourmet.com (TENANT_ADMIN)',
+          variant: 'success',
+        });
+      }
+    } catch (err) {
+      addToast({
+        title: 'Admin login failed',
+        description: (err as Error).message,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSwitchingAdmin(false);
+    }
+  };
 
   if (!isAuthenticated && !isLoginPage) {
     return null;
@@ -57,8 +101,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="min-h-screen bg-slate-50/70 flex flex-col lg:flex-row text-slate-900">
+      {/* Customer Role Alert Banner */}
+      {isCustomer && (
+        <div className="bg-amber-500 text-slate-950 px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-md fixed top-0 left-0 right-0 z-50">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
+            <ShieldAlert className="h-5 w-5 shrink-0 text-slate-950" />
+            <span>
+              Signed in as Customer ({user?.email}). Merchant operations require Admin role.
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              onClick={handleAdminQuickSwitch}
+              disabled={isSwitchingAdmin}
+              className="bg-slate-950 hover:bg-slate-900 text-amber-400 font-bold text-xs h-8 px-3 rounded-lg border-0 shadow-sm"
+            >
+              <KeyRound className="h-3.5 w-3.5 mr-1" />
+              {isSwitchingAdmin ? 'Switching...' : 'Switch to Admin Account'}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Mobile Top Navbar */}
-      <div className="lg:hidden bg-[#0B0C1E] text-white px-4 py-3.5 flex items-center justify-between border-b border-slate-800 shadow-md">
+      <div className={cn('lg:hidden bg-[#0B0C1E] text-white px-4 py-3.5 flex items-center justify-between border-b border-slate-800 shadow-md', isCustomer && 'mt-12 sm:mt-10')}>
         <div className="flex items-center gap-2.5">
           <div className="bg-amber-400 text-slate-950 p-1.5 rounded-xl font-bold">
             <Utensils className="h-4 w-4" />
@@ -74,12 +141,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </button>
       </div>
 
-      <div className="flex flex-1">
+      <div className={cn('flex flex-1', isCustomer && 'pt-12 sm:pt-10')}>
         {/* Left Desktop Sidebar */}
         <aside
           className={cn(
             'fixed inset-y-0 left-0 z-40 w-64 bg-[#0B0C1E] text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:block flex flex-col border-r border-slate-800/80 shadow-2xl',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full',
+            isCustomer && 'pt-10',
           )}
         >
           <div className="p-5 border-b border-slate-800/80">
@@ -135,7 +203,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <p className="text-xs font-bold text-white truncate">
                   {user?.firstName} {user?.lastName}
                 </p>
-                <p className="text-[10px] text-slate-400 truncate">{user?.email}</p>
+                <p className="text-[10px] text-slate-400 truncate">{user?.email} ({user?.role})</p>
               </div>
             </div>
             <button
@@ -160,4 +228,3 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     </div>
   );
 }
-

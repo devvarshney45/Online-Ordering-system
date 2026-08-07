@@ -16,6 +16,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser, JwtPayload } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { UserRole } from '@prisma/client';
 
 @ApiTags('Delivery Management')
@@ -53,8 +54,19 @@ export class DeliveryController {
     return this.deliveryService.getDriverDeliveries(tenantId, user.sub);
   }
 
+  @Get(':orderId/otp')
+  @Public()
+  @ApiOperation({ summary: 'Get active delivery OTP code for customer order tracking (public)' })
+  @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
+  async getOtp(@Headers('x-tenant-id') tenantId: string, @Param('orderId') orderId: string) {
+    if (!tenantId) {
+      throw new BadRequestException('x-tenant-id header is required');
+    }
+    return this.deliveryService.getOtpForOrder(tenantId, orderId);
+  }
+
   @Post(':orderId/verify-otp')
-  @Roles(UserRole.DELIVERY_DRIVER, UserRole.SUPER_ADMIN)
+  @Roles(UserRole.DELIVERY_DRIVER, UserRole.SUPER_ADMIN, UserRole.TENANT_ADMIN, UserRole.BRANCH_MANAGER)
   @ApiOperation({ summary: 'Verify customer 6-digit OTP and complete delivery' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
   @ApiResponse({ status: 200, description: 'OTP verified and delivery completed' })

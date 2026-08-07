@@ -416,3 +416,165 @@ model OrderStatusHistory {
   @@map("order_status_history")
 }
 
+model RestaurantTable {
+  id          String   @id @default(uuid())
+  tenantId    String
+  branchId    String
+  tableNumber String
+  capacity    Int      @default(4)
+  status      String   @default("VACANT") // VACANT, OCCUPIED, RESERVED
+  qrCodeId    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([tenantId, branchId, tableNumber])
+  @@index([tenantId])
+  @@index([branchId])
+  @@map("restaurant_tables")
+}
+
+model Reservation {
+  id              String   @id @default(uuid())
+  tenantId        String
+  branchId        String
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  guestCount      Int      @default(2)
+  tableNumber     String?
+  reservationTime DateTime
+  status          String   @default("CONFIRMED") // CONFIRMED, SEATED, COMPLETED, CANCELLED
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([branchId])
+  @@map("reservations")
+}
+
+model InventoryItem {
+  id             String   @id @default(uuid())
+  tenantId       String
+  branchId       String
+  name           String
+  sku            String?
+  unit           String   @default("kg") // kg, liters, pcs, boxes
+  quantity       Decimal  @default(0.00) @db.Decimal(10, 2)
+  minReorderLevel Decimal @default(5.00) @db.Decimal(10, 2)
+  unitCost       Decimal  @default(0.00) @db.Decimal(10, 2)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  recipes Recipe[]
+
+  @@index([tenantId])
+  @@index([branchId])
+  @@map("inventory_items")
+}
+
+model Supplier {
+  id            String   @id @default(uuid())
+  tenantId      String
+  name          String
+  contactPerson String?
+  email         String?
+  phone         String?
+  address       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  purchaseOrders PurchaseOrder[]
+
+  @@index([tenantId])
+  @@map("suppliers")
+}
+
+model PurchaseOrder {
+  id          String   @id @default(uuid())
+  tenantId    String
+  branchId    String
+  supplierId  String
+  orderNumber String
+  status      String   @default("PENDING") // PENDING, ORDERED, RECEIVED, CANCELLED
+  totalCost   Decimal  @default(0.00) @db.Decimal(10, 2)
+  items       Json     @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([branchId])
+  @@map("purchase_orders")
+}
+
+model Recipe {
+  id               String   @id @default(uuid())
+  tenantId         String
+  menuItemId       String
+  inventoryItemId  String
+  quantityRequired Decimal  @db.Decimal(10, 2)
+  createdAt        DateTime @default(now())
+
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([menuItemId])
+  @@map("recipes")
+}
+
+model EmployeeShift {
+  id        String    @id @default(uuid())
+  tenantId  String
+  branchId  String
+  userId    String
+  userName  String
+  clockIn   DateTime  @default(now())
+  clockOut  DateTime?
+  status    String    @default("ACTIVE") // ACTIVE, COMPLETED
+  notes     String?
+  createdAt DateTime  @default(now())
+
+  @@index([tenantId])
+  @@index([branchId])
+  @@index([userId])
+  @@map("employee_shifts")
+}
+
+model CashReconciliation {
+  id           String    @id @default(uuid())
+  tenantId     String
+  branchId     String
+  cashierId    String
+  cashierName  String
+  openingFloat Decimal   @db.Decimal(10, 2)
+  expectedCash Decimal   @default(0.00) @db.Decimal(10, 2)
+  actualCash   Decimal   @default(0.00) @db.Decimal(10, 2)
+  difference   Decimal   @default(0.00) @db.Decimal(10, 2)
+  openedAt     DateTime  @default(now())
+  closedAt     DateTime?
+  status       String    @default("OPEN") // OPEN, CLOSED
+  notes        String?
+
+  @@index([tenantId])
+  @@index([branchId])
+  @@map("cash_reconciliations")
+}
+
+model TenantSubscription {
+  id              String   @id @default(uuid())
+  tenantId        String   @unique
+  planName        String   @default("PRO") // FREE, PRO, ENTERPRISE
+  status          String   @default("ACTIVE") // ACTIVE, CANCELED, PAST_DUE
+  pricePerMonth   Decimal  @default(99.00) @db.Decimal(10, 2)
+  currentPeriodEnd DateTime
+  maxBranches     Int      @default(10)
+  maxOrdersPerMonth Int    @default(5000)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("tenant_subscriptions")
+}
+
+

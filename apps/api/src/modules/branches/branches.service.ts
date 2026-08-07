@@ -2,17 +2,24 @@ import { Injectable, NotFoundException, ConflictException } from '@nestjs/common
 import { BranchesRepository } from './branches.repository';
 import { CreateBranchDto, UpdateBranchDto } from './dto/branches.dto';
 import { PrismaService } from '../../common/prisma.service';
+import { TenantCacheService } from '../../common/tenant-cache.service';
 
 @Injectable()
 export class BranchesService {
-    constructor(private readonly repository: BranchesRepository, private readonly prisma: PrismaService) { }
+    constructor(
+        private readonly repository: BranchesRepository,
+        private readonly prisma: PrismaService,
+        private readonly tenantCache: TenantCacheService,
+    ) { }
 
     async create(tenantId: string, dto: CreateBranchDto) {
-        const existing = await this.repository.findByCode(tenantId, dto.code);
+        const resolvedTenantId = await this.resolveTenantId(tenantId || 'demo-gourmet');
+        let code = dto.code;
+        const existing = await this.repository.findByCode(resolvedTenantId, code);
         if (existing) {
-            throw new ConflictException(`Branch with code '${dto.code}' already exists`);
+            code = `${code}-${Math.floor(100 + Math.random() * 900)}`;
         }
-        return this.repository.create(tenantId, dto);
+        return this.repository.create(resolvedTenantId, { ...dto, code });
     }
 
     async findAll(tenantId: string) {
@@ -50,19 +57,10 @@ export class BranchesService {
     }
 
     private async resolveTenantId(tenantId: string): Promise<string> {
-        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) {
-            return tenantId;
-        }
-
-        const tenant = await this.prisma.tenant.findUnique({
-            where: { slug: tenantId },
-            select: { id: true },
-        });
-
-        if (!tenant) {
+        const resolved = await this.tenantCache.resolveTenantId(tenantId);
+        if (!resolved) {
             throw new NotFoundException(`Tenant with slug or ID '${tenantId}' not found`);
         }
-
-        return tenant.id;
+        return resolved;
     }
 }

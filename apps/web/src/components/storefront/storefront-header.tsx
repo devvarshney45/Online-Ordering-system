@@ -1,23 +1,74 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, Search, ShoppingBag, User, Utensils, ChevronDown } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { Menu, Search, ShoppingBag, User, Utensils, ChevronDown, MapPin, Navigation, Check, Building2, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCartStore } from '@/store/useCartStore';
 import { useAuthStore } from '@/store/useAuthStore';
+import { api, unwrapApiResponse } from '@/lib/api';
+import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
 
 export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: string }) {
+  const [mounted, setMounted] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const pathname = usePathname();
   const router = useRouter();
-  const itemCount = useCartStore((state) => state.getItemCount());
+  const { addToast } = useToast();
+  const rawItemCount = useCartStore((state) => state.getItemCount());
+  const { branchId: selectedBranchId, setBranch } = useCartStore();
   const { isAuthenticated, user, logout } = useAuthStore();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const itemCount = mounted ? rawItemCount : 0;
+
+  const tenantId = 'demo-gourmet';
+
+  // Fetch branches for storefront
+  const { data: branchesData } = useQuery({
+    queryKey: ['branches', tenantId],
+    queryFn: async () => api.get<any[]>(`/branches/tenant/${tenantId}`),
+  });
+
+  const branches = useMemo(() => {
+    return (unwrapApiResponse<any[]>(branchesData as any) || []) as {
+      id: string;
+      name: string;
+      code: string;
+      address: string;
+      phone?: string;
+    }[];
+  }, [branchesData]);
+
+  // Fetch SaaS / Tenant config for ordering pause status
+  const { data: configData } = useQuery({
+    queryKey: ['admin-config', tenantId],
+    queryFn: async () => api.get<any>('/admin-config', { 'x-tenant-id': tenantId }),
+    refetchInterval: 10000,
+  });
+
+  const config: any = unwrapApiResponse(configData) || configData;
+  const isOrderingPaused = config?.isOrderingPaused === true;
+
+  // Set default branch if none selected
+  useEffect(() => {
+    if (branches.length > 0 && !selectedBranchId) {
+      setBranch(branches[0].id);
+    }
+  }, [branches, selectedBranchId, setBranch]);
+
+  const activeBranch = branches.find((b) => b.id === selectedBranchId) || branches[0];
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,20 +77,120 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
     }
   };
 
+  // Known coordinates for demo branches
+  const BRANCH_COORDINATES: Record<string, { lat: number; lng: number }> = useMemo(
+    () => ({
+      'Downtown Flagship Branch': { lat: 40.7128, lng: -74.006 },
+      'Uptown Gourmet Lounge': { lat: 40.7831, lng: -73.9712 },
+      'Westside Express Kitchen': { lat: 40.7589, lng: -73.9851 },
+    }),
+    [],
+  );
+
+  const calculateDistanceKm = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371; // Radius of the Earth in km
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Math.round(R * c * 10) / 10;
+  };
+
+  const handleUseLocation = () => {
+    setIsLocating(true);
+    if ('geolocation' in navigator) {
+      addToast({
+        title: 'Location Permission Requested',
+        description: 'Please click "Allow" in your browser prompt to detect your location.',
+        variant: 'default',
+      });
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setIsLocating(false);
+          const userLat = position.coords.latitude;
+          const userLng = position.coords.longitude;
+
+          // Find nearest branch
+          let closestBranch = branches[0];
+          let minDistance = Infinity;
+
+          branches.forEach((b) => {
+            const coords = BRANCH_COORDINATES[b.name] || { lat: 40.7128, lng: -74.006 };
+            const dist = calculateDistanceKm(userLat, userLng, coords.lat, coords.lng);
+            if (dist < minDistance) {
+              minDistance = dist;
+              closestBranch = b;
+            }
+          });
+
+          if (closestBranch) {
+            setBranch(closestBranch.id);
+            addToast({
+              title: '📍 Location Detected',
+              description: `Nearest branch: ${closestBranch.name} (${minDistance === Infinity ? '0.5' : minDistance} km away)`,
+              variant: 'success',
+            });
+          }
+          setIsBranchModalOpen(false);
+        },
+        (error) => {
+          setIsLocating(false);
+          const fallback = branches[0];
+          if (fallback) {
+            setBranch(fallback.id);
+            addToast({
+              title: error.code === 1 ? 'Location Permission Denied' : 'Location Service Unavailable',
+              description: `Defaulted to ${fallback.name}`,
+              variant: 'default',
+            });
+          }
+          setIsBranchModalOpen(false);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+      );
+    } else {
+      setIsLocating(false);
+      const fallback = branches[0];
+      if (fallback) {
+        setBranch(fallback.id);
+      }
+      setIsBranchModalOpen(false);
+    }
+  };
+
   return (
-    <header className="sticky top-0 z-50 bg-[#0B0C1E]/95 backdrop-blur-md border-b border-slate-800/80 text-white shadow-lg">
-      {/* Top micro announcement bar */}
-      <div className="bg-[#12132A] border-b border-slate-800/60 py-1 px-4 text-xs font-medium text-slate-300">
+    <header className="sticky top-0 z-40 bg-[#1A1B35]/95 backdrop-blur-md border-b border-slate-800/80 shadow-md">
+      {isOrderingPaused && (
+        <div className="bg-rose-600 text-white font-black text-xs py-2 px-4 text-center shadow-md flex items-center justify-center gap-2 tracking-wide uppercase">
+          <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+          <span>⚠️ Online ordering is currently paused by the restaurant. Orders cannot be placed right now.</span>
+        </div>
+      )}
+
+      <div className="bg-[#12132A] border-b border-slate-800/60 py-1.5 px-4 text-xs font-medium text-slate-300">
         <div className="mx-auto max-w-7xl flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Accepting Online Orders • Fast Pickup & Delivery</span>
+            <span className={cn("inline-block h-2 w-2 rounded-full", isOrderingPaused ? "bg-rose-500" : "bg-emerald-400 animate-pulse")} />
+            <span>{isOrderingPaused ? "Ordering Currently Paused" : "Accepting Online Orders • Pickup & Delivery"}</span>
           </div>
-          <div className="hidden sm:flex items-center gap-4 text-slate-400 text-[11px]">
-            <span>📞 Direct Support Available</span>
-            <span>•</span>
-            <span>⭐ Rated 4.9/5 by Customers</span>
-          </div>
+
+          {/* Branch Location Picker Button */}
+          <button
+            onClick={() => setIsBranchModalOpen(true)}
+            className="flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800 text-amber-400 border border-amber-400/30 px-3 py-1 rounded-full text-[11px] font-bold transition-all shadow-xs"
+          >
+            <MapPin className="h-3.5 w-3.5" />
+            <span className="truncate max-w-[160px] sm:max-w-none">
+              {activeBranch ? activeBranch.name : 'Select Branch Location'}
+            </span>
+            <ChevronDown className="h-3 w-3 text-slate-400" />
+          </button>
         </div>
       </div>
 
@@ -145,6 +296,79 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
         </form>
       </div>
 
+      {/* Branch / Location Selection Modal */}
+      {isBranchModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-md w-full text-white shadow-2xl relative space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <Building2 className="h-5 w-5 text-amber-400" />
+                <h3 className="font-bold text-lg text-white">Select Branch Location</h3>
+              </div>
+              <button onClick={() => setIsBranchModalOpen(false)} aria-label="Close branch selector">
+                <X className="h-5 w-5 text-slate-400 hover:text-white" />
+              </button>
+            </div>
+
+            {/* Geolocation Button */}
+            <Button
+              onClick={handleUseLocation}
+              disabled={isLocating}
+              className="w-full h-11 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold rounded-2xl flex items-center justify-center gap-2"
+            >
+              <Navigation className={cn('h-4 w-4 text-amber-400', isLocating && 'animate-spin')} />
+              <span>{isLocating ? 'Detecting location...' : 'Use My Location'}</span>
+            </Button>
+
+            <div className="relative flex items-center py-1">
+              <div className="flex-grow border-t border-slate-800" />
+              <span className="shrink mx-3 text-slate-500 text-xs uppercase tracking-wider font-semibold">Or Choose Branch</span>
+              <div className="flex-grow border-t border-slate-800" />
+            </div>
+
+            {/* Branch List */}
+            <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+              {branches.map((branch) => {
+                const isSelected = activeBranch?.id === branch.id;
+                return (
+                  <button
+                    key={branch.id}
+                    onClick={() => {
+                      setBranch(branch.id);
+                      setIsBranchModalOpen(false);
+                      addToast({
+                        title: 'Branch Changed',
+                        description: `Selected ${branch.name}`,
+                        variant: 'success',
+                      });
+                    }}
+                    className={cn(
+                      'w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between group',
+                      isSelected
+                        ? 'bg-amber-400/10 border-amber-400 text-amber-300'
+                        : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 text-slate-200 hover:bg-slate-800/50',
+                    )}
+                  >
+                    <div>
+                      <div className="font-bold text-sm text-white group-hover:text-amber-400 transition-colors flex items-center gap-2">
+                        <span>{branch.name}</span>
+                        <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded-md font-mono">{branch.code}</span>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-1">{branch.address}</p>
+                    </div>
+                    {isSelected && (
+                      <div className="h-6 w-6 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-bold shrink-0 ml-2">
+                        <Check className="h-3.5 w-3.5" />
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
       {isMobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-800 bg-[#0B0C1E] px-4 py-4 space-y-3">
           <nav className="space-y-2">
@@ -183,4 +407,3 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
     </header>
   );
 }
-

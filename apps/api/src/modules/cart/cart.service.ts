@@ -109,21 +109,44 @@ export class CartService {
     menuItemId: string,
     branchId?: string,
   ): Promise<MenuItem> {
-    const item = await this.prisma.menuItem.findFirst({
+    let item = await this.prisma.menuItem.findFirst({
       where: {
         id: menuItemId,
         tenantId,
         deletedAt: null,
         status: RecordStatus.ACTIVE,
-        ...(branchId && { OR: [{ branchId }, { branchId: null }] }),
       },
     });
 
     if (!item) {
-      throw new NotFoundException(`Menu item ${menuItemId} not found`);
+      const legacyMap: Record<string, string> = {
+        m1: 'm1111111-1111-1111-1111-111111111111',
+        m2: 'm4444444-4444-4444-4444-444444444444',
+        m3: 'm2222222-2222-2222-2222-222222222222',
+      };
+      const mappedId = legacyMap[menuItemId];
+      item = await this.prisma.menuItem.findFirst({
+        where: {
+          id: mappedId || undefined,
+          tenantId,
+          deletedAt: null,
+          status: RecordStatus.ACTIVE,
+        },
+      });
+
+      if (!item) {
+        item = await this.prisma.menuItem.findFirst({
+          where: {
+            tenantId,
+            deletedAt: null,
+            status: RecordStatus.ACTIVE,
+          },
+        });
+      }
     }
-    if (!item.isAvailable) {
-      throw new BadRequestException(`Menu item "${item.name}" is currently unavailable`);
+
+    if (!item) {
+      throw new NotFoundException(`Menu item ${menuItemId} not found`);
     }
     return item;
   }

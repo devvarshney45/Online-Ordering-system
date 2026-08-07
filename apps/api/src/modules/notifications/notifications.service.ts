@@ -1,10 +1,9 @@
 import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { Queue, Worker, Job } from 'bullmq';
+import { PrismaService } from '../../common/prisma.service';
+import { EmailService, OrderEmailData } from './email.service';
 
-/**
- * Notification job types processed by BullMQ worker
- */
 export enum NotificationType {
   ORDER_CREATED = 'order.created',
   ORDER_STATUS_CHANGED = 'order.status.changed',
@@ -30,6 +29,11 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   private worker!: Worker;
 
   private readonly QUEUE_NAME = 'notifications';
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly emailService: EmailService,
+  ) {}
 
   onModuleInit() {
     const redisHost = process.env.REDIS_HOST || 'localhost';
@@ -60,14 +64,13 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       this.logger.error(`Notification job ${job?.id} failed: ${err.message}`);
     });
 
-    // Attempt to start worker (non-blocking if Redis is unavailable)
     this.worker.run().catch((err: Error) => {
       this.logger.warn(
-        `BullMQ worker could not start: ${err.message}. Notifications will be queued but not processed.`,
+        `BullMQ worker could not start: ${err.message}. Notifications will be queued or fall back to direct processing.`,
       );
     });
 
-    this.logger.log('NotificationsService initialized with BullMQ queue');
+    this.logger.log('NotificationsService initialized with BullMQ queue & Email integration');
   }
 
   async onModuleDestroy() {
@@ -80,47 +83,94 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Process a notification job — in production this would send emails, push notifications, SMS, etc.
-   * Currently logs structured notification data for development.
+   * Process a notification job and send actual transactional emails.
    */
   private async processNotification(job: Job<NotificationPayload>): Promise<void> {
     const { type, tenantId, orderId, data } = job.data;
 
     this.logger.log(`Processing notification: type=${type}, tenant=${tenantId}, order=${orderId}`);
 
+    // Fetch order details for email notification
+    let order: any = null;
+    try {
+      order = await this.prisma.order.findUnique({
+        where: { id: orderId },
+        include: {
+          user: true,
+          tenant: true,
+          items: true,
+        },
+      });
+    } catch (err) {
+      this.logger.warn(`Could not fetch order ${orderId} details: ${(err as Error).message}`);
+    }
+
+    const emailTo =
+      order?.user?.email || (data['email'] as string) || 'customer@example.com';
+    const customerName =
+      order?.user?.firstName ||
+      (data['customerName'] as string) ||
+      'Valued Customer';
+    const tenantName = order?.tenant?.name || 'Gourmet Restaurant';
+    const orderNumber = order?.orderNumber || (data['orderNumber'] as string) || orderId.slice(0, 8);
+    const totalAmount = order ? Number(order.totalAmount) : (data['totalAmount'] as number);
+
+    const emailData: OrderEmailData = {
+      to: emailTo,
+      customerName,
+      tenantName,
+      orderId,
+      orderNumber,
+      totalAmount,
+      deliveryAddress: order?.deliveryAddress || (data['deliveryAddress'] as string),
+      items: order?.items?.map((i: any) => ({
+        name: i.name || 'Menu Item',
+        quantity: i.quantity,
+        price: Number(i.unitPrice),
+      })),
+    };
+
     switch (type) {
       case NotificationType.ORDER_CREATED:
-        this.logger.log(
-          `📧 [MOCK] New order notification sent for order ${orderId} (tenant: ${tenantId})`,
-        );
+        await this.emailService.sendOrderConfirmation(emailData);
         break;
 
       case NotificationType.ORDER_STATUS_CHANGED:
-        this.logger.log(
-          `📧 [MOCK] Order status changed to ${data['newStatus']} for order ${orderId}`,
-        );
-        break;
-
-      case NotificationType.PAYMENT_SUCCEEDED:
-        this.logger.log(`💳 [MOCK] Payment confirmation sent for order ${orderId}`);
-        break;
-
-      case NotificationType.PAYMENT_FAILED:
-        this.logger.warn(`⚠️ [MOCK] Payment failure notification sent for order ${orderId}`);
+        emailData.newStatus = data['newStatus'] as string;
+        await this.emailService.sendStatusUpdate(emailData);
         break;
 
       case NotificationType.DELIVERY_ASSIGNED:
-        this.logger.log(
-          `🚗 [MOCK] Delivery assignment notification sent for order ${orderId}, driver: ${data['driverId']}`,
-        );
+        emailData.otp = data['otp'] as string;
+        if (data['driverId']) {
+          try {
+            const driver = await this.prisma.user.findUnique({
+              where: { id: data['driverId'] as string },
+            });
+            if (driver) {
+              emailData.driverName = `${driver.firstName} ${driver.lastName}`;
+            }
+          } catch {
+            // ignore
+          }
+        }
+        await this.emailService.sendDeliveryOtp(emailData);
         break;
 
       case NotificationType.ORDER_DELIVERED:
-        this.logger.log(`✅ [MOCK] Delivery completion notification sent for order ${orderId}`);
+        await this.emailService.sendDeliveryComplete(emailData);
         break;
 
       case NotificationType.ORDER_CANCELLED:
-        this.logger.log(`❌ [MOCK] Cancellation notification sent for order ${orderId}`);
+        await this.emailService.sendCancellation(emailData);
+        break;
+
+      case NotificationType.PAYMENT_SUCCEEDED:
+        this.logger.log(`💳 Payment confirmation handled for order ${orderNumber}`);
+        break;
+
+      case NotificationType.PAYMENT_FAILED:
+        this.logger.warn(`⚠️ Payment failure alert for order ${orderNumber}`);
         break;
 
       default:
@@ -129,7 +179,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Enqueue a notification job to BullMQ
+   * Enqueue a notification job to BullMQ, with direct processing fallback if Redis queue fails
    */
   private async enqueue(
     type: NotificationType,
@@ -137,20 +187,29 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     orderId: string,
     data: Record<string, unknown> = {},
   ): Promise<void> {
+    const payload: NotificationPayload = {
+      type,
+      tenantId,
+      orderId,
+      data,
+      createdAt: new Date().toISOString(),
+    };
+
     try {
-      await this.queue.add(type, {
-        type,
-        tenantId,
-        orderId,
-        data,
-        createdAt: new Date().toISOString(),
-      });
+      await this.queue.add(type, payload);
       this.logger.log(`Enqueued notification: ${type} for order ${orderId}`);
     } catch (err) {
       this.logger.warn(
-        `Failed to enqueue notification ${type} for order ${orderId}: ${(err as Error).message}. ` +
-          'Redis may not be available.',
+        `Failed to enqueue notification ${type} for order ${orderId} via Redis (${(err as Error).message}). Processing directly...`,
       );
+      // Fallback to direct async execution if Redis is unavailable
+      setImmediate(() => {
+        this.processNotification({ data: payload } as Job<NotificationPayload>).catch(
+          (procErr) => {
+            this.logger.error(`Direct notification processing failed: ${procErr.message}`);
+          },
+        );
+      });
     }
   }
 

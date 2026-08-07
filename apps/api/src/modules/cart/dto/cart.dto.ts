@@ -14,11 +14,13 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class SelectedOptionDto {
   @ApiProperty({ description: 'Option group ID' })
-  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
   optionGroupId!: string;
 
   @ApiProperty({ description: 'Option ID' })
-  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
   optionId!: string;
 
   @ApiProperty({ description: 'Option name for display' })
@@ -31,8 +33,14 @@ export class SelectedOptionDto {
 }
 
 export class AddCartItemDto {
+  @ApiPropertyOptional({ description: 'Tenant ID or slug' })
+  @IsOptional()
+  @IsString()
+  tenantId?: string;
+
   @ApiProperty({ description: 'Menu item ID to add' })
-  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
   menuItemId!: string;
 
   @ApiProperty({ description: 'Quantity', minimum: 1, maximum: 99 })

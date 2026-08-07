@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Clock, Sparkles, XCircle } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
+import { DeliveryTracker } from '@/components/storefront/delivery-tracker';
 
 
 export default function OrderDetailPage({ params }: { params: { orderId: string } }) {
@@ -189,6 +190,20 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
               </div>
             </div>
           )}
+
+          {/* Live Delivery Tracker */}
+          <div className="border-t border-slate-100 pt-6">
+            <h3 className="font-extrabold text-slate-900 text-sm mb-4 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-amber-500" /> Order Tracking
+            </h3>
+            <DeliveryTracker
+              orderId={order.id}
+              orderStatus={order.status}
+              branchName={order.branch?.name}
+              estimatedMinutes={order.type === 'DELIVERY' ? 30 : 15}
+              deliveryAddress={order.deliveryAddress}
+            />
+          </div>
 
           {order.statusHistory && order.statusHistory.length > 0 && (
             <div className="border-t border-slate-100 pt-6">

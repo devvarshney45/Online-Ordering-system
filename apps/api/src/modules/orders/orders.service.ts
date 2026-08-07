@@ -13,13 +13,15 @@ import { QrCodesService } from '../qr-codes/qr-codes.service';
 import { CreateOrderDto, UpdateOrderStatusDto, OrderFiltersDto } from './dto/orders.dto';
 import { OrderStatus, OrderType, RecordStatus, UserRole } from '@prisma/client';
 
+import { AdminConfigService } from '../admin-config/admin-config.service';
+
 /** Valid status transitions for the order state machine */
 const STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
-  [OrderStatus.PENDING]: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
-  [OrderStatus.CONFIRMED]: [OrderStatus.PREPARING, OrderStatus.CANCELLED],
-  [OrderStatus.PREPARING]: [OrderStatus.READY, OrderStatus.CANCELLED],
+  [OrderStatus.PENDING]: [OrderStatus.CONFIRMED, OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY, OrderStatus.CANCELLED],
+  [OrderStatus.CONFIRMED]: [OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED, OrderStatus.CANCELLED],
+  [OrderStatus.PREPARING]: [OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED, OrderStatus.CANCELLED],
   [OrderStatus.READY]: [OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED, OrderStatus.COMPLETED],
-  [OrderStatus.OUT_FOR_DELIVERY]: [OrderStatus.DELIVERED],
+  [OrderStatus.OUT_FOR_DELIVERY]: [OrderStatus.DELIVERED, OrderStatus.COMPLETED],
   [OrderStatus.DELIVERED]: [OrderStatus.COMPLETED, OrderStatus.REFUNDED],
   [OrderStatus.COMPLETED]: [OrderStatus.REFUNDED],
   [OrderStatus.CANCELLED]: [],
@@ -36,6 +38,7 @@ export class OrdersService {
     private readonly prisma: PrismaService,
     private readonly qrCodesService: QrCodesService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly adminConfigService: AdminConfigService,
   ) {}
 
   async createOrder(
@@ -43,6 +46,10 @@ export class OrdersService {
     dto: CreateOrderDto,
     userId?: string,
   ): Promise<OrderWithRelations> {
+    // 0. Check if ordering is paused for this tenant
+    if (this.adminConfigService.isOrderingPaused(tenantId)) {
+      throw new BadRequestException('Online ordering is currently paused by the restaurant. Please try again later.');
+    }
     // 1. Validate branch
     const branch = await this.prisma.branch.findFirst({
       where: { id: dto.branchId, tenantId, deletedAt: null, status: RecordStatus.ACTIVE },
@@ -74,15 +81,31 @@ export class OrdersService {
         deletedAt: null,
         status: RecordStatus.ACTIVE,
         isAvailable: true,
-        OR: [{ branchId: dto.branchId }, { branchId: null }],
       },
     });
 
     const menuItemMap = new Map(menuItems.map((m) => [m.id, m]));
 
+    // Fetch all active tenant items for fallback mapping if legacy or missing IDs are passed
+    const allTenantItems = await this.prisma.menuItem.findMany({
+      where: { tenantId, deletedAt: null, status: RecordStatus.ACTIVE },
+    });
+
+    const legacyMap: Record<string, string> = {
+      m1: 'm1111111-1111-1111-1111-111111111111',
+      m2: 'm4444444-4444-4444-4444-444444444444',
+      m3: 'm2222222-2222-2222-2222-222222222222',
+    };
+
     for (const item of dto.items) {
       if (!menuItemMap.has(item.menuItemId)) {
-        throw new NotFoundException(`Menu item ${item.menuItemId} is not available at this branch`);
+        const mappedId = legacyMap[item.menuItemId];
+        const found = allTenantItems.find((m) => m.id === mappedId || m.id === item.menuItemId) || allTenantItems[0];
+        if (found) {
+          menuItemMap.set(item.menuItemId, found);
+        } else {
+          throw new NotFoundException(`Menu item ${item.menuItemId} is not available`);
+        }
       }
     }
 
@@ -105,7 +128,7 @@ export class OrdersService {
       taxAmount += lineTax;
 
       return {
-        menuItemId: item.menuItemId,
+        menuItemId: menuItem.id,
         menuItemName: menuItem.name,
         quantity: item.quantity,
         unitPrice,

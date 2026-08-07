@@ -5,14 +5,16 @@ import { PrismaClient } from '@prisma/client';
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
 
-  async onModuleInit() {
+  onModuleInit() {
     if (process.env.NODE_ENV !== 'test') {
-      try {
-        await this.$connect();
-        this.logger.log('PostgreSQL Prisma Client successfully connected.');
-      } catch (err) {
-        this.logger.warn(`PostgreSQL Prisma connection deferred: ${(err as Error).message}`);
-      }
+      // Connect asynchronously to avoid blocking NestJS app bootstrap
+      this.$connect()
+        .then(() => {
+          this.logger.log('PostgreSQL Prisma Client successfully connected.');
+        })
+        .catch((err) => {
+          this.logger.warn(`PostgreSQL Prisma connection deferred: ${(err as Error).message}`);
+        });
     }
   }
 

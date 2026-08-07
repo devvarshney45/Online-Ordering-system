@@ -49,4 +49,17 @@ export class QrCodesService {
 
     return { ...qrCode, code };
   }
+
+  async findAllForTenant(tenantId: string) {
+    return this.prisma.qrCode.findMany({
+      where: {
+        tenantId,
+        deletedAt: null,
+      },
+      include: {
+        branch: { select: { id: true, name: true, code: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
 }
