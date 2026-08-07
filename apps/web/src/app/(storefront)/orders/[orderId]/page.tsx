@@ -4,9 +4,10 @@ export const dynamic = 'force-dynamic';
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrapApiResponse } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { OrderStatusBadge } from '@/components/storefront/order-status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -17,8 +18,17 @@ import { ArrowLeft, Clock, Sparkles } from 'lucide-react';
 export default function OrderDetailPage({ params }: { params: { orderId: string } }) {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
+  const queryClient = useQueryClient();
   const tenantId = 'demo-gourmet';
   const orderId = params.orderId;
+
+  useRealtimeOrders(
+    tenantId,
+    undefined,
+    () => {
+      queryClient.invalidateQueries({ queryKey: ['orders', tenantId, 'detail', orderId] });
+    },
+  );
 
   useEffect(() => {
     if (!isAuthenticated) {

@@ -143,16 +143,46 @@ function CheckoutPageContent() {
         ? { Authorization: `Bearer ${useAuthStore.getState().accessToken}` }
         : {};
 
-      const response = await api.post<{ id: string; orderNumber: string }>(`/orders`, orderData, {
+      const orderResponse = await api.post<{ id: string; orderNumber: string }>(`/orders`, orderData, {
         'x-tenant-id': tenantIdForQuery,
         ...authHeaders,
       });
 
-      setOrderId(response.id);
+      const orderId = orderResponse.id;
+
+      try {
+        const paymentResponse = await api.post<{ paymentIntentId: string; clientSecret: string }>(
+          `/payments/create-intent`,
+          { orderId },
+          {
+            'x-tenant-id': tenantIdForQuery,
+            ...authHeaders,
+          },
+        );
+
+        await api.post(
+          `/payments/confirm`,
+          { orderId, paymentIntentId: paymentResponse.paymentIntentId },
+          {
+            'x-tenant-id': tenantIdForQuery,
+            ...authHeaders,
+          },
+        );
+      } catch (paymentError) {
+        addToast({
+          title: 'Payment failed',
+          description: paymentError instanceof Error ? paymentError.message : 'Payment processing failed',
+          variant: 'destructive',
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
+      setOrderId(orderId);
       await clearCart();
       addToast({
         title: 'Order placed successfully!',
-        description: `Order #${response.orderNumber}`,
+        description: `Order #${orderResponse.orderNumber}`,
         variant: 'success',
       });
     } catch (error) {

@@ -1,17 +1,15 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { ReportingService } from './reporting.service';
 
 @ApiTags('Reporting & Analytics')
 @Controller('reporting')
 export class ReportingController {
+  constructor(private readonly reportingService: ReportingService) {}
+
   @Get('sales')
   @ApiOperation({ summary: 'Get revenue analytics report' })
   async getSalesReport(@Query('tenantId') tenantId: string) {
-    return {
-      tenantId,
-      totalOrders: 1420,
-      totalRevenue: 48950.0,
-      averageOrderValue: 34.47,
-    };
+    return this.reportingService.getSalesReport(tenantId);
   }
 }

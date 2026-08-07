@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Search, Eye, EyeOff, Check, X, RefreshCw } from 'lucide-react';
 import { useAdminRequest } from '@/hooks/useAdminRequest';
+import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { useToast } from '@/components/ui/toast';
 import {
   canUpdateOrderStatus,
@@ -28,6 +29,16 @@ export default function AdminOrdersPage() {
   const { tenantId, headers } = useAdminRequest();
   const queryClient = useQueryClient();
   const { addToast } = useToast();
+
+  useRealtimeOrders(
+    tenantId,
+    () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'orders', tenantId] });
+    },
+    () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'orders', tenantId] });
+    },
+  );
 
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
