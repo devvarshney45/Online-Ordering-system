@@ -19,6 +19,7 @@ export interface AuthState {
   isAuthenticated: boolean;
   login: (user: User, accessToken: string, refreshToken: string) => void;
   logout: () => void;
+  setTokens: (accessToken: string, refreshToken: string) => void;
   updateUser: (user: Partial<User>) => void;
 }
 
@@ -39,6 +40,24 @@ const createStorage = () => ({
   },
 });
 
+const persistAuthTokens = (accessToken: string | null, refreshToken: string | null) => {
+  if (typeof window === 'undefined') return;
+
+  if (accessToken) {
+    window.localStorage.setItem('accessToken', accessToken);
+    window.localStorage.setItem('auth_token', accessToken);
+  } else {
+    window.localStorage.removeItem('accessToken');
+    window.localStorage.removeItem('auth_token');
+  }
+
+  if (refreshToken) {
+    window.localStorage.setItem('refreshToken', refreshToken);
+  } else {
+    window.localStorage.removeItem('refreshToken');
+  }
+};
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
@@ -46,8 +65,9 @@ export const useAuthStore = create<AuthState>()(
       accessToken: null,
       refreshToken: null,
       isAuthenticated: false,
-      login: (user, accessToken, refreshToken) =>
-        set({
+      login: (user, accessToken, refreshToken) => {
+        persistAuthTokens(accessToken, refreshToken);
+        return set({
           user: {
             ...user,
             firstName: user.firstName ?? '',
@@ -56,9 +76,16 @@ export const useAuthStore = create<AuthState>()(
           accessToken,
           refreshToken,
           isAuthenticated: true,
-        }),
-      logout: () =>
-        set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false }),
+        });
+      },
+      logout: () => {
+        persistAuthTokens(null, null);
+        return set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false });
+      },
+      setTokens: (accessToken, refreshToken) => {
+        persistAuthTokens(accessToken, refreshToken);
+        return set({ accessToken, refreshToken, isAuthenticated: true });
+      },
       updateUser: (userData) =>
         set((state) => ({
           user: state.user ? { ...state.user, ...userData } : null,

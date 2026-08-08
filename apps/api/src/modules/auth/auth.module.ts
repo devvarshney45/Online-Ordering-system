@@ -7,6 +7,7 @@ import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
 import { PrismaService } from '../../common/prisma.service';
 import { TenantCacheService } from '../../common/tenant-cache.service';
+import { EmailService } from '../notifications/email.service';
 
 @Module({
   imports: [
@@ -24,7 +25,7 @@ import { TenantCacheService } from '../../common/tenant-cache.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, PrismaService, TenantCacheService],
+  providers: [AuthService, JwtStrategy, PrismaService, TenantCacheService, EmailService],
   exports: [AuthService, JwtStrategy, PassportModule, JwtModule, TenantCacheService],
 })
 export class AuthModule {}

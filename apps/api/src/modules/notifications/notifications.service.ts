@@ -115,6 +115,23 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     const orderNumber = order?.orderNumber || (data['orderNumber'] as string) || orderId.slice(0, 8);
     const totalAmount = order ? Number(order.totalAmount) : (data['totalAmount'] as number);
 
+    const formatDeliveryAddress = (address?: unknown) => {
+      if (!address) return undefined;
+      if (typeof address === 'string') return address;
+      if (typeof address === 'object' && address !== null) {
+        try {
+          const addr = address as Record<string, unknown>;
+          const parts = [addr.street, addr.city, addr.postalCode, addr.instructions]
+            .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+            .map((part) => part.trim());
+          return parts.join(', ');
+        } catch {
+          return JSON.stringify(address);
+        }
+      }
+      return String(address);
+    };
+
     const emailData: OrderEmailData = {
       to: emailTo,
       customerName,
@@ -122,7 +139,8 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       orderId,
       orderNumber,
       totalAmount,
-      deliveryAddress: order?.deliveryAddress || (data['deliveryAddress'] as string),
+      deliveryAddress:
+        formatDeliveryAddress(order?.deliveryAddress) || (data['deliveryAddress'] as string),
       items: order?.items?.map((i: any) => ({
         name: i.name || 'Menu Item',
         quantity: i.quantity,
@@ -150,8 +168,8 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
             if (driver) {
               emailData.driverName = `${driver.firstName} ${driver.lastName}`;
             }
-          } catch {
-            // ignore
+          } catch (err) {
+            this.logger.warn(`Could not resolve driver name for delivery email: ${(err as Error).message}`);
           }
         }
         await this.emailService.sendDeliveryOtp(emailData);

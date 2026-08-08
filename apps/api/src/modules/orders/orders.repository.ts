@@ -135,6 +135,7 @@ export class OrdersRepository {
     status: OrderStatus,
     note?: string,
     changedBy?: string,
+    driverId?: string,
   ): Promise<OrderWithRelations | null> {
     const order = await this.prisma.order.findFirst({ where: { id: orderId, tenantId } });
     if (!order) return null;
@@ -151,6 +152,7 @@ export class OrdersRepository {
       data: {
         status,
         ...(completedAt && { completedAt }),
+        ...(driverId && { driverId }),
         statusHistory: {
           create: { status, note: note ?? null, changedBy: changedBy ?? null },
         },

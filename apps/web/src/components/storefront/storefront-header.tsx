@@ -265,7 +265,18 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
                     My Orders
                   </Link>
                   <button
-                    onClick={logout}
+                    onClick={async () => {
+                      const refreshToken = useAuthStore.getState().refreshToken;
+                      try {
+                        if (refreshToken) {
+                          await api.post('/auth/logout', { refreshToken });
+                        }
+                      } catch {
+                        // Ignore logout errors and clear local state
+                      }
+                      logout();
+                      router.push('/login');
+                    }}
                     className="block w-full text-left px-4 py-2 text-sm text-rose-400 hover:bg-slate-800 hover:text-rose-300 transition-colors"
                   >
                     Sign out

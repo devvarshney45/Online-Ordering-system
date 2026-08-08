@@ -4,6 +4,7 @@ import {
   ConflictException,
   NotFoundException,
   ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -11,17 +12,23 @@ import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { PrismaService } from '../../common/prisma.service';
 import { TenantCacheService } from '../../common/tenant-cache.service';
-import { RegisterDto, LoginDto, RefreshTokenDto, LogoutDto } from './dto/auth.dto';
+import { RegisterDto, LoginDto, RefreshTokenDto, LogoutDto, RequestOtpDto, VerifyOtpDto } from './dto/auth.dto';
 import { UserRole, RecordStatus } from '@prisma/client';
 import { JwtPayload } from '../../common/decorators/current-user.decorator';
+import { EmailService } from '../notifications/email.service';
 
 @Injectable()
 export class AuthService {
+  private readonly otpRateLimitStore = new Map<string, { lastRequestedAt: number; attempts: number }>();
+  private readonly OTP_COOLDOWN_MS = 60 * 1000;
+  private readonly OTP_MAX_ATTEMPTS = 5;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly tenantCache: TenantCacheService,
+    private readonly emailService: EmailService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -336,13 +343,24 @@ export class AuthService {
     });
   }
 
-  async requestOtp(dto: { tenantId: string; email: string }) {
+  async requestOtp(dto: RequestOtpDto) {
     const resolvedTenantId = await this.tenantCache.resolveTenantId(dto.tenantId);
     if (!resolvedTenantId) {
       throw new NotFoundException(`Tenant '${dto.tenantId}' not found`);
     }
 
     const emailClean = dto.email.toLowerCase();
+    const now = Date.now();
+    const rateInfo = this.otpRateLimitStore.get(emailClean);
+    if (rateInfo) {
+      if (now - rateInfo.lastRequestedAt < this.OTP_COOLDOWN_MS) {
+        throw new BadRequestException('Please wait before requesting another OTP');
+      }
+      if (rateInfo.attempts >= this.OTP_MAX_ATTEMPTS) {
+        throw new BadRequestException('Too many OTP requests. Try again later');
+      }
+    }
+
     let user = await this.prisma.user.findUnique({
       where: { tenantId_email: { tenantId: resolvedTenantId, email: emailClean } },
     });
@@ -363,18 +381,30 @@ export class AuthService {
       });
     }
 
-    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const otpCode = crypto.randomInt(100000, 1000000).toString();
+    const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
     await this.prisma.user.update({
       where: { id: user.id },
       data: { otpCode, otpExpiresAt },
     });
 
+    this.otpRateLimitStore.set(emailClean, {
+      lastRequestedAt: now,
+      attempts: rateInfo ? rateInfo.attempts + 1 : 1,
+    });
+
+    await this.emailService.send(
+      user.email,
+      `Your OTP for ${resolvedTenantId}`,
+      `<p>Your login code is <strong>${otpCode}</strong>. It expires in 10 minutes.</p>`,
+      `Your login code is ${otpCode}. It expires in 10 minutes.`,
+    );
+
     return { message: 'OTP generated and sent successfully', email: emailClean, expiresAt: otpExpiresAt };
   }
 
-  async verifyOtp(dto: { tenantId: string; email: string; code: string }, deviceInfo?: string, ipAddress?: string) {
+  async verifyOtp(dto: VerifyOtpDto, deviceInfo?: string, ipAddress?: string) {
     const resolvedTenantId = await this.tenantCache.resolveTenantId(dto.tenantId);
     if (!resolvedTenantId) {
       throw new NotFoundException(`Tenant '${dto.tenantId}' not found`);

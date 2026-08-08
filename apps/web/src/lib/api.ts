@@ -1,6 +1,39 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+import { useAuthStore } from '@/store/useAuthStore';
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002/api';
+
+async function refreshAuthToken(): Promise<{ accessToken: string; refreshToken: string }> {
+  if (typeof window === 'undefined') {
+    throw new Error('Cannot refresh token on server');
+  }
+
+  const refreshToken = localStorage.getItem('refreshToken');
+  if (!refreshToken) {
+    throw new Error('No refresh token available');
+  }
+
+  const response = await fetch(`${API_BASE}/auth/refresh`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ message: response.statusText }));
+    const message = errorData.error?.message || errorData.message || (typeof errorData.error === 'string' ? errorData.error : undefined);
+    throw new Error(message || 'Failed to refresh auth tokens');
+  }
+
+  const data = await response.json();
+  if (!data?.accessToken || !data?.refreshToken) {
+    throw new Error('Refresh response did not contain tokens');
+  }
+
+  useAuthStore.getState().setTokens(data.accessToken, data.refreshToken);
+  return data;
+}
+
+async function request<T>(path: string, options: RequestInit = {}, retry = false): Promise<T> {
   const url = `${API_BASE}${path}`;
   const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') || localStorage.getItem('accessToken') : null;
   const headers: Record<string, string> = {
@@ -14,6 +47,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     ...options,
     headers,
   });
+
+  if (response.status === 401 && !retry && typeof window !== 'undefined') {
+    try {
+      await refreshAuthToken();
+      return request(path, options, true);
+    } catch (refreshError) {
+      useAuthStore.getState().logout();
+      throw refreshError;
+    }
+  }
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({ message: response.statusText }));

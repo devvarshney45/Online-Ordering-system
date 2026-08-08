@@ -1,0 +1,28 @@
+npm verbose cli D:\Dev\Apps\NodeJS\node.exe D:\Dev\Apps\NodeJS\node_modules\npm\bin\npm-cli.js
+npm info using npm@11.13.0
+npm info using node@v24.16.0
+npm info config found workspace root at C:\Users\Dell\Online-Ordering-system
+npm verbose title npm run build
+npm verbose argv "run" "build" "--loglevel" "verbose"
+npm verbose logfile logs-max:10 dir:D:\Dev\npm-cache\_logs\2026-08-07T19_59_59_824Z-
+npm verbose logfile D:\Dev\npm-cache\_logs\2026-08-07T19_59_59_824Z-debug-0.log
+
+> @restaurant-saas/api@0.1.0 build
+> prisma generate && tsc -p tsconfig.json --outDir dist
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+
+Γ£ö Generated Prisma Client (v5.22.0, engine=binary) to .\..\..\node_modules\@prisma\client in 298ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+npm verbose cwd C:\Users\Dell\Online-Ordering-system\apps\api
+npm verbose os Windows_NT 10.0.26200
+npm verbose node v24.16.0
+npm verbose npm  v11.13.0
+npm verbose exit 0
+npm info ok
+

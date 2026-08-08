@@ -19,7 +19,7 @@ async function main() {
 
   console.info(`✅ Tenant created: ${tenant.name} (${tenant.id})`);
 
-  // 2. Create 3 Branches for Multi-Branch support
+  // 2. Create 5 Branches for Multi-Branch support
   const branchesData = [
     {
       code: 'DT-001',
@@ -38,6 +38,18 @@ async function main() {
       name: 'Westside Express Kitchen',
       address: '789 Sunset Boulevard, Westside',
       phone: '+1-555-019-9012',
+    },
+    {
+      code: 'ES-004',
+      name: 'Eastside Delivery Hub',
+      address: '22 East Harbor Drive, Eastside District',
+      phone: '+1-555-019-3344',
+    },
+    {
+      code: 'NS-005',
+      name: 'Northshore Bistro',
+      address: '12 Northshore Plaza, Northside',
+      phone: '+1-555-019-7788',
     },
   ];
 

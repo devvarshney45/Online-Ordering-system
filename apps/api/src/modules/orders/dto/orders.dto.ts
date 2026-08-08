@@ -152,6 +152,11 @@ export class UpdateOrderStatusDto {
   @IsOptional()
   @IsString()
   note?: string;
+
+  @ApiPropertyOptional({ description: 'Assigned driver user ID for delivery orders' })
+  @IsOptional()
+  @IsString()
+  driverId?: string;
 }
 
 export class OrderFiltersDto {

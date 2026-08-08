@@ -4,7 +4,7 @@ export function useOrder(orderId: string) {
   return useQuery({
     queryKey: ['orders', orderId],
     queryFn: async () => {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002/api';
       const res = await fetch(`${apiUrl}/orders/${orderId}`);
       if (!res.ok) {
         throw new Error('Failed to fetch order');

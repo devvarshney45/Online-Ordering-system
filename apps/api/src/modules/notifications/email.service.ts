@@ -71,7 +71,7 @@ export class EmailService implements OnModuleInit {
     }
   }
 
-  private async send(to: string, subject: string, html: string, text: string) {
+  async send(to: string, subject: string, html: string, text: string) {
     try {
       const info = await this.transporter.sendMail({
         from: this.fromAddress,
@@ -89,7 +89,9 @@ export class EmailService implements OnModuleInit {
       }
       return info;
     } catch (err) {
-      this.logger.error(`❌ Failed to send email to ${to}: ${(err as Error).message}`);
+      const errorMessage = (err as Error).message || 'Unknown email error';
+      this.logger.error(`❌ Failed to send email to ${to}: ${errorMessage}`);
+      throw new Error(`Email send failed to ${to}: ${errorMessage}`);
     }
   }
 

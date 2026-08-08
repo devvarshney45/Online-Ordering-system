@@ -9,9 +9,6 @@ import { OrderStatus, OrderType, UserRole } from '@prisma/client';
 export class DeliveryService {
   private readonly logger = new Logger(DeliveryService.name);
 
-  // In-memory OTP storage map for active delivery sessions: orderId -> OTP string
-  private readonly otpStore = new Map<string, string>();
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly ordersService: OrdersService,
@@ -33,7 +30,7 @@ export class DeliveryService {
 
     // Verify driver exists
     const driver = await this.prisma.user.findFirst({
-      where: { id: dto.driverId, tenantId },
+      where: { id: dto.driverId, tenantId, role: UserRole.DELIVERY_DRIVER },
     });
 
     if (!driver) {
@@ -42,7 +39,6 @@ export class DeliveryService {
 
     // Generate secure 6-digit OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    this.otpStore.set(orderId, otp);
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     await this.prisma.deliveryOtp.upsert({
@@ -51,10 +47,11 @@ export class DeliveryService {
       update: { otpCode: otp, isVerified: false, expiresAt },
     });
 
-    // Update order status to OUT_FOR_DELIVERY
+    // Update order status to OUT_FOR_DELIVERY and persist assigned driver
     const updatedOrder = await this.ordersService.updateOrderStatus(tenantId, orderId, {
       status: OrderStatus.OUT_FOR_DELIVERY,
       note: `Driver ${driver.firstName} ${driver.lastName} assigned. OTP generated.`,
+      driverId: dto.driverId,
     });
 
     this.eventEmitter.emit('order.delivery.assigned', {
@@ -78,7 +75,7 @@ export class DeliveryService {
   }
 
   async getDriverDeliveries(tenantId: string, driverId: string) {
-    this.logger.log(`Fetching active deliveries for driver ${driverId}`);
+    this.logger.log(`Fetching active deliveries for driver ${driverId} in tenant ${tenantId}`);
     const activeStatuses: OrderStatus[] = [OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY];
 
     const orders = await this.prisma.order.findMany({
@@ -86,6 +83,7 @@ export class DeliveryService {
         tenantId,
         type: OrderType.DELIVERY,
         status: { in: activeStatuses },
+        driverId,
       },
       include: {
         branch: { select: { name: true, address: true, phone: true } },
@@ -127,13 +125,29 @@ export class DeliveryService {
       );
     }
 
-    const expectedOtp = this.otpStore.get(orderId);
-    if (!expectedOtp || expectedOtp !== dto.otp) {
+    if (order.driverId && order.driverId !== driverId) {
+      throw new BadRequestException(`Driver ${driverId} is not assigned to order ${orderId}`);
+    }
+
+    const deliveryOtp = await this.prisma.deliveryOtp.findUnique({
+      where: { orderId },
+    });
+
+    if (
+      !deliveryOtp ||
+      deliveryOtp.isVerified ||
+      deliveryOtp.expiresAt.getTime() < Date.now() ||
+      deliveryOtp.otpCode !== dto.otp
+    ) {
       this.logger.warn(`OTP verification failed for order ${orderId}. Provided: ${dto.otp}`);
       throw new BadRequestException('Invalid delivery OTP verification code');
     }
 
-    // OTP validated successfully — transition to DELIVERED
+    await this.prisma.deliveryOtp.update({
+      where: { orderId },
+      data: { isVerified: true },
+    });
+
     const deliveredOrder = await this.ordersService.updateOrderStatus(
       tenantId,
       orderId,
@@ -143,9 +157,6 @@ export class DeliveryService {
       },
       driverId,
     );
-
-    // Clean up OTP from store
-    this.otpStore.delete(orderId);
 
     this.eventEmitter.emit('order.delivered', {
       tenantId,
@@ -163,13 +174,13 @@ export class DeliveryService {
     };
   }
 
-  /** Expose internal store helper for tests & customer order view */
-  getStoredOtp(orderId: string): string | undefined {
-    return this.otpStore.get(orderId);
-  }
-
-  getOtpForOrder(tenantId: string, orderId: string): { orderId: string; otp?: string; hasOtp: boolean } {
-    const otp = this.otpStore.get(orderId);
-    return { orderId, otp, hasOtp: !!otp };
+  getOtpForOrder(tenantId: string, orderId: string): Promise<{ orderId: string; otp?: string; hasOtp: boolean }> {
+    return this.prisma.deliveryOtp
+      .findUnique({ where: { orderId } })
+      .then((deliveryOtp) => ({
+        orderId,
+        otp: deliveryOtp && !deliveryOtp.isVerified && deliveryOtp.expiresAt.getTime() > Date.now() ? deliveryOtp.otpCode : undefined,
+        hasOtp: !!deliveryOtp && !deliveryOtp.isVerified && deliveryOtp.expiresAt.getTime() > Date.now(),
+      }));
   }
 }
