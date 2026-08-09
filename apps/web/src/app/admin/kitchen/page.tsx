@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { api } from '@/lib/api';
+import { api, unwrapApiResponse } from '@/lib/api';
 import { useToast } from '@/components/ui/toast';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,13 +15,17 @@ export default function KitchenPage() {
   const fetchKitchenTickets = async () => {
     setLoading(true);
     try {
-      const data = await api.get<any[]>('/orders?limit=50');
-      const activeTickets = (data || []).filter((o: any) =>
+      const response = await api.get<{ data: any[]; total: number; page: number; limit: number }>(
+        `/orders?limit=50`,
+      );
+      const payload = unwrapApiResponse(response) || response;
+      const tickets = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [];
+      const activeTickets = tickets.filter((o: any) =>
         ['PENDING', 'CONFIRMED', 'PREPARING', 'READY'].includes(o.status),
       );
       setOrders(activeTickets);
     } catch {
-      // ignore
+      setOrders([]);
     } finally {
       setLoading(false);
     }
