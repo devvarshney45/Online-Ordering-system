@@ -5,7 +5,8 @@ export const dynamic = 'force-dynamic';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { api, unwrapApiResponse } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -18,6 +19,11 @@ export default function OrderSuccessPage() {
   const orderId = params.orderId as string;
   const tenantId = 'demo-gourmet';
   const [copied, setCopied] = useState(false);
+  const queryClient = useQueryClient();
+
+  useRealtimeOrders(tenantId, undefined, () => {
+    queryClient.invalidateQueries({ queryKey: ['orders', tenantId, 'detail', orderId] });
+  });
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['orders', tenantId, 'detail', orderId],
@@ -177,12 +183,12 @@ export default function OrderSuccessPage() {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
-          <Link href="/account/orders" className="flex-1">
+          <Link href={`/orders/${orderId}`} className="flex-1">
             <Button
               variant="outline"
               className="w-full h-12 border-slate-200 text-slate-700 font-bold rounded-2xl"
             >
-              View All My Orders
+              View Live Tracking
             </Button>
           </Link>
           <Link href="/menu" className="flex-1">

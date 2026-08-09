@@ -7,7 +7,7 @@ import { z } from 'zod';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, unwrapApiResponse } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToast } from '@/components/ui/toast';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,20 @@ const loginSchema = z.object({
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
+
+const getRedirectPathForRole = (role?: string) => {
+  switch (role) {
+    case 'TENANT_ADMIN':
+    case 'BRANCH_MANAGER':
+      return '/admin';
+    case 'KITCHEN_STAFF':
+      return '/admin/kitchen';
+    case 'DELIVERY_DRIVER':
+      return '/admin';
+    default:
+      return '/admin';
+  }
+};
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -45,12 +59,13 @@ export default function AdminLoginPage() {
         '/auth/login',
         data,
       );
+      const payload = unwrapApiResponse(response) || response;
 
-      if (!response?.user || !response.accessToken || !response.refreshToken) {
+      if (!payload?.user || !payload.accessToken || !payload.refreshToken) {
         throw new Error('Authentication response was missing user or token data.');
       }
 
-      return response;
+      return payload;
     },
     onSuccess: (response) => {
       login(
@@ -67,7 +82,7 @@ export default function AdminLoginPage() {
         description: `Signed in as ${response.user.email}`,
         variant: 'success',
       });
-      router.push('/admin');
+      router.push(getRedirectPathForRole(response.user.role));
     },
     onError: (error) => {
       addToast({

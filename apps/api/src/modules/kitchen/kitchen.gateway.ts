@@ -84,14 +84,16 @@ export class KitchenGateway implements OnGatewayConnection, OnGatewayDisconnect 
         { status: payload.status, note: payload.note },
       );
 
-      // Broadcast update to branch room
+      // Broadcast update to branch room and to any global branch listeners
       const room = `branch:${payload.branchId}`;
-      this.server.to(room).emit('order_status_changed', {
+      const eventPayload = {
         orderId: payload.orderId,
         status: payload.status,
         orderNumber: updated.orderNumber,
         timestamp: new Date(),
-      });
+      };
+      this.server.to(room).emit('order_status_changed', eventPayload);
+      this.server.to('branch:all').emit('order_status_changed', eventPayload);
 
       return { status: 'ok', data: updated };
     } catch (err) {
@@ -112,6 +114,7 @@ export class KitchenGateway implements OnGatewayConnection, OnGatewayDisconnect 
   }) {
     this.logger.log(`Domain Event order.created received for order ${payload.orderNumber}`);
     if (payload.branchId) {
+      this.server.to('branch:all').emit('order_created', payload);
       this.server.to(`branch:${payload.branchId}`).emit('order_created', payload);
     } else {
       this.server.emit('order_created', payload);
@@ -133,6 +136,7 @@ export class KitchenGateway implements OnGatewayConnection, OnGatewayDisconnect 
       `Domain Event order.status.changed: ${payload.orderId} (${payload.previousStatus} -> ${payload.newStatus})`,
     );
     if (payload.branchId) {
+      this.server.to('branch:all').emit('order_status_changed', payload);
       this.server.to(`branch:${payload.branchId}`).emit('order_status_changed', payload);
     } else {
       this.server.emit('order_status_changed', payload);

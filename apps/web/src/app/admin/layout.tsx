@@ -52,8 +52,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (!isLoginPage && !isAuthenticated) {
       router.push('/admin/login');
+      return;
     }
-  }, [isAuthenticated, isLoginPage, router]);
+
+    if (!isLoginPage && isAuthenticated && user?.role === 'CUSTOMER') {
+      router.push('/');
+    }
+  }, [isAuthenticated, isLoginPage, router, user?.role]);
 
   const handleAdminQuickSwitch = async () => {
     setIsSwitchingAdmin(true);
@@ -87,7 +92,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   if (!isAuthenticated && !isLoginPage) {
-    return null;
+    return (
+      <div className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center">
+        <p className="text-sm">Redirecting to sign in...</p>
+      </div>
+    );
+  }
+
+  if (isAuthenticated && user?.role === 'CUSTOMER' && !isLoginPage) {
+    return (
+      <div className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center">
+        <p className="text-sm">Redirecting to storefront...</p>
+      </div>
+    );
   }
 
   if (isLoginPage) {

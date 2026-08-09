@@ -7,7 +7,7 @@ import { z } from 'zod';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, unwrapApiResponse } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToast } from '@/components/ui/toast';
 import { Button } from '@/components/ui/button';
@@ -26,10 +26,25 @@ const registerSchema = z.object({
 
 type RegisterForm = z.infer<typeof registerSchema>;
 
+const getRedirectPathForRole = (role?: string) => {
+  switch (role) {
+    case 'TENANT_ADMIN':
+    case 'BRANCH_MANAGER':
+      return '/admin';
+    case 'KITCHEN_STAFF':
+      return '/admin/kitchen';
+    case 'DELIVERY_DRIVER':
+      return '/admin';
+    default:
+      return '/';
+  }
+};
+
 export default function RegisterPage() {
   const router = useRouter();
   const { addToast } = useToast();
   const login = useAuthStore((state) => state.login);
+  const [formError, setFormError] = React.useState<string | null>(null);
 
   const {
     register,
@@ -44,24 +59,31 @@ export default function RegisterPage() {
 
   const registerMutation = useMutation({
     mutationFn: async (data: RegisterForm) => {
-      return api.post<{ user: any; accessToken: string; refreshToken: string }>('/auth/register', {
-        ...data,
-        role: 'CUSTOMER',
-      });
+      const response = await api.post<{ user: any; accessToken: string; refreshToken: string }>(
+        '/auth/register',
+        {
+          ...data,
+          role: 'CUSTOMER',
+        },
+      );
+      return unwrapApiResponse(response) || response;
     },
     onSuccess: (response) => {
+      setFormError(null);
       login(response.user, response.accessToken, response.refreshToken);
       addToast({
         title: 'Account created!',
         description: 'Welcome to OmniRest',
         variant: 'success',
       });
-      router.push('/');
+      router.push(getRedirectPathForRole(response.user.role));
     },
     onError: (error) => {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      setFormError(message);
       addToast({
         title: 'Registration failed',
-        description: error instanceof Error ? error.message : 'Unknown error',
+        description: message,
         variant: 'destructive',
       });
     },
@@ -82,7 +104,12 @@ export default function RegisterPage() {
           <p className="mt-2 text-sm text-slate-600">Sign up to start ordering</p>
         </div>
 
-        <div className="bg-white rounded-lg border border-slate-200 p-6 shadow-sm">
+        <div className="bg-white rounded-[2rem] border border-slate-200 p-6 shadow-2xl shadow-slate-200/40 backdrop-blur-xl">
+          {formError ? (
+            <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+              {formError}
+            </div>
+          ) : null}
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
               <Label htmlFor="tenantId">Tenant ID</Label>

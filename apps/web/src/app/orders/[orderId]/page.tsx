@@ -11,13 +11,11 @@ import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { OrderStatusBadge } from '@/components/storefront/order-status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
 import { ArrowLeft, Clock, Sparkles, XCircle } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { DeliveryTracker } from '@/components/storefront/delivery-tracker';
 
 export default function OrderDetailPage({ params }: { params: { orderId: string } }) {
-  const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
   const queryClient = useQueryClient();
   const [isCancelling, setIsCancelling] = useState(false);
@@ -29,21 +27,16 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
     queryClient.invalidateQueries({ queryKey: ['orders', tenantId, 'detail', orderId] });
   });
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, router]);
-
   const { data, isLoading, error } = useQuery({
     queryKey: ['orders', tenantId, 'detail', orderId],
     queryFn: async () => {
+      const authToken = useAuthStore.getState().accessToken;
       return api.get<{ data: any }>(`/orders/${orderId}`, {
         'x-tenant-id': tenantId,
-        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       });
     },
-    enabled: !!orderId && isAuthenticated,
+    enabled: !!orderId,
   });
   const order: any = unwrapApiResponse<any>(data as any);
 
@@ -78,10 +71,6 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
       cancelMutation.mutate();
     }
   };
-
-  if (!isAuthenticated) {
-    return null;
-  }
 
   if (isLoading) {
     return (

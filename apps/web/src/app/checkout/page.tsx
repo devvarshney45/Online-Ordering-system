@@ -87,6 +87,7 @@ function CheckoutPageContent() {
     branchId,
     qrCodeId: qrCodeIdFromStore,
     setTenant,
+    setBranch,
   } = useCartStore();
   const qrCodeId = qrCodeIdFromUrl || qrCodeIdFromStore || '';
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -127,13 +128,20 @@ function CheckoutPageContent() {
   }, [setTenant, tenantIdForQuery]);
 
   useEffect(() => {
-    if (branches.length > 0 && !branchId) {
-      setValue('branchId', branches[0].id);
+    if (branches.length === 0) return;
+
+    const branchStillExists = branchId
+      ? branches.some((branch) => branch.id === branchId)
+      : false;
+
+    const validBranchId = branchStillExists ? branchId! : branches[0].id;
+
+    setValue('branchId', validBranchId);
+
+    if (!branchStillExists) {
+      setBranch(validBranchId);
     }
-    if (branchId) {
-      setValue('branchId', branchId);
-    }
-  }, [branchId, branches, setValue]);
+  }, [branchId, branches, setBranch, setValue]);
 
   // Fetch SaaS / Tenant config for ordering pause status
   const { data: configData } = useQuery({
@@ -189,7 +197,7 @@ function CheckoutPageContent() {
         ? { Authorization: `Bearer ${useAuthStore.getState().accessToken}` }
         : {};
 
-      const checkoutResponse = await api.post<{
+      const checkoutResponseRaw = await api.post<{
         success: boolean;
         order: { id: string; orderNumber: string };
         payment?: { paymentIntentId: string; clientSecret: string };
@@ -202,8 +210,15 @@ function CheckoutPageContent() {
         },
       );
 
-      if (!checkoutResponse.success) {
-        throw new Error('Checkout failed');
+      const checkoutResponse =
+        unwrapApiResponse<{
+          success: boolean;
+          order: { id: string; orderNumber: string };
+          payment?: { paymentIntentId: string; clientSecret: string };
+        }>(checkoutResponseRaw) || checkoutResponseRaw;
+
+      if (!checkoutResponse?.success || !checkoutResponse.order?.id) {
+        throw new Error('Checkout failed. Please try again or contact support.');
       }
 
       const orderId = checkoutResponse.order.id;
@@ -219,13 +234,13 @@ function CheckoutPageContent() {
         );
       }
 
-      setOrderId(orderId);
       await clearCart();
       addToast({
         title: 'Order placed successfully!',
         description: `Order #${checkoutResponse.order.orderNumber}`,
         variant: 'success',
       });
+      router.push(`/order-success/${orderId}`);
     } catch (error) {
       addToast({
         title: 'Order failed',

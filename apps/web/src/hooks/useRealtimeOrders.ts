@@ -4,8 +4,9 @@ import { useEffect, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_API_URL
-  ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api(?:\/v1)?$/, '')
+  ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api(?:\/v1)?\/?$/, '').replace(/\/$/, '')
   : 'http://localhost:3002';
+const SOCKET_NAMESPACE = `${SOCKET_URL}/kitchen`;
 
 let socket: Socket | null = null;
 
@@ -26,7 +27,7 @@ export function useRealtimeOrders(
     if (!tenantId || typeof window === 'undefined') return;
 
     if (!socket) {
-      socket = io(SOCKET_URL, {
+      socket = io(SOCKET_NAMESPACE, {
         path: '/socket.io',
         transports: ['websocket', 'polling'],
       });

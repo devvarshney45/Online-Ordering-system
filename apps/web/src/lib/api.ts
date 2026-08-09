@@ -42,12 +42,26 @@ async function request<T>(path: string, options: RequestInit = {}, retry = false
     typeof window !== 'undefined'
       ? localStorage.getItem('auth_token') || localStorage.getItem('accessToken')
       : null;
+  const rawHeaders = (options.headers as Record<string, string>) || {};
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    'x-tenant-id': 'demo-gourmet',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(options.headers as Record<string, string>),
+    ...rawHeaders,
   };
+
+  const effectiveTenantId = useAuthStore.getState().user?.tenantId || 'demo-gourmet';
+  const hasTenantHeader = Object.keys(rawHeaders).some(
+    (name) => name.toLowerCase() === 'x-tenant-id',
+  );
+  const hasAuthHeader = Object.keys(rawHeaders).some(
+    (name) => name.toLowerCase() === 'authorization',
+  );
+
+  if (!hasTenantHeader) {
+    headers['x-tenant-id'] = effectiveTenantId;
+  }
+  if (!hasAuthHeader && token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
 
   const response = await fetch(url, {
     ...options,

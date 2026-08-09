@@ -23,8 +23,7 @@ export default function HomePage() {
   const addItem = useCartStore((state) => state.addItem);
   const itemCount = useCartStore((state) => state.getItemCount());
   const getTotal = useCartStore((state) => state.getTotal);
-
-  const featuredDishes = [
+const featuredDishes = [
     {
       id: 'm1111111-1111-1111-1111-111111111111',
       menuItemId: 'm1111111-1111-1111-1111-111111111111',
@@ -87,8 +86,7 @@ export default function HomePage() {
       lineTotal: dish.lineTotal,
     });
   };
-
-  return (
+return (
     <div className="min-h-screen bg-slate-50/50 text-slate-900">
       {/* Dark Hero Section matching reference site dark theme */}
       <section className="relative bg-gradient-to-br from-[#0B0C1E] via-[#12132A] to-[#1A1B3A] text-white pt-16 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-slate-800">

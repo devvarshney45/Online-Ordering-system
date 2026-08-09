@@ -182,7 +182,11 @@ export function DeliveryTracker({
             </div>
           </div>
           <div className="bg-emerald-400 text-emerald-950 px-4 py-2 rounded-xl font-mono text-xl font-black tracking-widest shadow-inner">
-            {deliveryOtp || '220788'}
+            {deliveryOtp ? (
+              deliveryOtp
+            ) : (
+              'OTP will appear when your delivery is dispatched'
+            )}
           </div>
         </div>
       )}

@@ -7,7 +7,7 @@ import { z } from 'zod';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, unwrapApiResponse } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToast } from '@/components/ui/toast';
 import { Button } from '@/components/ui/button';
@@ -29,12 +29,27 @@ const loginSchema = z
 
 type LoginForm = z.infer<typeof loginSchema>;
 
+const getRedirectPathForRole = (role?: string) => {
+  switch (role) {
+    case 'TENANT_ADMIN':
+    case 'BRANCH_MANAGER':
+      return '/admin';
+    case 'KITCHEN_STAFF':
+      return '/admin/kitchen';
+    case 'DELIVERY_DRIVER':
+      return '/admin';
+    default:
+      return '/';
+  }
+};
+
 export default function LoginPage() {
   const router = useRouter();
   const { addToast } = useToast();
   const login = useAuthStore((state) => state.login);
   const [isOtpMode, setIsOtpMode] = React.useState(false);
   const [otpRequested, setOtpRequested] = React.useState(false);
+  const [formError, setFormError] = React.useState<string | null>(null);
 
   const {
     register,
@@ -69,12 +84,17 @@ export default function LoginPage() {
   });
 
   const verifyOtpMutation = useMutation({
-    mutationFn: async (data: { tenantId: string; email: string; otpCode: string }) =>
-      api.post<{ user: any; accessToken: string; refreshToken: string }>('/auth/otp/verify', {
-        tenantId: data.tenantId,
-        email: data.email,
-        code: data.otpCode,
-      }),
+    mutationFn: async (data: { tenantId: string; email: string; otpCode: string }) => {
+      const response = await api.post<{ user: any; accessToken: string; refreshToken: string }>(
+        '/auth/otp/verify',
+        {
+          tenantId: data.tenantId,
+          email: data.email,
+          code: data.otpCode,
+        },
+      );
+      return unwrapApiResponse(response) || response;
+    },
     onSuccess: (response) => {
       login(response.user, response.accessToken, response.refreshToken);
       addToast({
@@ -82,7 +102,7 @@ export default function LoginPage() {
         description: `Welcome back, ${response.user.email}`,
         variant: 'success',
       });
-      router.push('/');
+      router.push(getRedirectPathForRole(response.user.role));
     },
     onError: (error) => {
       addToast({
@@ -106,7 +126,7 @@ export default function LoginPage() {
       const firstName = emailValue.split('@')[0] || 'OAuth';
       const lastName = 'User';
 
-      return api.post<{ user: any; accessToken: string; refreshToken: string }>(
+      const response = await api.post<{ user: any; accessToken: string; refreshToken: string }>(
         '/auth/oauth/login',
         {
           tenantId: tenantIdValue,
@@ -117,6 +137,7 @@ export default function LoginPage() {
           lastName,
         },
       );
+      return unwrapApiResponse(response) || response;
     },
     onSuccess: (response) => {
       login(response.user, response.accessToken, response.refreshToken);
@@ -125,7 +146,7 @@ export default function LoginPage() {
         description: `Welcome back, ${response.user.email}`,
         variant: 'success',
       });
-      router.push('/');
+      router.push(getRedirectPathForRole(response.user.role));
     },
     onError: (error) => {
       addToast({
@@ -138,24 +159,28 @@ export default function LoginPage() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginForm) => {
-      return api.post<{ user: any; accessToken: string; refreshToken: string }>(
+      const response = await api.post<{ user: any; accessToken: string; refreshToken: string }>(
         '/auth/login',
         data,
       );
+      return unwrapApiResponse(response) || response;
     },
     onSuccess: (response) => {
+      setFormError(null);
       login(response.user, response.accessToken, response.refreshToken);
       addToast({
         title: 'Welcome back!',
         description: `Signed in as ${response.user.email}`,
         variant: 'success',
       });
-      router.push('/');
+      router.push(getRedirectPathForRole(response.user.role));
     },
     onError: (error) => {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      setFormError(message);
       addToast({
         title: 'Login failed',
-        description: error instanceof Error ? error.message : 'Unknown error',
+        description: message,
         variant: 'destructive',
       });
     },
@@ -212,7 +237,12 @@ export default function LoginPage() {
           <p className="mt-2 text-sm text-slate-600">Sign in to your account to order</p>
         </div>
 
-        <div className="bg-white rounded-lg border border-slate-200 p-6 shadow-sm">
+        <div className="bg-white rounded-[2rem] border border-slate-200 p-6 shadow-2xl shadow-slate-200/40 backdrop-blur-xl">
+          {formError ? (
+            <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+              {formError}
+            </div>
+          ) : null}
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
               <Label htmlFor="tenantId">Tenant ID</Label>

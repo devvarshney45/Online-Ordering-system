@@ -1,5 +1,6 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service';
+import { TenantCacheService } from '../../common/tenant-cache.service';
 import { OrdersService } from '../orders/orders.service';
 import { CartService } from '../cart/cart.service';
 import { PaymentsService } from '../payments/payments.service';
@@ -10,15 +11,26 @@ import { RecordStatus } from '@prisma/client';
 export class CheckoutService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly tenantCache: TenantCacheService,
     private readonly ordersService: OrdersService,
     private readonly cartService: CartService,
     private readonly paymentsService: PaymentsService,
   ) {}
 
   async processCheckout(tenantId: string, dto: ProcessCheckoutDto, userId?: string) {
+    const resolvedTenantId = await this.tenantCache.resolveTenantId(tenantId || 'demo-gourmet');
+    if (!resolvedTenantId) {
+      throw new NotFoundException(`Tenant ${tenantId} not found`);
+    }
+
     // 1. Verify branch & business hours / ordering pause
     const branch = await this.prisma.branch.findFirst({
-      where: { id: dto.branchId, tenantId, status: RecordStatus.ACTIVE, deletedAt: null },
+      where: {
+        id: dto.branchId,
+        tenantId: resolvedTenantId,
+        status: RecordStatus.ACTIVE,
+        deletedAt: null,
+      },
     });
 
     if (!branch) {
