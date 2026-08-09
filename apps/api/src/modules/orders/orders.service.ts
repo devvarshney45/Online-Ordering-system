@@ -105,28 +105,9 @@ export class OrdersService {
 
     const menuItemMap = new Map(menuItems.map((m) => [m.id, m]));
 
-    // Fetch all active tenant items for fallback mapping if legacy or missing IDs are passed
-    const allTenantItems = await this.prisma.menuItem.findMany({
-      where: { tenantId, deletedAt: null, status: RecordStatus.ACTIVE },
-    });
-
-    const legacyMap: Record<string, string> = {
-      m1: 'm1111111-1111-1111-1111-111111111111',
-      m2: 'm4444444-4444-4444-4444-444444444444',
-      m3: 'm2222222-2222-2222-2222-222222222222',
-    };
-
     for (const item of dto.items) {
       if (!menuItemMap.has(item.menuItemId)) {
-        const mappedId = legacyMap[item.menuItemId];
-        const found =
-          allTenantItems.find((m) => m.id === mappedId || m.id === item.menuItemId) ||
-          allTenantItems[0];
-        if (found) {
-          menuItemMap.set(item.menuItemId, found);
-        } else {
-          throw new NotFoundException(`Menu item ${item.menuItemId} is not available`);
-        }
+        throw new NotFoundException(`Menu item ${item.menuItemId} is not available`);
       }
     }
 

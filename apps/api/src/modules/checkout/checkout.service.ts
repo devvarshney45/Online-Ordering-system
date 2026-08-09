@@ -87,17 +87,9 @@ export class CheckoutService {
     );
 
     // 5. Initialize Payment Intent
-    let payment = null;
-    try {
-      payment = await this.paymentsService.createPaymentIntent(tenantId, { orderId: order.id });
-    } catch (err) {
-      // Payment intent fallback
-      payment = {
-        orderId: order.id,
-        status: 'requires_payment_method',
-        amount: Number(order.totalAmount) * 100,
-      };
-    }
+    const payment = await this.paymentsService.createPaymentIntent(tenantId, {
+      orderId: order.id,
+    });
 
     return {
       success: true,

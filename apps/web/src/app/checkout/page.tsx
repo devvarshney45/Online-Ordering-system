@@ -189,8 +189,12 @@ function CheckoutPageContent() {
         ? { Authorization: `Bearer ${useAuthStore.getState().accessToken}` }
         : {};
 
-      const orderResponse = await api.post<{ id: string; orderNumber: string }>(
-        `/orders`,
+      const checkoutResponse = await api.post<{
+        success: boolean;
+        order: { id: string; orderNumber: string };
+        payment?: { paymentIntentId: string; clientSecret: string };
+      }>(
+        `/checkout/process`,
         orderData,
         {
           'x-tenant-id': tenantIdForQuery,
@@ -198,37 +202,28 @@ function CheckoutPageContent() {
         },
       );
 
-      const orderId = orderResponse.id;
+      if (!checkoutResponse.success) {
+        throw new Error('Checkout failed');
+      }
 
-      // Attempt payment (non-blocking in mock mode)
-      try {
-        const paymentResponse = await api.post<{ paymentIntentId: string; clientSecret: string }>(
-          `/payments/create-intent`,
-          { orderId },
-          {
-            'x-tenant-id': tenantIdForQuery,
-            ...authHeaders,
-          },
-        );
+      const orderId = checkoutResponse.order.id;
 
+      if (checkoutResponse.payment?.paymentIntentId) {
         await api.post(
           `/payments/confirm`,
-          { orderId, paymentIntentId: paymentResponse.paymentIntentId },
+          { orderId, paymentIntentId: checkoutResponse.payment.paymentIntentId },
           {
             'x-tenant-id': tenantIdForQuery,
             ...authHeaders,
           },
         );
-      } catch {
-        // Payment is in mock mode — order is already placed successfully
-        console.info('Payment processing skipped (mock mode)');
       }
 
       setOrderId(orderId);
       await clearCart();
       addToast({
         title: 'Order placed successfully!',
-        description: `Order #${orderResponse.orderNumber}`,
+        description: `Order #${checkoutResponse.order.orderNumber}`,
         variant: 'success',
       });
     } catch (error) {
