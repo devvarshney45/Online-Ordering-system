@@ -87,10 +87,15 @@ describe('DeliveryService', () => {
 
       expect(result.driverId).toBe(driverId);
       expect(result.otp).toHaveLength(6);
+      expect(prismaMock.deliveryOtp.upsert).toHaveBeenCalledWith({
+        where: { orderId },
+        create: expect.objectContaining({ orderId, otpCode: expect.any(String) }),
+        update: expect.objectContaining({ otpCode: expect.any(String), isVerified: false }),
+      });
       expect(ordersServiceMock.updateOrderStatus).toHaveBeenCalledWith(
         tenantId,
         orderId,
-        expect.objectContaining({ status: OrderStatus.OUT_FOR_DELIVERY }),
+        expect.objectContaining({ status: OrderStatus.OUT_FOR_DELIVERY, driverId }),
       );
       expect(eventEmitterMock.emit).toHaveBeenCalledWith(
         'order.delivery.assigned',
@@ -169,9 +174,32 @@ describe('DeliveryService', () => {
         ...mockDeliveryOrder,
         status: OrderStatus.OUT_FOR_DELIVERY,
       });
+      prismaMock.deliveryOtp.findUnique.mockResolvedValue({
+        orderId,
+        otpCode: '123456',
+        isVerified: false,
+        expiresAt: new Date(Date.now() + 60000),
+      });
 
       await expect(
         service.verifyOtpAndComplete(tenantId, orderId, driverId, { otp: '000000' }),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should throw BadRequestException on reused OTP after successful verification', async () => {
+      prismaMock.order.findFirst.mockResolvedValue({
+        ...mockDeliveryOrder,
+        status: OrderStatus.OUT_FOR_DELIVERY,
+      });
+      prismaMock.deliveryOtp.findUnique.mockResolvedValue({
+        orderId,
+        otpCode: '999999',
+        isVerified: true,
+        expiresAt: new Date(Date.now() + 60000),
+      });
+
+      await expect(
+        service.verifyOtpAndComplete(tenantId, orderId, driverId, { otp: '999999' }),
       ).rejects.toThrow(BadRequestException);
     });
   });

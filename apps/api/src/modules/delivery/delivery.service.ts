@@ -28,6 +28,10 @@ export class DeliveryService {
       throw new BadRequestException(`Order ${orderId} is not a DELIVERY order`);
     }
 
+    if (order.driverId && order.driverId !== dto.driverId) {
+      throw new BadRequestException(`Order ${orderId} is already assigned to another driver`);
+    }
+
     // Verify driver exists
     const driver = await this.prisma.user.findFirst({
       where: { id: dto.driverId, tenantId, role: UserRole.DELIVERY_DRIVER },
@@ -133,12 +137,22 @@ export class DeliveryService {
       where: { orderId },
     });
 
-    if (
-      !deliveryOtp ||
-      deliveryOtp.isVerified ||
-      deliveryOtp.expiresAt.getTime() < Date.now() ||
-      deliveryOtp.otpCode !== dto.otp
-    ) {
+    if (!deliveryOtp) {
+      this.logger.warn(`OTP verification failed for order ${orderId}: no OTP record found`);
+      throw new BadRequestException('Invalid delivery OTP verification code');
+    }
+
+    if (deliveryOtp.isVerified) {
+      this.logger.warn(`OTP reuse attempted for order ${orderId}`);
+      throw new BadRequestException('Delivery OTP has already been used');
+    }
+
+    if (deliveryOtp.expiresAt.getTime() < Date.now()) {
+      this.logger.warn(`Expired OTP attempted for order ${orderId}`);
+      throw new BadRequestException('Delivery OTP has expired');
+    }
+
+    if (deliveryOtp.otpCode !== dto.otp) {
       this.logger.warn(`OTP verification failed for order ${orderId}. Provided: ${dto.otp}`);
       throw new BadRequestException('Invalid delivery OTP verification code');
     }

@@ -286,6 +286,7 @@ export class OrdersService {
       dto.status,
       dto.note,
       changedByUserId,
+      dto.driverId,
     );
 
     if (!updated) {
