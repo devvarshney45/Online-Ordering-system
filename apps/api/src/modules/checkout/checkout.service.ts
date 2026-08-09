@@ -63,7 +63,7 @@ export class CheckoutService {
     // 3. Resolve items from Cart if not directly provided
     let itemsToOrder = dto.items;
     if ((!itemsToOrder || itemsToOrder.length === 0) && dto.cartSessionId) {
-      const cart = await this.cartService.getCart(tenantId, dto.cartSessionId, dto.branchId);
+      const cart = await this.cartService.getCart(resolvedTenantId, dto.cartSessionId, dto.branchId);
       if (!cart || cart.items.length === 0) {
         throw new BadRequestException('Cart is empty. Cannot process checkout.');
       }
@@ -82,7 +82,7 @@ export class CheckoutService {
 
     // 4. Create Order via OrdersService
     const order = await this.ordersService.createOrder(
-      tenantId,
+      resolvedTenantId,
       {
         branchId: dto.branchId,
         type: dto.type,
@@ -99,7 +99,7 @@ export class CheckoutService {
     );
 
     // 5. Initialize Payment Intent
-    const payment = await this.paymentsService.createPaymentIntent(tenantId, {
+    const payment = await this.paymentsService.createPaymentIntent(resolvedTenantId, {
       orderId: order.id,
     });
 
