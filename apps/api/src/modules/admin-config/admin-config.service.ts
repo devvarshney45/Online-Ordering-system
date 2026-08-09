@@ -8,14 +8,25 @@ export interface TenantConfig {
   supportedCurrencies: string[];
   taxRateDefault: number;
   businessHours?: Array<{ day: string; isOpen: boolean; openTime: string; closeTime: string }>;
-  deliveryZones?: Array<{ id: string; name: string; minDistance: number; maxDistance: number; deliveryFee: number; estimatedMinutes: number }>;
+  deliveryZones?: Array<{
+    id: string;
+    name: string;
+    minDistance: number;
+    maxDistance: number;
+    deliveryFee: number;
+    estimatedMinutes: number;
+  }>;
 }
 
 const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || 'supersecretkey32chars1234567890';
 
 function encryptSecret(text: string): string {
   const iv = crypto.randomBytes(16);
-  const cipher = crypto.createCipheriv('aes-256-cbc', Buffer.from(ENCRYPTION_KEY.padEnd(32, '0').slice(0, 32)), iv);
+  const cipher = crypto.createCipheriv(
+    'aes-256-cbc',
+    Buffer.from(ENCRYPTION_KEY.padEnd(32, '0').slice(0, 32)),
+    iv,
+  );
   let encrypted = cipher.update(text);
   encrypted = Buffer.concat([encrypted, cipher.final()]);
   return iv.toString('hex') + ':' + encrypted.toString('hex');
@@ -25,7 +36,11 @@ function decryptSecret(text: string): string {
   const textParts = text.split(':');
   const iv = Buffer.from(textParts.shift()!, 'hex');
   const encryptedText = Buffer.from(textParts.join(':'), 'hex');
-  const decipher = crypto.createDecipheriv('aes-256-cbc', Buffer.from(ENCRYPTION_KEY.padEnd(32, '0').slice(0, 32)), iv);
+  const decipher = crypto.createDecipheriv(
+    'aes-256-cbc',
+    Buffer.from(ENCRYPTION_KEY.padEnd(32, '0').slice(0, 32)),
+    iv,
+  );
   let decrypted = decipher.update(encryptedText);
   decrypted = Buffer.concat([decrypted, decipher.final()]);
   return decrypted.toString();
@@ -49,12 +64,23 @@ export class AdminConfigService {
     return this.tenantConfigs.get(tenantId)!;
   }
 
-  updateConfig(tenantId: string = 'demo-gourmet', update: Partial<TenantConfig>, userId?: string): TenantConfig {
+  updateConfig(
+    tenantId: string = 'demo-gourmet',
+    update: Partial<TenantConfig>,
+    userId?: string,
+  ): TenantConfig {
     const current = this.getConfig(tenantId);
     const updated = { ...current, ...update };
     this.tenantConfigs.set(tenantId, updated);
 
-    this.logAuditAction(tenantId, userId, 'UPDATE_CONFIG', 'TenantConfig', tenantId, JSON.stringify(update));
+    this.logAuditAction(
+      tenantId,
+      userId,
+      'UPDATE_CONFIG',
+      'TenantConfig',
+      tenantId,
+      JSON.stringify(update),
+    );
     return updated;
   }
 
@@ -97,11 +123,18 @@ export class AdminConfigService {
 
   async setGatewayConfig(
     tenantId: string,
-    dto: { paymentProvider?: string; paymentKey?: string; notificationProvider?: string; notificationKey?: string },
+    dto: {
+      paymentProvider?: string;
+      paymentKey?: string;
+      notificationProvider?: string;
+      notificationKey?: string;
+    },
     userId?: string,
   ) {
     const encryptedPaymentKey = dto.paymentKey ? encryptSecret(dto.paymentKey) : undefined;
-    const encryptedNotificationKey = dto.notificationKey ? encryptSecret(dto.notificationKey) : undefined;
+    const encryptedNotificationKey = dto.notificationKey
+      ? encryptSecret(dto.notificationKey)
+      : undefined;
 
     const config = await this.prisma.tenantGatewayConfig.upsert({
       where: { tenantId },
@@ -120,7 +153,14 @@ export class AdminConfigService {
       },
     });
 
-    await this.logAuditAction(tenantId, userId, 'UPDATE_GATEWAY_CONFIG', 'TenantGatewayConfig', config.id, `PaymentProvider: ${config.paymentProvider}`);
+    await this.logAuditAction(
+      tenantId,
+      userId,
+      'UPDATE_GATEWAY_CONFIG',
+      'TenantGatewayConfig',
+      config.id,
+      `PaymentProvider: ${config.paymentProvider}`,
+    );
 
     return {
       tenantId: config.tenantId,

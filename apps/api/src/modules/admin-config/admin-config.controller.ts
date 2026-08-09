@@ -50,7 +50,9 @@ export class AdminConfigController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.SUPER_ADMIN, UserRole.TENANT_ADMIN)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get tenant payment & notification gateway configuration status (masked)' })
+  @ApiOperation({
+    summary: 'Get tenant payment & notification gateway configuration status (masked)',
+  })
   async getGatewayConfig(@Headers('x-tenant-id') tenantId: string = 'demo-gourmet') {
     return this.adminConfigService.getGatewayConfig(tenantId);
   }
@@ -59,10 +61,18 @@ export class AdminConfigController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.SUPER_ADMIN, UserRole.TENANT_ADMIN)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Configure tenant-level payment and notification gateway API keys (encrypted)' })
+  @ApiOperation({
+    summary: 'Configure tenant-level payment and notification gateway API keys (encrypted)',
+  })
   async setGatewayConfig(
     @Headers('x-tenant-id') tenantId: string = 'demo-gourmet',
-    @Body() body: { paymentProvider?: string; paymentKey?: string; notificationProvider?: string; notificationKey?: string },
+    @Body()
+    body: {
+      paymentProvider?: string;
+      paymentKey?: string;
+      notificationProvider?: string;
+      notificationKey?: string;
+    },
     @CurrentUser() user: JwtPayload,
   ) {
     return this.adminConfigService.setGatewayConfig(tenantId, body, user.sub);

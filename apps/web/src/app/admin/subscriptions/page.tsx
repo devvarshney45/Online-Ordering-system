@@ -53,10 +53,13 @@ export default function SubscriptionsPage() {
       {sub && (
         <Card className="p-4 bg-amber-500/10 border-2 border-amber-500 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-bold text-amber-800 uppercase tracking-widest block">Active Plan</span>
+            <span className="text-xs font-bold text-amber-800 uppercase tracking-widest block">
+              Active Plan
+            </span>
             <h2 className="text-xl font-black text-slate-900">{sub.planName} PLAN</h2>
             <p className="text-xs text-slate-600 font-medium">
-              ${Number(sub.pricePerMonth).toFixed(2)}/mo • Up to {sub.maxBranches} branches • Max {sub.maxOrdersPerMonth.toLocaleString()} orders/mo
+              ${Number(sub.pricePerMonth).toFixed(2)}/mo • Up to {sub.maxBranches} branches • Max{' '}
+              {sub.maxOrdersPerMonth.toLocaleString()} orders/mo
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -70,16 +73,26 @@ export default function SubscriptionsPage() {
       {/* Plan Tiers */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
         {/* FREE */}
-        <Card className={`p-6 border-2 flex flex-col justify-between ${sub?.planName === 'FREE' ? 'border-amber-500 bg-amber-50/20' : 'border-slate-200 bg-white'}`}>
+        <Card
+          className={`p-6 border-2 flex flex-col justify-between ${sub?.planName === 'FREE' ? 'border-amber-500 bg-amber-50/20' : 'border-slate-200 bg-white'}`}
+        >
           <div>
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <Zap className="h-5 w-5 text-slate-500" /> Starter Free
             </h3>
-            <p className="text-3xl font-black text-slate-900 mt-2">$0<span className="text-xs text-slate-500 font-normal">/mo</span></p>
+            <p className="text-3xl font-black text-slate-900 mt-2">
+              $0<span className="text-xs text-slate-500 font-normal">/mo</span>
+            </p>
             <ul className="mt-4 space-y-2 text-xs text-slate-600">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> 1 Branch Location</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> 500 Orders / Month</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Basic POS & Menu</li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> 1 Branch Location
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> 500 Orders / Month
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Basic POS & Menu
+              </li>
             </ul>
           </div>
           <Button
@@ -93,7 +106,9 @@ export default function SubscriptionsPage() {
         </Card>
 
         {/* PRO */}
-        <Card className={`p-6 border-2 relative flex flex-col justify-between ${sub?.planName === 'PRO' ? 'border-amber-500 bg-amber-50/30 shadow-lg' : 'border-amber-400 bg-white'}`}>
+        <Card
+          className={`p-6 border-2 relative flex flex-col justify-between ${sub?.planName === 'PRO' ? 'border-amber-500 bg-amber-50/30 shadow-lg' : 'border-amber-400 bg-white'}`}
+        >
           <div className="absolute -top-3 right-4 bg-amber-500 text-slate-950 text-[10px] font-black uppercase px-2 py-0.5 rounded-md">
             POPULAR
           </div>
@@ -101,12 +116,22 @@ export default function SubscriptionsPage() {
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <Crown className="h-5 w-5 text-amber-500" /> Professional
             </h3>
-            <p className="text-3xl font-black text-slate-900 mt-2">$99<span className="text-xs text-slate-500 font-normal">/mo</span></p>
+            <p className="text-3xl font-black text-slate-900 mt-2">
+              $99<span className="text-xs text-slate-500 font-normal">/mo</span>
+            </p>
             <ul className="mt-4 space-y-2 text-xs text-slate-600">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Up to 5 Branch Locations</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> 5,000 Orders / Month</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Full KDS & Delivery OTP</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Inventory & Stock Alerts</li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Up to 5 Branch Locations
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> 5,000 Orders / Month
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Full KDS & Delivery OTP
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Inventory & Stock Alerts
+              </li>
             </ul>
           </div>
           <Button
@@ -120,17 +145,29 @@ export default function SubscriptionsPage() {
         </Card>
 
         {/* ENTERPRISE */}
-        <Card className={`p-6 border-2 flex flex-col justify-between ${sub?.planName === 'ENTERPRISE' ? 'border-amber-500 bg-amber-50/20' : 'border-slate-200 bg-white'}`}>
+        <Card
+          className={`p-6 border-2 flex flex-col justify-between ${sub?.planName === 'ENTERPRISE' ? 'border-amber-500 bg-amber-50/20' : 'border-slate-200 bg-white'}`}
+        >
           <div>
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <ShieldAlert className="h-5 w-5 text-indigo-600" /> Enterprise Chain
             </h3>
-            <p className="text-3xl font-black text-slate-900 mt-2">$299<span className="text-xs text-slate-500 font-normal">/mo</span></p>
+            <p className="text-3xl font-black text-slate-900 mt-2">
+              $299<span className="text-xs text-slate-500 font-normal">/mo</span>
+            </p>
             <ul className="mt-4 space-y-2 text-xs text-slate-600">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Up to 50 Branch Locations</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> 50,000 Orders / Month</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Advanced Analytics & ERP</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> 24/7 Dedicated Support</li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Up to 50 Branch Locations
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> 50,000 Orders / Month
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Advanced Analytics & ERP
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> 24/7 Dedicated Support
+              </li>
             </ul>
           </div>
           <Button

@@ -1,26 +1,50 @@
-"use strict";
-var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-Object.defineProperty(exports, "__esModule", { value: true });
+'use strict';
+var __decorate =
+  (this && this.__decorate) ||
+  function (decorators, target, key, desc) {
+    var c = arguments.length,
+      r =
+        c < 3
+          ? target
+          : desc === null
+            ? (desc = Object.getOwnPropertyDescriptor(target, key))
+            : desc,
+      d;
+    if (typeof Reflect === 'object' && typeof Reflect.decorate === 'function')
+      r = Reflect.decorate(decorators, target, key, desc);
+    else
+      for (var i = decorators.length - 1; i >= 0; i--)
+        if ((d = decorators[i]))
+          r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return (c > 3 && r && Object.defineProperty(target, key, r), r);
+  };
+Object.defineProperty(exports, '__esModule', { value: true });
 exports.BranchesModule = void 0;
-const common_1 = require("@nestjs/common");
-const branches_controller_1 = require("./branches.controller");
-const branches_service_1 = require("./branches.service");
-const branches_repository_1 = require("./branches.repository");
-const prisma_service_1 = require("../../common/prisma.service");
-const tenant_cache_service_1 = require("../../common/tenant-cache.service");
-let BranchesModule = class BranchesModule {
-};
+const common_1 = require('@nestjs/common');
+const branches_controller_1 = require('./branches.controller');
+const branches_service_1 = require('./branches.service');
+const branches_repository_1 = require('./branches.repository');
+const prisma_service_1 = require('../../common/prisma.service');
+const tenant_cache_service_1 = require('../../common/tenant-cache.service');
+let BranchesModule = class BranchesModule {};
 exports.BranchesModule = BranchesModule;
-exports.BranchesModule = BranchesModule = __decorate([
+exports.BranchesModule = BranchesModule = __decorate(
+  [
     (0, common_1.Module)({
-        controllers: [branches_controller_1.BranchesController],
-        providers: [branches_service_1.BranchesService, branches_repository_1.BranchesRepository, prisma_service_1.PrismaService, tenant_cache_service_1.TenantCacheService],
-        exports: [branches_service_1.BranchesService, branches_repository_1.BranchesRepository, tenant_cache_service_1.TenantCacheService],
-    })
-], BranchesModule);
+      controllers: [branches_controller_1.BranchesController],
+      providers: [
+        branches_service_1.BranchesService,
+        branches_repository_1.BranchesRepository,
+        prisma_service_1.PrismaService,
+        tenant_cache_service_1.TenantCacheService,
+      ],
+      exports: [
+        branches_service_1.BranchesService,
+        branches_repository_1.BranchesRepository,
+        tenant_cache_service_1.TenantCacheService,
+      ],
+    }),
+  ],
+  BranchesModule,
+);
 //# sourceMappingURL=branches.module.js.map

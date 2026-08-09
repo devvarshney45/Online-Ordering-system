@@ -11,7 +11,10 @@ export function CategoryNav({ categories }: { categories: MenuCategory[] }) {
   const activeCategory = searchParams.get('category') || '';
 
   return (
-    <nav className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none" aria-label="Menu categories">
+    <nav
+      className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none"
+      aria-label="Menu categories"
+    >
       <Link
         href="/menu"
         className={cn(
@@ -40,4 +43,3 @@ export function CategoryNav({ categories }: { categories: MenuCategory[] }) {
     </nav>
   );
 }
-

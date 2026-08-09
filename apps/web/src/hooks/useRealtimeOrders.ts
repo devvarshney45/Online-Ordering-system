@@ -3,14 +3,17 @@
 import { useEffect, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 
-const SOCKET_URL =
-  process.env.NEXT_PUBLIC_API_URL
-    ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api(?:\/v1)?$/, '')
-    : 'http://localhost:3002';
+const SOCKET_URL = process.env.NEXT_PUBLIC_API_URL
+  ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api(?:\/v1)?$/, '')
+  : 'http://localhost:3002';
 
 let socket: Socket | null = null;
 
-export function useRealtimeOrders(tenantId: string | undefined, onOrderCreated?: (order: unknown) => void, onOrderStatusChanged?: (payload: unknown) => void) {
+export function useRealtimeOrders(
+  tenantId: string | undefined,
+  onOrderCreated?: (order: unknown) => void,
+  onOrderStatusChanged?: (payload: unknown) => void,
+) {
   const onOrderCreatedRef = useRef(onOrderCreated);
   const onOrderStatusChangedRef = useRef(onOrderStatusChanged);
 

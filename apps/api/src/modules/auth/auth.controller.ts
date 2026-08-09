@@ -1,7 +1,27 @@
-import { Controller, Post, Get, Body, HttpCode, HttpStatus, UseGuards, Req, Delete, Param } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+  Req,
+  Delete,
+  Param,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { RegisterDto, LoginDto, RefreshTokenDto, LogoutDto, RequestOtpDto, VerifyOtpDto, OAuthLoginDto, RevokeSessionDto } from './dto/auth.dto';
+import {
+  RegisterDto,
+  LoginDto,
+  RefreshTokenDto,
+  LogoutDto,
+  RequestOtpDto,
+  VerifyOtpDto,
+  OAuthLoginDto,
+  RevokeSessionDto,
+} from './dto/auth.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser, JwtPayload } from '../../common/decorators/current-user.decorator';
 import { Request } from 'express';
@@ -93,4 +113,3 @@ export class AuthController {
     return this.authService.getMe(user.sub);
   }
 }
-

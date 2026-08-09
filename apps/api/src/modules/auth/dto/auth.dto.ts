@@ -48,7 +48,10 @@ export class RegisterDto {
 }
 
 export class LoginDto {
-  @ApiPropertyOptional({ example: 'bf263805-3c3b-4d0a-a634-246b85ce7da1', description: 'Tenant UUID (optional)' })
+  @ApiPropertyOptional({
+    example: 'bf263805-3c3b-4d0a-a634-246b85ce7da1',
+    description: 'Tenant UUID (optional)',
+  })
   @IsString()
   @IsOptional()
   tenantId?: string;

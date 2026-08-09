@@ -28,7 +28,9 @@ export class PosController {
       throw new BadRequestException('x-tenant-id is required');
     }
     // Mock POS sync — in production this would call the real POS webhook
-    this.logger.log(`[POS MOCK] Synced order ${body.orderId} → POS ID: ${body.externalPosId || 'auto-generated'}`);
+    this.logger.log(
+      `[POS MOCK] Synced order ${body.orderId} → POS ID: ${body.externalPosId || 'auto-generated'}`,
+    );
     return {
       success: true,
       orderId: body.orderId,
@@ -42,7 +44,9 @@ export class PosController {
   @Post('webhook')
   @ApiOperation({ summary: 'Receive status updates from POS system' })
   async receivePosWebhook(@Body() body: { orderId: string; posStatus: string; tenantId: string }) {
-    this.logger.log(`[POS WEBHOOK] Received status update for order ${body.orderId}: ${body.posStatus}`);
+    this.logger.log(
+      `[POS WEBHOOK] Received status update for order ${body.orderId}: ${body.posStatus}`,
+    );
     this.eventEmitter.emit('pos.status.received', body);
     return { received: true, timestamp: new Date().toISOString() };
   }
@@ -69,7 +73,9 @@ export class PosController {
         results.push({ menuItemId: item.menuItemId, updated: false });
       }
     }
-    this.logger.log(`[POS INVENTORY SYNC] Updated ${results.filter((r) => r.updated).length}/${body.items?.length || 0} items`);
+    this.logger.log(
+      `[POS INVENTORY SYNC] Updated ${results.filter((r) => r.updated).length}/${body.items?.length || 0} items`,
+    );
     return { success: true, results, syncedAt: new Date().toISOString() };
   }
 }

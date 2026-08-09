@@ -206,31 +206,31 @@ export default function AdminOrdersPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px]">
-               <thead className="bg-slate-50 border-b border-slate-200">
-                 <tr>
-                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                     Order
-                   </th>
-                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                     Type
-                   </th>
-                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                     Date
-                   </th>
-                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                     Scheduled
-                   </th>
-                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                     Status
-                   </th>
-                   <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
-                     Total
-                   </th>
-                   <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase">
-                     Actions
-                   </th>
-                 </tr>
-               </thead>
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Order
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Type
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Date
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Scheduled
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Status
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">
+                    Total
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
               <tbody className="divide-y divide-slate-200">
                 {filteredOrders.map((order) => (
                   <OrderRow

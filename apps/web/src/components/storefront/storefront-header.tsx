@@ -4,7 +4,19 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { Menu, Search, ShoppingBag, User, Utensils, ChevronDown, MapPin, Navigation, Check, Building2, X } from 'lucide-react';
+import {
+  Menu,
+  Search,
+  ShoppingBag,
+  User,
+  Utensils,
+  ChevronDown,
+  MapPin,
+  Navigation,
+  Check,
+  Building2,
+  X,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -145,7 +157,8 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
           if (fallback) {
             setBranch(fallback.id);
             addToast({
-              title: error.code === 1 ? 'Location Permission Denied' : 'Location Service Unavailable',
+              title:
+                error.code === 1 ? 'Location Permission Denied' : 'Location Service Unavailable',
               description: `Defaulted to ${fallback.name}`,
               variant: 'default',
             });
@@ -169,15 +182,27 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
       {isOrderingPaused && (
         <div className="bg-rose-600 text-white font-black text-xs py-2 px-4 text-center shadow-md flex items-center justify-center gap-2 tracking-wide uppercase">
           <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-          <span>⚠️ Online ordering is currently paused by the restaurant. Orders cannot be placed right now.</span>
+          <span>
+            ⚠️ Online ordering is currently paused by the restaurant. Orders cannot be placed right
+            now.
+          </span>
         </div>
       )}
 
       <div className="bg-[#12132A] border-b border-slate-800/60 py-1.5 px-4 text-xs font-medium text-slate-300">
         <div className="mx-auto max-w-7xl flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <span className={cn("inline-block h-2 w-2 rounded-full", isOrderingPaused ? "bg-rose-500" : "bg-emerald-400 animate-pulse")} />
-            <span>{isOrderingPaused ? "Ordering Currently Paused" : "Accepting Online Orders • Pickup & Delivery"}</span>
+            <span
+              className={cn(
+                'inline-block h-2 w-2 rounded-full',
+                isOrderingPaused ? 'bg-rose-500' : 'bg-emerald-400 animate-pulse',
+              )}
+            />
+            <span>
+              {isOrderingPaused
+                ? 'Ordering Currently Paused'
+                : 'Accepting Online Orders • Pickup & Delivery'}
+            </span>
           </div>
 
           {/* Branch Location Picker Button */}
@@ -316,7 +341,10 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
                 <Building2 className="h-5 w-5 text-amber-400" />
                 <h3 className="font-bold text-lg text-white">Select Branch Location</h3>
               </div>
-              <button onClick={() => setIsBranchModalOpen(false)} aria-label="Close branch selector">
+              <button
+                onClick={() => setIsBranchModalOpen(false)}
+                aria-label="Close branch selector"
+              >
                 <X className="h-5 w-5 text-slate-400 hover:text-white" />
               </button>
             </div>
@@ -333,7 +361,9 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
 
             <div className="relative flex items-center py-1">
               <div className="flex-grow border-t border-slate-800" />
-              <span className="shrink mx-3 text-slate-500 text-xs uppercase tracking-wider font-semibold">Or Choose Branch</span>
+              <span className="shrink mx-3 text-slate-500 text-xs uppercase tracking-wider font-semibold">
+                Or Choose Branch
+              </span>
               <div className="flex-grow border-t border-slate-800" />
             </div>
 
@@ -363,7 +393,9 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
                     <div>
                       <div className="font-bold text-sm text-white group-hover:text-amber-400 transition-colors flex items-center gap-2">
                         <span>{branch.name}</span>
-                        <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded-md font-mono">{branch.code}</span>
+                        <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded-md font-mono">
+                          {branch.code}
+                        </span>
                       </div>
                       <p className="text-xs text-slate-400 mt-1">{branch.address}</p>
                     </div>
@@ -387,7 +419,9 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
               href="/menu"
               className={cn(
                 'block px-3 py-2 rounded-lg text-sm font-semibold transition-colors',
-                pathname === '/menu' ? 'bg-amber-400 text-slate-950' : 'text-slate-200 hover:bg-slate-800',
+                pathname === '/menu'
+                  ? 'bg-amber-400 text-slate-950'
+                  : 'text-slate-200 hover:bg-slate-800',
               )}
             >
               Full Menu
@@ -396,7 +430,9 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
               href="/cart"
               className={cn(
                 'block px-3 py-2 rounded-lg text-sm font-semibold transition-colors',
-                pathname === '/cart' ? 'bg-amber-400 text-slate-950' : 'text-slate-200 hover:bg-slate-800',
+                pathname === '/cart'
+                  ? 'bg-amber-400 text-slate-950'
+                  : 'text-slate-200 hover:bg-slate-800',
               )}
             >
               Your Basket
@@ -406,7 +442,9 @@ export function StorefrontHeader({ tenantName = 'OmniRest' }: { tenantName?: str
                 href="/account/orders"
                 className={cn(
                   'block px-3 py-2 rounded-lg text-sm font-semibold transition-colors',
-                  pathname.startsWith('/account') ? 'bg-amber-400 text-slate-950' : 'text-slate-200 hover:bg-slate-800',
+                  pathname.startsWith('/account')
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'text-slate-200 hover:bg-slate-800',
                 )}
               >
                 My Orders

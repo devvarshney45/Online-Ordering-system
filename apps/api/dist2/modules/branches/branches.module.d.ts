@@ -1,2 +1,1 @@
-export declare class BranchesModule {
-}
+export declare class BranchesModule {}

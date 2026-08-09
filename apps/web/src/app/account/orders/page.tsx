@@ -41,11 +41,19 @@ export default function AccountOrdersPage() {
       });
     },
     onSuccess: () => {
-      addToast({ title: 'Order cancelled', description: 'Your order has been cancelled.', variant: 'success' });
+      addToast({
+        title: 'Order cancelled',
+        description: 'Your order has been cancelled.',
+        variant: 'success',
+      });
       queryClient.invalidateQueries({ queryKey: ['orders', tenantId, user?.id] });
     },
     onError: (err) => {
-      addToast({ title: 'Cancel failed', description: err instanceof Error ? err.message : 'Unknown error', variant: 'destructive' });
+      addToast({
+        title: 'Cancel failed',
+        description: err instanceof Error ? err.message : 'Unknown error',
+        variant: 'destructive',
+      });
     },
   });
 
@@ -92,7 +100,10 @@ export default function AccountOrdersPage() {
         ) : (
           <div className="space-y-4">
             {orders.map((order) => (
-              <div key={order.id} className="block bg-white rounded-lg border border-slate-200 p-4 hover:shadow-md transition-shadow">
+              <div
+                key={order.id}
+                className="block bg-white rounded-lg border border-slate-200 p-4 hover:shadow-md transition-shadow"
+              >
                 <Link href={`/orders/${order.id}`} className="block">
                   <div className="flex items-center justify-between mb-2">
                     <div>
@@ -110,18 +121,19 @@ export default function AccountOrdersPage() {
                     </span>
                   </div>
                 </Link>
-                {order.userId === user?.id && (order.status === 'PENDING' || order.status === 'CONFIRMED') && (
-                  <div className="mt-3 pt-3 border-t border-slate-100">
-                    <Button
-                      onClick={(e) => handleCancel(order.id, e)}
-                      disabled={cancelMutation.isPending}
-                      className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg px-3 h-8 text-xs font-bold w-full"
-                    >
-                      <XCircle className="h-3.5 w-3.5 mr-1.5" />
-                      {cancelMutation.isPending ? 'Cancelling...' : 'Cancel Order'}
-                    </Button>
-                  </div>
-                )}
+                {order.userId === user?.id &&
+                  (order.status === 'PENDING' || order.status === 'CONFIRMED') && (
+                    <div className="mt-3 pt-3 border-t border-slate-100">
+                      <Button
+                        onClick={(e) => handleCancel(order.id, e)}
+                        disabled={cancelMutation.isPending}
+                        className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg px-3 h-8 text-xs font-bold w-full"
+                      >
+                        <XCircle className="h-3.5 w-3.5 mr-1.5" />
+                        {cancelMutation.isPending ? 'Cancelling...' : 'Cancel Order'}
+                      </Button>
+                    </div>
+                  )}
               </div>
             ))}
           </div>

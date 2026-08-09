@@ -20,7 +20,10 @@ async function refreshAuthToken(): Promise<{ accessToken: string; refreshToken: 
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({ message: response.statusText }));
-    const message = errorData.error?.message || errorData.message || (typeof errorData.error === 'string' ? errorData.error : undefined);
+    const message =
+      errorData.error?.message ||
+      errorData.message ||
+      (typeof errorData.error === 'string' ? errorData.error : undefined);
     throw new Error(message || 'Failed to refresh auth tokens');
   }
 
@@ -35,7 +38,10 @@ async function refreshAuthToken(): Promise<{ accessToken: string; refreshToken: 
 
 async function request<T>(path: string, options: RequestInit = {}, retry = false): Promise<T> {
   const url = `${API_BASE}${path}`;
-  const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') || localStorage.getItem('accessToken') : null;
+  const token =
+    typeof window !== 'undefined'
+      ? localStorage.getItem('auth_token') || localStorage.getItem('accessToken')
+      : null;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'x-tenant-id': 'demo-gourmet',
@@ -60,14 +66,19 @@ async function request<T>(path: string, options: RequestInit = {}, retry = false
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({ message: response.statusText }));
-    const message = errorData.error?.message || errorData.message || (typeof errorData.error === 'string' ? errorData.error : undefined);
+    const message =
+      errorData.error?.message ||
+      errorData.message ||
+      (typeof errorData.error === 'string' ? errorData.error : undefined);
     throw new Error(message || `HTTP ${response.status}`);
   }
 
   return response.json();
 }
 
-export function unwrapApiResponse<T>(payload: T | { data: T; meta?: unknown } | undefined): T | undefined {
+export function unwrapApiResponse<T>(
+  payload: T | { data: T; meta?: unknown } | undefined,
+): T | undefined {
   if (!payload) return undefined;
   if (typeof payload === 'object' && 'data' in payload && !Array.isArray(payload)) {
     return (payload as { data: T }).data;

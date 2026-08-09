@@ -1,2 +1,1 @@
-export declare class ShiftsModule {
-}
+export declare class ShiftsModule {}

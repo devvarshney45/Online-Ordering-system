@@ -127,7 +127,10 @@ describe('OrdersService', () => {
         { provide: PrismaService, useValue: mockPrisma },
         { provide: QrCodesService, useValue: mockQrCodesService },
         { provide: EventEmitter2, useValue: mockEventEmitter },
-        { provide: AdminConfigService, useValue: { isOrderingPaused: jest.fn().mockReturnValue(false) } },
+        {
+          provide: AdminConfigService,
+          useValue: { isOrderingPaused: jest.fn().mockReturnValue(false) },
+        },
       ],
     }).compile();
 
@@ -208,7 +211,11 @@ describe('OrdersService', () => {
     it('should validate an active QR code before creating an order', async () => {
       prisma.branch.findFirst = jest.fn().mockResolvedValue(mockBranch);
       prisma.menuItem.findMany = jest.fn().mockResolvedValue([mockMenuItem]);
-      qrCodesService.validateForOrder.mockResolvedValue({ id: 'qr-1', branchId, isActive: true } as never);
+      qrCodesService.validateForOrder.mockResolvedValue({
+        id: 'qr-1',
+        branchId,
+        isActive: true,
+      } as never);
       ordersRepo.generateOrderNumber.mockResolvedValue('ORD-20260806-0001');
       ordersRepo.create.mockResolvedValue(mockOrder as never);
 

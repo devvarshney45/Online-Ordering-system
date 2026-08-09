@@ -7,55 +7,67 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useCartStore } from '@/store/useCartStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/toast';
 import { api, unwrapApiResponse } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
-import { ShoppingBag, ArrowRight, CheckCircle2, ShieldCheck, Sparkles, MapPin, Store, UtensilsCrossed } from 'lucide-react';
+import {
+  ShoppingBag,
+  ArrowRight,
+  CheckCircle2,
+  ShieldCheck,
+  Sparkles,
+  MapPin,
+  Store,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const checkoutSchema = z.object({
-  type: z.enum(['DINE_IN', 'TAKEAWAY', 'DELIVERY']),
-  branchId: z.string().min(1, 'Branch is required'),
-  tableNumber: z.string().optional(),
-  deliveryAddress: z
-    .object({
-      street: z.string().min(5, 'Street address is required'),
-      city: z.string().min(2, 'City is required'),
-      postalCode: z.string().min(3, 'Postal code is required'),
-      instructions: z.string().optional(),
-    })
-    .optional(),
-  notes: z.string().optional(),
-  scheduledAt: z.string().optional(),
-  couponCode: z.string().optional(),
-}).superRefine((data, ctx) => {
-  if (data.type === 'DELIVERY' && (!data.deliveryAddress || !data.deliveryAddress.street)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'Delivery address is required',
-      path: ['deliveryAddress', 'street'],
-    });
-  }
+const checkoutSchema = z
+  .object({
+    type: z.enum(['DINE_IN', 'TAKEAWAY', 'DELIVERY']),
+    branchId: z.string().min(1, 'Branch is required'),
+    tableNumber: z.string().optional(),
+    deliveryAddress: z
+      .object({
+        street: z.string().min(5, 'Street address is required'),
+        city: z.string().min(2, 'City is required'),
+        postalCode: z.string().min(3, 'Postal code is required'),
+        instructions: z.string().optional(),
+      })
+      .optional(),
+    notes: z.string().optional(),
+    scheduledAt: z.string().optional(),
+    couponCode: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.type === 'DELIVERY' && (!data.deliveryAddress || !data.deliveryAddress.street)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Delivery address is required',
+        path: ['deliveryAddress', 'street'],
+      });
+    }
 
-  if (data.type === 'DINE_IN' && (!data.tableNumber || data.tableNumber.trim().length === 0)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'Table number is required',
-      path: ['tableNumber'],
-    });
-  }
+    if (data.type === 'DINE_IN' && (!data.tableNumber || data.tableNumber.trim().length === 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Table number is required',
+        path: ['tableNumber'],
+      });
+    }
 
-  if (data.scheduledAt && new Date(data.scheduledAt) < new Date()) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'Scheduled time must be in the future',
-      path: ['scheduledAt'],
-    });
-  }
-});
+    if (data.scheduledAt && new Date(data.scheduledAt) < new Date()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Scheduled time must be in the future',
+        path: ['scheduledAt'],
+      });
+    }
+  });
 
 type CheckoutForm = z.infer<typeof checkoutSchema>;
 
@@ -64,8 +76,18 @@ function CheckoutPageContent() {
   const searchParams = useSearchParams();
   const qrCodeIdFromUrl = searchParams.get('qrCodeId') || '';
   const { addToast } = useToast();
-  const { items, getSubtotal, getTax, getTotal, clearCart, tenantId, sessionId, branchId, qrCodeId: qrCodeIdFromStore, setTenant } =
-    useCartStore();
+  const {
+    items,
+    getSubtotal,
+    getTax,
+    getTotal,
+    clearCart,
+    tenantId,
+    sessionId,
+    branchId,
+    qrCodeId: qrCodeIdFromStore,
+    setTenant,
+  } = useCartStore();
   const qrCodeId = qrCodeIdFromUrl || qrCodeIdFromStore || '';
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
@@ -126,7 +148,8 @@ function CheckoutPageContent() {
     if (isOrderingPaused) {
       addToast({
         title: 'Ordering Paused',
-        description: 'Online ordering is currently paused by the restaurant. You cannot place orders right now.',
+        description:
+          'Online ordering is currently paused by the restaurant. You cannot place orders right now.',
         variant: 'destructive',
       });
       return;
@@ -166,10 +189,14 @@ function CheckoutPageContent() {
         ? { Authorization: `Bearer ${useAuthStore.getState().accessToken}` }
         : {};
 
-      const orderResponse = await api.post<{ id: string; orderNumber: string }>(`/orders`, orderData, {
-        'x-tenant-id': tenantIdForQuery,
-        ...authHeaders,
-      });
+      const orderResponse = await api.post<{ id: string; orderNumber: string }>(
+        `/orders`,
+        orderData,
+        {
+          'x-tenant-id': tenantIdForQuery,
+          ...authHeaders,
+        },
+      );
 
       const orderId = orderResponse.id;
 
@@ -236,7 +263,10 @@ function CheckoutPageContent() {
               </Button>
             </Link>
             <Link href="/menu">
-              <Button variant="outline" className="w-full h-11 border-slate-200 text-slate-700 font-bold rounded-2xl">
+              <Button
+                variant="outline"
+                className="w-full h-11 border-slate-200 text-slate-700 font-bold rounded-2xl"
+              >
                 Continue Shopping
               </Button>
             </Link>
@@ -272,7 +302,9 @@ function CheckoutPageContent() {
             <span>Secure Checkout</span>
           </div>
           <h1 className="text-3xl font-black text-slate-900 tracking-tight">Complete Your Order</h1>
-          <p className="text-xs text-slate-500 mt-0.5">Specify service type, branch location & details</p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Specify service type, branch location & details
+          </p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -309,18 +341,25 @@ function CheckoutPageContent() {
                         {...register('type')}
                         className="sr-only"
                       />
-                      <type.icon className={cn('h-4 w-4', isSelected ? 'text-amber-600' : 'text-slate-400')} />
+                      <type.icon
+                        className={cn('h-4 w-4', isSelected ? 'text-amber-600' : 'text-slate-400')}
+                      />
                       <span className="text-xs">{type.label}</span>
                     </label>
                   );
                 })}
               </div>
-              {errors.type && <p className="text-rose-600 text-xs font-bold mt-1.5">{errors.type.message}</p>}
+              {errors.type && (
+                <p className="text-rose-600 text-xs font-bold mt-1.5">{errors.type.message}</p>
+              )}
             </div>
 
             {/* Branch Selection */}
             <div>
-              <Label htmlFor="branchId" className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block">
+              <Label
+                htmlFor="branchId"
+                className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block"
+              >
                 Select Branch
               </Label>
               <select
@@ -342,7 +381,10 @@ function CheckoutPageContent() {
             {/* Table Number for Dine In */}
             {orderType === 'DINE_IN' && (
               <div>
-                <Label htmlFor="tableNumber" className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block">
+                <Label
+                  htmlFor="tableNumber"
+                  className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block"
+                >
                   Table Number
                 </Label>
                 <Input
@@ -352,7 +394,9 @@ function CheckoutPageContent() {
                   className="rounded-2xl border-slate-200 bg-slate-50/50 h-11 text-xs sm:text-sm font-medium"
                 />
                 {errors.tableNumber && (
-                  <p className="text-rose-600 text-xs font-bold mt-1.5">{errors.tableNumber.message}</p>
+                  <p className="text-rose-600 text-xs font-bold mt-1.5">
+                    {errors.tableNumber.message}
+                  </p>
                 )}
               </div>
             )}
@@ -370,7 +414,9 @@ function CheckoutPageContent() {
                     className="rounded-xl border-slate-200 bg-white h-10 text-xs sm:text-sm font-medium"
                   />
                   {errors.deliveryAddress?.street && (
-                    <p className="text-rose-600 text-xs font-bold mt-1">{errors.deliveryAddress.street.message}</p>
+                    <p className="text-rose-600 text-xs font-bold mt-1">
+                      {errors.deliveryAddress.street.message}
+                    </p>
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -381,7 +427,9 @@ function CheckoutPageContent() {
                       className="rounded-xl border-slate-200 bg-white h-10 text-xs sm:text-sm font-medium"
                     />
                     {errors.deliveryAddress?.city && (
-                      <p className="text-rose-600 text-xs font-bold mt-1">{errors.deliveryAddress.city.message}</p>
+                      <p className="text-rose-600 text-xs font-bold mt-1">
+                        {errors.deliveryAddress.city.message}
+                      </p>
                     )}
                   </div>
                   <div>
@@ -402,7 +450,10 @@ function CheckoutPageContent() {
 
             {/* Order Notes */}
             <div>
-              <Label htmlFor="notes" className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block">
+              <Label
+                htmlFor="notes"
+                className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block"
+              >
                 Order Notes (Optional)
               </Label>
               <textarea
@@ -415,7 +466,10 @@ function CheckoutPageContent() {
 
             {/* Schedule Order */}
             <div>
-              <Label htmlFor="scheduledAt" className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block">
+              <Label
+                htmlFor="scheduledAt"
+                className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block"
+              >
                 Schedule Order (Optional)
               </Label>
               <Input
@@ -432,7 +486,10 @@ function CheckoutPageContent() {
 
             {/* Coupon Code */}
             <div>
-              <Label htmlFor="couponCode" className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block">
+              <Label
+                htmlFor="couponCode"
+                className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block"
+              >
                 Coupon Code (Optional)
               </Label>
               <Input
@@ -493,18 +550,18 @@ function CheckoutPageContent() {
           <Button
             type="submit"
             className={cn(
-              "w-full h-14 font-black text-base rounded-2xl shadow-lg transition-all border-0",
+              'w-full h-14 font-black text-base rounded-2xl shadow-lg transition-all border-0',
               isOrderingPaused
-                ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
-                : "bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-amber-400/20 active:scale-95"
+                ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
+                : 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-amber-400/20 active:scale-95',
             )}
             disabled={isSubmitting || isOrderingPaused}
           >
             {isOrderingPaused
               ? 'Ordering Paused'
               : isSubmitting
-              ? 'Placing Order...'
-              : `Place Order — $${getTotal().toFixed(2)}`}
+                ? 'Placing Order...'
+                : `Place Order — $${getTotal().toFixed(2)}`}
           </Button>
         </form>
       </div>
@@ -519,4 +576,3 @@ export default function CheckoutPage() {
     </Suspense>
   );
 }
-

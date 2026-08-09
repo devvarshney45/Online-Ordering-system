@@ -10,4 +10,4 @@ import { TenantCacheService } from '../../common/tenant-cache.service';
   providers: [BranchesService, BranchesRepository, PrismaService, TenantCacheService],
   exports: [BranchesService, BranchesRepository, TenantCacheService],
 })
-export class BranchesModule { }
+export class BranchesModule {}

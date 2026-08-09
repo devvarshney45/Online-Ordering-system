@@ -12,7 +12,11 @@ export class TablesService {
     });
   }
 
-  async createTable(tenantId: string, branchId: string, data: { tableNumber: string; capacity?: number }) {
+  async createTable(
+    tenantId: string,
+    branchId: string,
+    data: { tableNumber: string; capacity?: number },
+  ) {
     return this.prisma.restaurantTable.create({
       data: {
         tenantId,
@@ -24,7 +28,11 @@ export class TablesService {
     });
   }
 
-  async updateTableStatus(tenantId: string, tableId: string, status: 'VACANT' | 'OCCUPIED' | 'RESERVED') {
+  async updateTableStatus(
+    tenantId: string,
+    tableId: string,
+    status: 'VACANT' | 'OCCUPIED' | 'RESERVED',
+  ) {
     const table = await this.prisma.restaurantTable.findUnique({ where: { id: tableId } });
     if (!table || table.tenantId !== tenantId) {
       throw new NotFoundException(`Table ${tableId} not found`);

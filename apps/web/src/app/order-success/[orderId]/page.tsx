@@ -56,7 +56,9 @@ export default function OrderSuccessPage() {
       <div className="min-h-screen bg-slate-50/60 flex items-center justify-center p-4">
         <div className="text-center bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full shadow-xl">
           <p className="text-slate-900 font-extrabold text-xl mb-2">Order Not Found</p>
-          <p className="text-slate-400 text-xs mb-6">Could not locate order details for the given ID.</p>
+          <p className="text-slate-400 text-xs mb-6">
+            Could not locate order details for the given ID.
+          </p>
           <Link href="/menu">
             <Button className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl px-6 h-10">
               Back to Menu
@@ -88,14 +90,20 @@ export default function OrderSuccessPage() {
               <span>Order Received</span>
             </div>
             <h1 className="text-3xl font-black text-slate-900">Order Confirmed!</h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">Thank you! Your order is being processed by our kitchen staff.</p>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              Thank you! Your order is being processed by our kitchen staff.
+            </p>
           </div>
 
           {/* Copyable Order Number Card */}
           <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex items-center justify-between shadow-md">
             <div>
-              <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Order Reference</p>
-              <p className="text-xl sm:text-2xl font-mono font-black text-amber-400 tracking-tight">#{order.orderNumber}</p>
+              <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+                Order Reference
+              </p>
+              <p className="text-xl sm:text-2xl font-mono font-black text-amber-400 tracking-tight">
+                #{order.orderNumber}
+              </p>
             </div>
             <button
               onClick={copyOrderNumber}
@@ -117,20 +125,30 @@ export default function OrderSuccessPage() {
           {/* Details Overview Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Status</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Status
+              </p>
               <OrderStatusBadge status={order.status} />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Payment</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Payment
+              </p>
               <p className="font-extrabold text-xs text-slate-900">{order.paymentStatus}</p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Type</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Type
+              </p>
               <p className="font-extrabold text-xs text-slate-900">{order.type}</p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total</p>
-              <p className="font-black text-sm text-slate-900">${Number(order.totalAmount).toFixed(2)}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Total
+              </p>
+              <p className="font-black text-sm text-slate-900">
+                ${Number(order.totalAmount).toFixed(2)}
+              </p>
             </div>
           </div>
 
@@ -140,11 +158,17 @@ export default function OrderSuccessPage() {
               <h3 className="font-extrabold text-slate-900 text-sm">Ordered Items</h3>
               <div className="space-y-2">
                 {order.items.map((item: any) => (
-                  <div key={item.id} className="flex justify-between items-center text-xs sm:text-sm font-medium p-2 bg-slate-50 rounded-xl">
+                  <div
+                    key={item.id}
+                    className="flex justify-between items-center text-xs sm:text-sm font-medium p-2 bg-slate-50 rounded-xl"
+                  >
                     <span className="text-slate-700">
-                      <strong className="text-slate-900">{item.quantity}x</strong> {item.menuItemName}
+                      <strong className="text-slate-900">{item.quantity}x</strong>{' '}
+                      {item.menuItemName}
                     </span>
-                    <span className="font-bold text-slate-900">${Number(item.subtotal).toFixed(2)}</span>
+                    <span className="font-bold text-slate-900">
+                      ${Number(item.subtotal).toFixed(2)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -154,7 +178,10 @@ export default function OrderSuccessPage() {
 
         <div className="flex flex-col sm:flex-row gap-3">
           <Link href="/account/orders" className="flex-1">
-            <Button variant="outline" className="w-full h-12 border-slate-200 text-slate-700 font-bold rounded-2xl">
+            <Button
+              variant="outline"
+              className="w-full h-12 border-slate-200 text-slate-700 font-bold rounded-2xl"
+            >
               View All My Orders
             </Button>
           </Link>
@@ -168,4 +195,3 @@ export default function OrderSuccessPage() {
     </div>
   );
 }
-

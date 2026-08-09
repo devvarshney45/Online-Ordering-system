@@ -1,2 +1,1 @@
-export declare class CheckoutModule {
-}
+export declare class CheckoutModule {}

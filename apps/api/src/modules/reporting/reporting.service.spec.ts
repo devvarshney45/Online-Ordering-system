@@ -16,10 +16,7 @@ describe('ReportingService (security)', () => {
     } as unknown as jest.Mocked<PrismaService>;
 
     const moduleRef = await Test.createTestingModule({
-      providers: [
-        ReportingService,
-        { provide: PrismaService, useValue: prisma },
-      ],
+      providers: [ReportingService, { provide: PrismaService, useValue: prisma }],
     }).compile();
 
     service = moduleRef.get(ReportingService);

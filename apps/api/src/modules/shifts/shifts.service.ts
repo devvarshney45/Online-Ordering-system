@@ -41,7 +41,13 @@ export class ShiftsService {
   }
 
   // Cash Reconciliation
-  async openCashDrawer(tenantId: string, branchId: string, cashierId: string, cashierName: string, floatAmount: number) {
+  async openCashDrawer(
+    tenantId: string,
+    branchId: string,
+    cashierId: string,
+    cashierName: string,
+    floatAmount: number,
+  ) {
     return this.prisma.cashReconciliation.create({
       data: {
         tenantId,
@@ -62,7 +68,9 @@ export class ShiftsService {
     expectedCash: number,
     notes?: string,
   ) {
-    const rec = await this.prisma.cashReconciliation.findUnique({ where: { id: reconciliationId } });
+    const rec = await this.prisma.cashReconciliation.findUnique({
+      where: { id: reconciliationId },
+    });
     if (!rec || rec.tenantId !== tenantId) {
       throw new NotFoundException(`Reconciliation ${reconciliationId} not found`);
     }

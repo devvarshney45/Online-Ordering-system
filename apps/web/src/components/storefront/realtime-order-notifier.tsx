@@ -42,29 +42,31 @@ export function RealtimeOrderNotifier() {
   const tenantId = 'demo-gourmet';
   const lastNotifiedRef = useRef<Set<string>>(new Set());
 
-  useRealtimeOrders(
-    tenantId,
-    undefined,
-    (payload: unknown) => {
-      const data = payload as { orderId: string; newStatus?: string; status?: string; orderNumber?: string };
-      const status = data.newStatus || data.status;
-      if (!status) return;
+  useRealtimeOrders(tenantId, undefined, (payload: unknown) => {
+    const data = payload as {
+      orderId: string;
+      newStatus?: string;
+      status?: string;
+      orderNumber?: string;
+    };
+    const status = data.newStatus || data.status;
+    if (!status) return;
 
-      // Deduplicate notifications — don't show same status change twice
-      const key = `${data.orderId}-${status}`;
-      if (lastNotifiedRef.current.has(key)) return;
-      lastNotifiedRef.current.add(key);
+    // Deduplicate notifications — don't show same status change twice
+    const key = `${data.orderId}-${status}`;
+    if (lastNotifiedRef.current.has(key)) return;
+    lastNotifiedRef.current.add(key);
 
-      const message = STATUS_MESSAGES[status];
-      if (message) {
-        addToast({
-          title: message.title,
-          description: `${data.orderNumber ? `#${data.orderNumber} — ` : ''}${message.description}`,
-          variant: status === 'CANCELLED' ? 'destructive' : status === 'DELIVERED' ? 'success' : 'default',
-        });
-      }
-    },
-  );
+    const message = STATUS_MESSAGES[status];
+    if (message) {
+      addToast({
+        title: message.title,
+        description: `${data.orderNumber ? `#${data.orderNumber} — ` : ''}${message.description}`,
+        variant:
+          status === 'CANCELLED' ? 'destructive' : status === 'DELIVERED' ? 'success' : 'default',
+      });
+    }
+  });
 
   // Clean up dedup set periodically
   useEffect(() => {

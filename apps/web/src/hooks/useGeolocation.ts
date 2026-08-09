@@ -54,10 +54,10 @@ export function useGeolocation(options?: PositionOptions) {
             err.code === err.PERMISSION_DENIED
               ? 'Location permission denied. Please allow access in browser settings.'
               : err.code === err.POSITION_UNAVAILABLE
-              ? 'Location information is unavailable.'
-              : err.code === err.TIMEOUT
-              ? 'Location request timed out. Please try again.'
-              : 'An unknown error occurred retrieving location.',
+                ? 'Location information is unavailable.'
+                : err.code === err.TIMEOUT
+                  ? 'Location request timed out. Please try again.'
+                  : 'An unknown error occurred retrieving location.',
         }));
       },
       {

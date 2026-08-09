@@ -13,10 +13,7 @@ export class CheckoutController {
   @ApiOperation({ summary: 'Process checkout cart into an order with optional payment intent' })
   @ApiResponse({ status: 201, description: 'Checkout completed successfully' })
   @ApiResponse({ status: 400, description: 'Validation or business logic error' })
-  async processCheckout(
-    @Body() dto: ProcessCheckoutDto,
-    @CurrentUser() user?: JwtPayload,
-  ) {
+  async processCheckout(@Body() dto: ProcessCheckoutDto, @CurrentUser() user?: JwtPayload) {
     return this.checkoutService.processCheckout(dto.tenantId, dto, user?.sub);
   }
 }

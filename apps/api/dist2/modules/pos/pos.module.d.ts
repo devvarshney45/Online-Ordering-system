@@ -1,2 +1,1 @@
-export declare class PosModule {
-}
+export declare class PosModule {}

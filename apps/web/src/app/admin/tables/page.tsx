@@ -50,18 +50,31 @@ export default function TablesPage() {
       setNewTableNum('');
       fetchData();
     } catch (err: any) {
-      addToast({ title: 'Failed to create table', description: err.message, variant: 'destructive' });
+      addToast({
+        title: 'Failed to create table',
+        description: err.message,
+        variant: 'destructive',
+      });
     }
   };
 
   const toggleTableStatus = async (tableId: string, currentStatus: string) => {
-    const nextStatus = currentStatus === 'VACANT' ? 'OCCUPIED' : currentStatus === 'OCCUPIED' ? 'RESERVED' : 'VACANT';
+    const nextStatus =
+      currentStatus === 'VACANT'
+        ? 'OCCUPIED'
+        : currentStatus === 'OCCUPIED'
+          ? 'RESERVED'
+          : 'VACANT';
     try {
       await api.patch(`/tables/${tableId}/status`, { status: nextStatus });
       addToast({ title: `Table status updated to ${nextStatus}`, variant: 'success' });
       fetchData();
     } catch (err: any) {
-      addToast({ title: 'Failed to update table', description: err.message, variant: 'destructive' });
+      addToast({
+        title: 'Failed to update table',
+        description: err.message,
+        variant: 'destructive',
+      });
     }
   };
 
@@ -101,7 +114,10 @@ export default function TablesPage() {
             onChange={(e) => setCapacity(e.target.value)}
             className="w-36"
           />
-          <Button type="submit" className="bg-amber-400 text-slate-950 hover:bg-amber-500 font-bold">
+          <Button
+            type="submit"
+            className="bg-amber-400 text-slate-950 hover:bg-amber-500 font-bold"
+          >
             Create Table
           </Button>
         </form>
@@ -113,7 +129,9 @@ export default function TablesPage() {
         {loading ? (
           <p className="text-xs text-slate-500">Loading tables...</p>
         ) : tables.length === 0 ? (
-          <Card className="p-6 text-center text-slate-500 text-sm">No tables created yet. Add a table above.</Card>
+          <Card className="p-6 text-center text-slate-500 text-sm">
+            No tables created yet. Add a table above.
+          </Card>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
             {tables.map((t) => (
@@ -124,8 +142,8 @@ export default function TablesPage() {
                   t.status === 'VACANT'
                     ? 'border-emerald-500 bg-emerald-50/50'
                     : t.status === 'OCCUPIED'
-                    ? 'border-rose-500 bg-rose-50/50'
-                    : 'border-amber-500 bg-amber-50/50'
+                      ? 'border-rose-500 bg-rose-50/50'
+                      : 'border-amber-500 bg-amber-50/50'
                 }`}
               >
                 <div className="flex justify-between items-center mb-2">
@@ -156,14 +174,22 @@ export default function TablesPage() {
           ) : (
             <div className="space-y-3">
               {reservations.map((r) => (
-                <div key={r.id} className="p-3 border border-slate-100 rounded-xl bg-slate-50 flex items-center justify-between">
+                <div
+                  key={r.id}
+                  className="p-3 border border-slate-100 rounded-xl bg-slate-50 flex items-center justify-between"
+                >
                   <div>
-                    <p className="text-sm font-bold text-slate-900">{r.customerName} ({r.guestCount} guests)</p>
-                    <p className="text-xs text-slate-500">{r.customerPhone} • {r.customerEmail}</p>
+                    <p className="text-sm font-bold text-slate-900">
+                      {r.customerName} ({r.guestCount} guests)
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {r.customerPhone} • {r.customerEmail}
+                    </p>
                   </div>
                   <div className="text-right">
                     <span className="text-xs font-bold text-indigo-600 flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" /> {new Date(r.reservationTime).toLocaleString()}
+                      <Clock className="h-3.5 w-3.5" />{' '}
+                      {new Date(r.reservationTime).toLocaleString()}
                     </span>
                     <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 ml-2">
                       {r.status}

@@ -89,7 +89,10 @@ export default function ShiftsPage() {
             onChange={(e) => setUserName(e.target.value)}
             className="w-64"
           />
-          <Button type="submit" className="bg-amber-400 text-slate-950 hover:bg-amber-500 font-bold">
+          <Button
+            type="submit"
+            className="bg-amber-400 text-slate-950 hover:bg-amber-500 font-bold"
+          >
             Clock In Now
           </Button>
         </form>
@@ -101,14 +104,21 @@ export default function ShiftsPage() {
         {loading ? (
           <p className="text-xs text-slate-500">Loading active shifts...</p>
         ) : activeShifts.length === 0 ? (
-          <p className="text-xs text-slate-500 text-center py-4">No staff members currently clocked in.</p>
+          <p className="text-xs text-slate-500 text-center py-4">
+            No staff members currently clocked in.
+          </p>
         ) : (
           <div className="space-y-3">
             {activeShifts.map((s) => (
-              <div key={s.id} className="p-3 border border-slate-100 rounded-xl bg-slate-50 flex items-center justify-between">
+              <div
+                key={s.id}
+                className="p-3 border border-slate-100 rounded-xl bg-slate-50 flex items-center justify-between"
+              >
                 <div>
                   <p className="text-sm font-bold text-slate-900">{s.userName}</p>
-                  <p className="text-xs text-slate-500">Clocked in: {new Date(s.clockIn).toLocaleTimeString()}</p>
+                  <p className="text-xs text-slate-500">
+                    Clocked in: {new Date(s.clockIn).toLocaleTimeString()}
+                  </p>
                 </div>
                 <Button
                   size="sm"

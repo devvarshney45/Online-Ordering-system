@@ -92,7 +92,11 @@ export class CheckoutService {
       payment = await this.paymentsService.createPaymentIntent(tenantId, { orderId: order.id });
     } catch (err) {
       // Payment intent fallback
-      payment = { orderId: order.id, status: 'requires_payment_method', amount: Number(order.totalAmount) * 100 };
+      payment = {
+        orderId: order.id,
+        status: 'requires_payment_method',
+        amount: Number(order.totalAmount) * 100,
+      };
     }
 
     return {

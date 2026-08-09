@@ -1,2 +1,1 @@
-export declare class KitchenModule {
-}
+export declare class KitchenModule {}

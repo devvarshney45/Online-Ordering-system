@@ -44,7 +44,10 @@ export default function CartPage() {
             Explore our delicious menu items and add your favorite dishes to build your order.
           </p>
           <Link href="/menu">
-            <Button size="lg" className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-2xl h-12 shadow-md border-0 active:scale-95 transition-all">
+            <Button
+              size="lg"
+              className="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-2xl h-12 shadow-md border-0 active:scale-95 transition-all"
+            >
               Browse Menu &rarr;
             </Button>
           </Link>
@@ -63,7 +66,9 @@ export default function CartPage() {
               <span>Review Order</span>
             </div>
             <h1 className="text-3xl font-black text-slate-900 tracking-tight">Your Basket</h1>
-            <p className="text-xs text-slate-500 mt-0.5">{items.length} item{items.length === 1 ? '' : 's'} ready for checkout</p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {items.length} item{items.length === 1 ? '' : 's'} ready for checkout
+            </p>
           </div>
           <button
             onClick={clearCart}
@@ -75,7 +80,10 @@ export default function CartPage() {
 
         <div className="space-y-4 mb-8">
           {items.map((item) => (
-            <div key={item.id} className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition-all">
+            <div
+              key={item.id}
+              className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition-all"
+            >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <h3 className="font-extrabold text-slate-900 text-base">{item.menuItemName}</h3>
@@ -101,7 +109,9 @@ export default function CartPage() {
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="w-7 text-center font-extrabold text-slate-900 text-xs">{item.quantity}</span>
+                    <span className="w-7 text-center font-extrabold text-slate-900 text-xs">
+                      {item.quantity}
+                    </span>
                     <button
                       onClick={() => updateQuantity(item.id, item.quantity + 1)}
                       className="h-8 w-8 flex items-center justify-center rounded-lg bg-white text-slate-700 hover:bg-slate-200 transition-colors shadow-xs"
@@ -124,7 +134,9 @@ export default function CartPage() {
         </div>
 
         <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xl space-y-6">
-          <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3">Payment Summary</h2>
+          <h2 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3">
+            Payment Summary
+          </h2>
           <div className="space-y-3">
             <div className="flex justify-between text-xs sm:text-sm text-slate-600 font-medium">
               <span>Subtotal</span>

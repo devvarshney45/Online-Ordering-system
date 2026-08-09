@@ -15,7 +15,13 @@ export class InventoryService {
   async createInventoryItem(
     tenantId: string,
     branchId: string,
-    data: { name: string; unit: string; quantity: number; minReorderLevel?: number; unitCost?: number },
+    data: {
+      name: string;
+      unit: string;
+      quantity: number;
+      minReorderLevel?: number;
+      unitCost?: number;
+    },
   ) {
     return this.prisma.inventoryItem.create({
       data: {
@@ -49,7 +55,16 @@ export class InventoryService {
     });
   }
 
-  async createSupplier(tenantId: string, data: { name: string; contactPerson?: string; email?: string; phone?: string; address?: string }) {
+  async createSupplier(
+    tenantId: string,
+    data: {
+      name: string;
+      contactPerson?: string;
+      email?: string;
+      phone?: string;
+      address?: string;
+    },
+  ) {
     return this.prisma.supplier.create({
       data: {
         tenantId,
@@ -89,7 +104,11 @@ export class InventoryService {
     });
   }
 
-  async deductOrderInventory(tenantId: string, branchId: string, items: { menuItemId: string; quantity: number }[]) {
+  async deductOrderInventory(
+    tenantId: string,
+    branchId: string,
+    items: { menuItemId: string; quantity: number }[],
+  ) {
     return this.prisma.$transaction(async (tx) => {
       for (const item of items) {
         const recipes = await tx.recipe.findMany({
@@ -104,7 +123,9 @@ export class InventoryService {
 
           if (currentQty < required) {
             // Log low stock / insufficient stock event
-            console.warn(`[INVENTORY_WARNING] Insufficient stock for ${invItem.name} in branch ${branchId}. Available: ${currentQty}, Required: ${required}`);
+            console.warn(
+              `[INVENTORY_WARNING] Insufficient stock for ${invItem.name} in branch ${branchId}. Available: ${currentQty}, Required: ${required}`,
+            );
             // Prevent negative stock by clamping to 0
             const newQty = Math.max(0, currentQty - required);
             await tx.inventoryItem.update({
@@ -126,7 +147,9 @@ export class InventoryService {
             });
 
             if (newQty <= Number(invItem.minReorderLevel)) {
-              console.warn(`[INVENTORY_LOW_STOCK] Low stock alert for ${invItem.name}. Current: ${newQty}, MinReorder: ${invItem.minReorderLevel}`);
+              console.warn(
+                `[INVENTORY_LOW_STOCK] Low stock alert for ${invItem.name}. Current: ${newQty}, MinReorder: ${invItem.minReorderLevel}`,
+              );
             }
 
             if (newQty === 0) {

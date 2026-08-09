@@ -17,12 +17,15 @@ export function StorefrontFooter() {
               <span className="font-extrabold text-xl text-white tracking-tight">OmniRest</span>
             </div>
             <p className="text-sm text-slate-400 max-w-md leading-relaxed">
-              Empowering seamless online ordering and modern EPOS system integrations. Fresh meals, instant table ordering, and real-time operations.
+              Empowering seamless online ordering and modern EPOS system integrations. Fresh meals,
+              instant table ordering, and real-time operations.
             </p>
           </div>
 
           <div className="space-y-2">
-            <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider">Features & Assurance</h4>
+            <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+              Features & Assurance
+            </h4>
             <ul className="space-y-1.5 text-xs text-slate-400">
               <li className="flex items-center gap-2">
                 <Clock className="h-3.5 w-3.5 text-amber-400" /> Fast Preparation
@@ -37,9 +40,14 @@ export function StorefrontFooter() {
           </div>
 
           <div className="space-y-2">
-            <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider">Merchant Access</h4>
+            <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+              Merchant Access
+            </h4>
             <div className="flex flex-col space-y-2 text-sm">
-              <Link href="/admin" className="text-amber-400 hover:text-amber-300 font-semibold transition-colors flex items-center gap-1.5">
+              <Link
+                href="/admin"
+                className="text-amber-400 hover:text-amber-300 font-semibold transition-colors flex items-center gap-1.5"
+              >
                 Merchant Portal &rarr;
               </Link>
               <span className="text-xs text-slate-500">Platform Version v0.1.0</span>
@@ -55,4 +63,3 @@ export function StorefrontFooter() {
     </footer>
   );
 }
-

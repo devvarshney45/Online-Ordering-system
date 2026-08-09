@@ -1,6 +1,7 @@
 import { z } from 'zod';
-export declare const environmentSchema: z.ZodObject<{
-    NODE_ENV: z.ZodDefault<z.ZodEnum<["development", "production", "test"]>>;
+export declare const environmentSchema: z.ZodObject<
+  {
+    NODE_ENV: z.ZodDefault<z.ZodEnum<['development', 'production', 'test']>>;
     API_PORT: z.ZodDefault<z.ZodNumber>;
     WEB_PORT: z.ZodDefault<z.ZodNumber>;
     DATABASE_URL: z.ZodString;
@@ -11,8 +12,11 @@ export declare const environmentSchema: z.ZodObject<{
     REDIS_PORT: z.ZodDefault<z.ZodNumber>;
     JWT_ACCESS_SECRET: z.ZodString;
     JWT_REFRESH_SECRET: z.ZodString;
-}, "strip", z.ZodTypeAny, {
-    NODE_ENV: "test" | "development" | "production";
+  },
+  'strip',
+  z.ZodTypeAny,
+  {
+    NODE_ENV: 'test' | 'development' | 'production';
     REDIS_HOST: string;
     REDIS_PORT: number;
     API_PORT: number;
@@ -23,11 +27,12 @@ export declare const environmentSchema: z.ZodObject<{
     POSTGRES_DB: string;
     JWT_ACCESS_SECRET: string;
     JWT_REFRESH_SECRET: string;
-}, {
+  },
+  {
     DATABASE_URL: string;
     JWT_ACCESS_SECRET: string;
     JWT_REFRESH_SECRET: string;
-    NODE_ENV?: "test" | "development" | "production" | undefined;
+    NODE_ENV?: 'test' | 'development' | 'production' | undefined;
     REDIS_HOST?: string | undefined;
     REDIS_PORT?: number | undefined;
     API_PORT?: number | undefined;
@@ -35,6 +40,7 @@ export declare const environmentSchema: z.ZodObject<{
     POSTGRES_USER?: string | undefined;
     POSTGRES_PASSWORD?: string | undefined;
     POSTGRES_DB?: string | undefined;
-}>;
+  }
+>;
 export type EnvironmentConfig = z.infer<typeof environmentSchema>;
 export declare function validateEnvironment(config: Record<string, unknown>): EnvironmentConfig;

@@ -33,7 +33,11 @@ export class QrCodesService {
     return qrCode;
   }
 
-  async createForBranch(tenantId: string, branchId: string, context: { label?: string; tableNumber?: string } = {}) {
+  async createForBranch(
+    tenantId: string,
+    branchId: string,
+    context: { label?: string; tableNumber?: string } = {},
+  ) {
     const code = `qr-${branchId.slice(0, 8)}-${Date.now().toString(36)}`;
     const qrCode = await this.prisma.qrCode.create({
       data: {

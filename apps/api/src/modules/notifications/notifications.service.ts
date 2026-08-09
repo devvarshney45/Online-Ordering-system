@@ -105,14 +105,12 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       this.logger.warn(`Could not fetch order ${orderId} details: ${(err as Error).message}`);
     }
 
-    const emailTo =
-      order?.user?.email || (data['email'] as string) || 'customer@example.com';
+    const emailTo = order?.user?.email || (data['email'] as string) || 'customer@example.com';
     const customerName =
-      order?.user?.firstName ||
-      (data['customerName'] as string) ||
-      'Valued Customer';
+      order?.user?.firstName || (data['customerName'] as string) || 'Valued Customer';
     const tenantName = order?.tenant?.name || 'Gourmet Restaurant';
-    const orderNumber = order?.orderNumber || (data['orderNumber'] as string) || orderId.slice(0, 8);
+    const orderNumber =
+      order?.orderNumber || (data['orderNumber'] as string) || orderId.slice(0, 8);
     const totalAmount = order ? Number(order.totalAmount) : (data['totalAmount'] as number);
 
     const formatDeliveryAddress = (address?: unknown) => {
@@ -169,7 +167,9 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
               emailData.driverName = `${driver.firstName} ${driver.lastName}`;
             }
           } catch (err) {
-            this.logger.warn(`Could not resolve driver name for delivery email: ${(err as Error).message}`);
+            this.logger.warn(
+              `Could not resolve driver name for delivery email: ${(err as Error).message}`,
+            );
           }
         }
         await this.emailService.sendDeliveryOtp(emailData);
@@ -222,11 +222,9 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       );
       // Fallback to direct async execution if Redis is unavailable
       setImmediate(() => {
-        this.processNotification({ data: payload } as Job<NotificationPayload>).catch(
-          (procErr) => {
-            this.logger.error(`Direct notification processing failed: ${procErr.message}`);
-          },
-        );
+        this.processNotification({ data: payload } as Job<NotificationPayload>).catch((procErr) => {
+          this.logger.error(`Direct notification processing failed: ${procErr.message}`);
+        });
       });
     }
   }

@@ -18,7 +18,12 @@ export class ShiftsController {
     @Headers('x-tenant-id') tenantId: string,
     @Body() body: { branchId: string; userId: string; userName: string },
   ) {
-    return this.shiftsService.clockIn(tenantId || 'demo-gourmet', body.branchId, body.userId, body.userName);
+    return this.shiftsService.clockIn(
+      tenantId || 'demo-gourmet',
+      body.branchId,
+      body.userId,
+      body.userName,
+    );
   }
 
   @Patch(':shiftId/clock-out')
@@ -35,7 +40,10 @@ export class ShiftsController {
   @Get('active/branch/:branchId')
   @Public()
   @ApiOperation({ summary: 'Get active employee shifts' })
-  async getActiveShifts(@Headers('x-tenant-id') tenantId: string, @Param('branchId') branchId: string) {
+  async getActiveShifts(
+    @Headers('x-tenant-id') tenantId: string,
+    @Param('branchId') branchId: string,
+  ) {
     return this.shiftsService.getActiveShifts(tenantId || 'demo-gourmet', branchId);
   }
 
@@ -46,7 +54,13 @@ export class ShiftsController {
     @Headers('x-tenant-id') tenantId: string,
     @Body() body: { branchId: string; cashierId: string; cashierName: string; floatAmount: number },
   ) {
-    return this.shiftsService.openCashDrawer(tenantId || 'demo-gourmet', body.branchId, body.cashierId, body.cashierName, body.floatAmount);
+    return this.shiftsService.openCashDrawer(
+      tenantId || 'demo-gourmet',
+      body.branchId,
+      body.cashierId,
+      body.cashierName,
+      body.floatAmount,
+    );
   }
 
   @Patch('cash-drawer/:id/close')
@@ -57,6 +71,12 @@ export class ShiftsController {
     @Param('id') id: string,
     @Body() body: { actualCash: number; expectedCash: number; notes?: string },
   ) {
-    return this.shiftsService.closeCashDrawer(tenantId || 'demo-gourmet', id, body.actualCash, body.expectedCash, body.notes);
+    return this.shiftsService.closeCashDrawer(
+      tenantId || 'demo-gourmet',
+      id,
+      body.actualCash,
+      body.expectedCash,
+      body.notes,
+    );
   }
 }

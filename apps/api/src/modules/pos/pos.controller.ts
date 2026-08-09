@@ -10,7 +10,9 @@ export class PosController {
   @Post('webhook')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Receive status or transaction updates from POS system webhook' })
-  async handleWebhook(@Body() body: { orderId: string; status: string; posTransactionId?: string }) {
+  async handleWebhook(
+    @Body() body: { orderId: string; status: string; posTransactionId?: string },
+  ) {
     return this.posService.processWebhook(body);
   }
 }

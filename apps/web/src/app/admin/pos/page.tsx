@@ -6,7 +6,17 @@ import { useToast } from '@/components/ui/toast';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Utensils, ShoppingCart, Trash2, CreditCard, DollarSign, CheckCircle2, Search, Plus, Minus } from 'lucide-react';
+import {
+  Utensils,
+  ShoppingCart,
+  Trash2,
+  CreditCard,
+  DollarSign,
+  CheckCircle2,
+  Search,
+  Plus,
+  Minus,
+} from 'lucide-react';
 
 export default function PosPage() {
   const [categories, setCategories] = useState<any[]>([]);
@@ -15,7 +25,9 @@ export default function PosPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [orderType, setOrderType] = useState<'DINE_IN' | 'TAKEAWAY' | 'DELIVERY'>('DINE_IN');
   const [tableNumber, setTableNumber] = useState('1');
-  const [cart, setCart] = useState<{ id: string; name: string; price: number; quantity: number }[]>([]);
+  const [cart, setCart] = useState<{ id: string; name: string; price: number; quantity: number }[]>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const { addToast } = useToast();
@@ -103,7 +115,8 @@ export default function PosPage() {
 
   const filteredItems = items.filter((item) => {
     const matchesCat = !selectedCategory || item.categoryId === selectedCategory;
-    const matchesQuery = !searchQuery || item.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesQuery =
+      !searchQuery || item.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCat && matchesQuery;
   });
 
@@ -157,11 +170,17 @@ export default function PosPage() {
                 className="p-3 bg-white border border-slate-200 hover:border-amber-400 cursor-pointer transition-all hover:shadow-md flex flex-col justify-between"
               >
                 <div>
-                  <span className="font-bold text-slate-900 text-sm block line-clamp-1">{item.name}</span>
-                  <span className="text-[10px] text-slate-400 block mt-0.5">{item.category?.name || 'Main'}</span>
+                  <span className="font-bold text-slate-900 text-sm block line-clamp-1">
+                    {item.name}
+                  </span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5">
+                    {item.category?.name || 'Main'}
+                  </span>
                 </div>
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="font-black text-amber-600 text-sm">${Number(item.price).toFixed(2)}</span>
+                  <span className="font-black text-amber-600 text-sm">
+                    ${Number(item.price).toFixed(2)}
+                  </span>
                   <div className="bg-amber-400 text-slate-950 p-1 rounded-lg">
                     <Plus className="h-3.5 w-3.5" />
                   </div>
@@ -179,7 +198,12 @@ export default function PosPage() {
             <h2 className="font-black text-lg text-slate-900 flex items-center gap-2">
               <ShoppingCart className="h-5 w-5 text-amber-500" /> POS Order Bill
             </h2>
-            <Button size="sm" variant="ghost" onClick={() => setCart([])} className="text-xs text-rose-500 h-7">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setCart([])}
+              className="text-xs text-rose-500 h-7"
+            >
               Clear
             </Button>
           </div>
@@ -191,7 +215,9 @@ export default function PosPage() {
                 key={t}
                 onClick={() => setOrderType(t)}
                 className={`py-1.5 rounded-lg text-xs font-bold uppercase transition-all ${
-                  orderType === t ? 'bg-amber-400 text-slate-950 shadow-xs' : 'bg-slate-100 text-slate-600'
+                  orderType === t
+                    ? 'bg-amber-400 text-slate-950 shadow-xs'
+                    : 'bg-slate-100 text-slate-600'
                 }`}
               >
                 {t.replace('_', ' ')}
@@ -213,20 +239,31 @@ export default function PosPage() {
           {/* Cart Items List */}
           <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
             {cart.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-8">Select items on left to build bill.</p>
+              <p className="text-xs text-slate-400 text-center py-8">
+                Select items on left to build bill.
+              </p>
             ) : (
               cart.map((c) => (
-                <div key={c.id} className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100 text-xs">
+                <div
+                  key={c.id}
+                  className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100 text-xs"
+                >
                   <div className="flex-1 pr-2">
                     <span className="font-bold text-slate-900 block truncate">{c.name}</span>
                     <span className="text-slate-500 font-mono">${c.price.toFixed(2)} each</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <button onClick={() => updateQuantity(c.id, -1)} className="p-1 hover:bg-slate-200 rounded">
+                    <button
+                      onClick={() => updateQuantity(c.id, -1)}
+                      className="p-1 hover:bg-slate-200 rounded"
+                    >
                       <Minus className="h-3 w-3 text-slate-600" />
                     </button>
                     <span className="font-bold px-1.5">{c.quantity}</span>
-                    <button onClick={() => updateQuantity(c.id, 1)} className="p-1 hover:bg-slate-200 rounded">
+                    <button
+                      onClick={() => updateQuantity(c.id, 1)}
+                      className="p-1 hover:bg-slate-200 rounded"
+                    >
                       <Plus className="h-3 w-3 text-slate-600" />
                     </button>
                   </div>

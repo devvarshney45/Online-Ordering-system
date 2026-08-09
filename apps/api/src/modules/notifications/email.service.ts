@@ -101,7 +101,10 @@ export class EmailService implements OnModuleInit {
     const subject = `Order Confirmed #${data.orderNumber} — ${data.tenantName}`;
     const itemsHtml = data.items
       ? data.items
-          .map((i) => `<tr><td>${i.name}</td><td>${i.quantity}</td><td>$${i.price.toFixed(2)}</td></tr>`)
+          .map(
+            (i) =>
+              `<tr><td>${i.name}</td><td>${i.quantity}</td><td>$${i.price.toFixed(2)}</td></tr>`,
+          )
           .join('')
       : '';
     const html = `
@@ -112,7 +115,9 @@ export class EmailService implements OnModuleInit {
         <div style="padding:24px">
           <p>Hi <strong>${data.customerName}</strong>,</p>
           <p>Your order <strong>#${data.orderNumber}</strong> has been received and is being prepared.</p>
-          ${itemsHtml ? `
+          ${
+            itemsHtml
+              ? `
           <h3 style="color:#1e40af">Order Items</h3>
           <table style="width:100%;border-collapse:collapse">
             <thead><tr style="background:#f3f4f6">
@@ -121,7 +126,9 @@ export class EmailService implements OnModuleInit {
               <th style="text-align:left;padding:8px">Price</th>
             </tr></thead>
             <tbody>${itemsHtml}</tbody>
-          </table>` : ''}
+          </table>`
+              : ''
+          }
           ${data.totalAmount ? `<p style="font-size:18px;margin-top:16px">Total: <strong>$${data.totalAmount.toFixed(2)}</strong></p>` : ''}
           <p style="color:#6b7280;font-size:14px;margin-top:24px">Thank you for ordering from ${data.tenantName}!</p>
         </div>

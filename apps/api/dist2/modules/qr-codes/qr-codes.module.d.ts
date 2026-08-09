@@ -1,2 +1,1 @@
-export declare class QrCodesModule {
-}
+export declare class QrCodesModule {}

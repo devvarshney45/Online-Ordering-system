@@ -10,7 +10,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MapPin, Clock, Phone, Plus, Building2, CheckCircle2, RefreshCw, Navigation, Loader2 } from 'lucide-react';
+import {
+  MapPin,
+  Clock,
+  Phone,
+  Plus,
+  Building2,
+  CheckCircle2,
+  RefreshCw,
+  Navigation,
+  Loader2,
+} from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
@@ -54,7 +64,11 @@ export default function AdminBranchesPage() {
           }
         } catch {
           setAddress(`Lat: ${latitude.toFixed(5)}, Lng: ${longitude.toFixed(5)}`);
-          addToast({ title: '📍 Coordinates detected', description: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`, variant: 'success' });
+          addToast({
+            title: '📍 Coordinates detected',
+            description: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
+            variant: 'success',
+          });
         } finally {
           setIsGettingLiveLocation(false);
         }
@@ -84,7 +98,12 @@ export default function AdminBranchesPage() {
   const branches: any[] = unwrapApiResponse<any[]>(data as any) || [];
 
   const createBranchMutation = useMutation({
-    mutationFn: async (payload: { name: string; code: string; address: string; phone?: string }) => {
+    mutationFn: async (payload: {
+      name: string;
+      code: string;
+      address: string;
+      phone?: string;
+    }) => {
       return api.post('/branches', payload, {
         'x-tenant-id': tenantId,
         Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
@@ -127,7 +146,9 @@ export default function AdminBranchesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Branches</h1>
-          <p className="text-sm text-slate-500">Manage your restaurant locations and multi-branch configuration</p>
+          <p className="text-sm text-slate-500">
+            Manage your restaurant locations and multi-branch configuration
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
@@ -135,7 +156,10 @@ export default function AdminBranchesPage() {
             Refresh
           </Button>
           {!isCreating && (
-            <Button onClick={() => setIsCreating(true)} className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold">
+            <Button
+              onClick={() => setIsCreating(true)}
+              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold"
+            >
               <Plus className="h-4 w-4 mr-1" />
               Add Branch
             </Button>
@@ -209,7 +233,11 @@ export default function AdminBranchesPage() {
               />
             </div>
             <div className="flex gap-3 pt-2">
-              <Button type="submit" disabled={createBranchMutation.isPending} className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold">
+              <Button
+                type="submit"
+                disabled={createBranchMutation.isPending}
+                className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold"
+              >
                 {createBranchMutation.isPending ? 'Creating...' : 'Create Branch'}
               </Button>
               <Button type="button" variant="outline" onClick={() => setIsCreating(false)}>
@@ -227,12 +255,16 @@ export default function AdminBranchesPage() {
           ))}
         </div>
       ) : isError ? (
-        <Card className="p-6 text-center text-red-600">Failed to load branches: {(error as Error)?.message}</Card>
+        <Card className="p-6 text-center text-red-600">
+          Failed to load branches: {(error as Error)?.message}
+        </Card>
       ) : branches.length === 0 ? (
         <Card className="p-12 text-center text-slate-500">
           <Building2 className="h-12 w-12 text-slate-300 mx-auto mb-3" />
           <p className="font-bold text-slate-700">No branches found</p>
-          <p className="text-xs text-slate-400 mb-4">Add your first branch to start receiving orders.</p>
+          <p className="text-xs text-slate-400 mb-4">
+            Add your first branch to start receiving orders.
+          </p>
           <Button onClick={() => setIsCreating(true)}>
             <Plus className="h-4 w-4 mr-1" />
             Add First Branch
@@ -241,7 +273,10 @@ export default function AdminBranchesPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {branches.map((branch) => (
-            <Card key={branch.id} className="p-6 hover:shadow-md transition-shadow relative border-slate-200/90 rounded-2xl">
+            <Card
+              key={branch.id}
+              className="p-6 hover:shadow-md transition-shadow relative border-slate-200/90 rounded-2xl"
+            >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className="bg-amber-50 text-amber-600 p-3 rounded-xl border border-amber-200/60">
@@ -249,7 +284,9 @@ export default function AdminBranchesPage() {
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-900 text-base">{branch.name}</h3>
-                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{branch.code}</span>
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                      {branch.code}
+                    </span>
                   </div>
                 </div>
                 <span
@@ -284,7 +321,9 @@ export default function AdminBranchesPage() {
 
               <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
                 <span>Active Branch ID:</span>
-                <span className="font-mono font-semibold text-slate-600 text-[10px]">{branch.id.substring(0, 13)}...</span>
+                <span className="font-mono font-semibold text-slate-600 text-[10px]">
+                  {branch.id.substring(0, 13)}...
+                </span>
               </div>
             </Card>
           ))}

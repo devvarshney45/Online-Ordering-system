@@ -133,7 +133,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}
 
       {/* Mobile Top Navbar */}
-      <div className={cn('lg:hidden bg-[#0B0C1E] text-white px-4 py-3.5 flex items-center justify-between border-b border-slate-800 shadow-md', isCustomer && 'mt-12 sm:mt-10')}>
+      <div
+        className={cn(
+          'lg:hidden bg-[#0B0C1E] text-white px-4 py-3.5 flex items-center justify-between border-b border-slate-800 shadow-md',
+          isCustomer && 'mt-12 sm:mt-10',
+        )}
+      >
         <div className="flex items-center gap-2.5">
           <div className="bg-amber-400 text-slate-950 p-1.5 rounded-xl font-bold">
             <Utensils className="h-4 w-4" />
@@ -193,7 +198,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   )}
                 >
                   <div className="flex items-center gap-3">
-                    <item.icon className={cn('h-4 w-4', isActive ? 'text-slate-950' : 'text-slate-400 group-hover:text-amber-400')} />
+                    <item.icon
+                      className={cn(
+                        'h-4 w-4',
+                        isActive ? 'text-slate-950' : 'text-slate-400 group-hover:text-amber-400',
+                      )}
+                    />
                     <span>{item.label}</span>
                   </div>
                   {isActive && <ChevronRight className="h-4 w-4 text-slate-950" />}
@@ -211,7 +221,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <p className="text-xs font-bold text-white truncate">
                   {user?.firstName} {user?.lastName}
                 </p>
-                <p className="text-[10px] text-slate-400 truncate">{user?.email} ({user?.role})</p>
+                <p className="text-[10px] text-slate-400 truncate">
+                  {user?.email} ({user?.role})
+                </p>
               </div>
             </div>
             <button

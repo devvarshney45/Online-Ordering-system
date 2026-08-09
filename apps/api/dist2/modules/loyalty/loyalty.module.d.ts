@@ -1,2 +1,1 @@
-export declare class LoyaltyModule {
-}
+export declare class LoyaltyModule {}

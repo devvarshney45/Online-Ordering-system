@@ -17,9 +17,26 @@ import { AdminConfigService } from '../admin-config/admin-config.service';
 
 /** Valid status transitions for the order state machine */
 const STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
-  [OrderStatus.PENDING]: [OrderStatus.CONFIRMED, OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY, OrderStatus.CANCELLED],
-  [OrderStatus.CONFIRMED]: [OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED, OrderStatus.CANCELLED],
-  [OrderStatus.PREPARING]: [OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED, OrderStatus.CANCELLED],
+  [OrderStatus.PENDING]: [
+    OrderStatus.CONFIRMED,
+    OrderStatus.PREPARING,
+    OrderStatus.READY,
+    OrderStatus.OUT_FOR_DELIVERY,
+    OrderStatus.CANCELLED,
+  ],
+  [OrderStatus.CONFIRMED]: [
+    OrderStatus.PREPARING,
+    OrderStatus.READY,
+    OrderStatus.OUT_FOR_DELIVERY,
+    OrderStatus.DELIVERED,
+    OrderStatus.CANCELLED,
+  ],
+  [OrderStatus.PREPARING]: [
+    OrderStatus.READY,
+    OrderStatus.OUT_FOR_DELIVERY,
+    OrderStatus.DELIVERED,
+    OrderStatus.CANCELLED,
+  ],
   [OrderStatus.READY]: [OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED, OrderStatus.COMPLETED],
   [OrderStatus.OUT_FOR_DELIVERY]: [OrderStatus.DELIVERED, OrderStatus.COMPLETED],
   [OrderStatus.DELIVERED]: [OrderStatus.COMPLETED, OrderStatus.REFUNDED],
@@ -48,7 +65,9 @@ export class OrdersService {
   ): Promise<OrderWithRelations> {
     // 0. Check if ordering is paused for this tenant
     if (this.adminConfigService.isOrderingPaused(tenantId)) {
-      throw new BadRequestException('Online ordering is currently paused by the restaurant. Please try again later.');
+      throw new BadRequestException(
+        'Online ordering is currently paused by the restaurant. Please try again later.',
+      );
     }
     // 1. Validate branch
     const branch = await this.prisma.branch.findFirst({
@@ -100,7 +119,9 @@ export class OrdersService {
     for (const item of dto.items) {
       if (!menuItemMap.has(item.menuItemId)) {
         const mappedId = legacyMap[item.menuItemId];
-        const found = allTenantItems.find((m) => m.id === mappedId || m.id === item.menuItemId) || allTenantItems[0];
+        const found =
+          allTenantItems.find((m) => m.id === mappedId || m.id === item.menuItemId) ||
+          allTenantItems[0];
         if (found) {
           menuItemMap.set(item.menuItemId, found);
         } else {
@@ -336,7 +357,11 @@ export class OrdersService {
     return updated!;
   }
 
-  private async validateAndApplyCoupon(tenantId: string, couponCode: string | undefined, subtotal: number) {
+  private async validateAndApplyCoupon(
+    tenantId: string,
+    couponCode: string | undefined,
+    subtotal: number,
+  ) {
     if (!couponCode) return null;
 
     const coupon = await this.prisma.coupon.findFirst({
@@ -353,7 +378,9 @@ export class OrdersService {
     }
 
     if (coupon.minOrderAmount && subtotal < Number(coupon.minOrderAmount)) {
-      throw new BadRequestException(`Minimum order amount of ${coupon.minOrderAmount} required for this coupon`);
+      throw new BadRequestException(
+        `Minimum order amount of ${coupon.minOrderAmount} required for this coupon`,
+      );
     }
 
     if (coupon.usageLimit && coupon.usageCount >= coupon.usageLimit) {

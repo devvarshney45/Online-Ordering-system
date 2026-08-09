@@ -1,2 +1,1 @@
-export declare class DeliveryModule {
-}
+export declare class DeliveryModule {}

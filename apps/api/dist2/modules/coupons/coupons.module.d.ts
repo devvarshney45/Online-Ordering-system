@@ -1,2 +1,1 @@
-export declare class CouponsModule {
-}
+export declare class CouponsModule {}

@@ -66,7 +66,12 @@ export class DeliveryController {
   }
 
   @Post(':orderId/verify-otp')
-  @Roles(UserRole.DELIVERY_DRIVER, UserRole.SUPER_ADMIN, UserRole.TENANT_ADMIN, UserRole.BRANCH_MANAGER)
+  @Roles(
+    UserRole.DELIVERY_DRIVER,
+    UserRole.SUPER_ADMIN,
+    UserRole.TENANT_ADMIN,
+    UserRole.BRANCH_MANAGER,
+  )
   @ApiOperation({ summary: 'Verify customer 6-digit OTP and complete delivery' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
   @ApiResponse({ status: 200, description: 'OTP verified and delivery completed' })

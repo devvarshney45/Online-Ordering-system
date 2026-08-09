@@ -14,7 +14,10 @@ export class InventoryController {
   @Get('branch/:branchId')
   @Public()
   @ApiOperation({ summary: 'Get stock inventory' })
-  async getInventory(@Headers('x-tenant-id') tenantId: string, @Param('branchId') branchId: string) {
+  async getInventory(
+    @Headers('x-tenant-id') tenantId: string,
+    @Param('branchId') branchId: string,
+  ) {
     return this.inventoryService.getInventory(tenantId || 'demo-gourmet', branchId);
   }
 
@@ -24,7 +27,14 @@ export class InventoryController {
   async createItem(
     @Headers('x-tenant-id') tenantId: string,
     @Param('branchId') branchId: string,
-    @Body() body: { name: string; unit: string; quantity: number; minReorderLevel?: number; unitCost?: number },
+    @Body()
+    body: {
+      name: string;
+      unit: string;
+      quantity: number;
+      minReorderLevel?: number;
+      unitCost?: number;
+    },
   ) {
     return this.inventoryService.createInventoryItem(tenantId || 'demo-gourmet', branchId, body);
   }
@@ -52,7 +62,14 @@ export class InventoryController {
   @ApiOperation({ summary: 'Create supplier' })
   async createSupplier(
     @Headers('x-tenant-id') tenantId: string,
-    @Body() body: { name: string; contactPerson?: string; email?: string; phone?: string; address?: string },
+    @Body()
+    body: {
+      name: string;
+      contactPerson?: string;
+      email?: string;
+      phone?: string;
+      address?: string;
+    },
   ) {
     return this.inventoryService.createSupplier(tenantId || 'demo-gourmet', body);
   }
@@ -60,7 +77,10 @@ export class InventoryController {
   @Get('purchase-orders/branch/:branchId')
   @Public()
   @ApiOperation({ summary: 'Get purchase orders' })
-  async getPurchaseOrders(@Headers('x-tenant-id') tenantId: string, @Param('branchId') branchId: string) {
+  async getPurchaseOrders(
+    @Headers('x-tenant-id') tenantId: string,
+    @Param('branchId') branchId: string,
+  ) {
     return this.inventoryService.getPurchaseOrders(tenantId || 'demo-gourmet', branchId);
   }
 

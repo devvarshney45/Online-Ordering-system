@@ -57,7 +57,13 @@ export class PosService {
   }
 
   async processWebhook(payload: { orderId: string; status: string; posTransactionId?: string }) {
-    this.logger.log(`[POS Webhook] Received webhook update for order ${payload.orderId} -> ${payload.status}`);
-    return { received: true, processed: true, posTransactionId: payload.posTransactionId || `POS_TX_${Date.now()}` };
+    this.logger.log(
+      `[POS Webhook] Received webhook update for order ${payload.orderId} -> ${payload.status}`,
+    );
+    return {
+      received: true,
+      processed: true,
+      posTransactionId: payload.posTransactionId || `POS_TX_${Date.now()}`,
+    };
   }
 }

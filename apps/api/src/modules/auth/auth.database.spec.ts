@@ -5,6 +5,7 @@ import { UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../../common/prisma.service';
 import { TenantCacheService } from '../../common/tenant-cache.service';
+import { EmailService } from '../notifications/email.service';
 import { UserRole } from '@prisma/client';
 
 jest.setTimeout(30000);
@@ -15,11 +16,13 @@ describe('AuthService Real Database Integration', () => {
 
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      imports: [
-        ConfigModule.forRoot({ isGlobal: true }),
-        JwtModule.register({}),
+      imports: [ConfigModule.forRoot({ isGlobal: true }), JwtModule.register({})],
+      providers: [
+        AuthService,
+        PrismaService,
+        TenantCacheService,
+        { provide: EmailService, useValue: {} },
       ],
-      providers: [AuthService, PrismaService, TenantCacheService],
     }).compile();
 
     authService = module.get<AuthService>(AuthService);
@@ -79,22 +82,18 @@ describe('AuthService Real Database Integration', () => {
     expect(refreshed.refreshToken).not.toBe(loginRes.refreshToken);
   });
 
-  it(
-    '5. should revoke refresh token on logout and prevent further refreshes',
-    async () => {
-      const loginRes = await authService.login({
-        email: 'admin@demogourmet.com',
-        password: 'Password123!',
-      });
+  it('5. should revoke refresh token on logout and prevent further refreshes', async () => {
+    const loginRes = await authService.login({
+      email: 'admin@demogourmet.com',
+      password: 'Password123!',
+    });
 
-      await authService.logout({ refreshToken: loginRes.refreshToken });
+    await authService.logout({ refreshToken: loginRes.refreshToken });
 
-      await expect(
-        authService.refreshToken({ refreshToken: loginRes.refreshToken }),
-      ).rejects.toThrow(UnauthorizedException);
-    },
-    15000,
-  );
+    await expect(authService.refreshToken({ refreshToken: loginRes.refreshToken })).rejects.toThrow(
+      UnauthorizedException,
+    );
+  }, 15000);
 
   it('6. should authenticate seeded manager (manager@demogourmet.com) with BRANCH_MANAGER role', async () => {
     const res = await authService.login({

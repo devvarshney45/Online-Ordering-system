@@ -1,5 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotificationsService } from './notifications.service';
+import { PrismaService } from '../../common/prisma.service';
+import { EmailService } from './email.service';
 
 // Mock bullmq module
 jest.mock('bullmq', () => {
@@ -26,7 +28,11 @@ describe('NotificationsService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [NotificationsService],
+      providers: [
+        NotificationsService,
+        { provide: PrismaService, useValue: {} },
+        { provide: EmailService, useValue: {} },
+      ],
     }).compile();
 
     service = module.get<NotificationsService>(NotificationsService);

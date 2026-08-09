@@ -15,7 +15,7 @@ export class SubscriptionsService {
           tenantId,
           planName: 'PRO',
           status: 'ACTIVE',
-          pricePerMonth: 99.00,
+          pricePerMonth: 99.0,
           currentPeriodEnd: thirtyDays,
         },
       });

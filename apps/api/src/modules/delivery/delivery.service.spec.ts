@@ -139,6 +139,12 @@ describe('DeliveryService', () => {
 
       const assigned = await service.assignDriver(tenantId, orderId, { driverId });
       const validOtp = assigned.otp;
+      prismaMock.deliveryOtp.findUnique.mockResolvedValue({
+        orderId,
+        otpCode: validOtp,
+        isVerified: false,
+        expiresAt: new Date(Date.now() + 60000),
+      });
 
       // Mock order in OUT_FOR_DELIVERY state for verification
       prismaMock.order.findFirst.mockResolvedValue({

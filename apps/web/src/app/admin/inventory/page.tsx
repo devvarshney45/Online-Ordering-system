@@ -124,7 +124,10 @@ export default function InventoryPage() {
             onChange={(e) => setUnitCost(e.target.value)}
             className="w-32"
           />
-          <Button type="submit" className="bg-amber-400 text-slate-950 hover:bg-amber-500 font-bold">
+          <Button
+            type="submit"
+            className="bg-amber-400 text-slate-950 hover:bg-amber-500 font-bold"
+          >
             Add Stock
           </Button>
         </form>
@@ -159,7 +162,9 @@ export default function InventoryPage() {
                         {isLow && <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />}
                         {i.name}
                       </td>
-                      <td className="p-3 font-bold text-slate-900">{Number(i.quantity).toFixed(2)}</td>
+                      <td className="p-3 font-bold text-slate-900">
+                        {Number(i.quantity).toFixed(2)}
+                      </td>
                       <td className="p-3 text-slate-500">{i.unit}</td>
                       <td className="p-3 text-slate-700">${Number(i.unitCost).toFixed(2)}</td>
                       <td className="p-3">

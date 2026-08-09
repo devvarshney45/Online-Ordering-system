@@ -12,14 +12,24 @@ import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { PrismaService } from '../../common/prisma.service';
 import { TenantCacheService } from '../../common/tenant-cache.service';
-import { RegisterDto, LoginDto, RefreshTokenDto, LogoutDto, RequestOtpDto, VerifyOtpDto } from './dto/auth.dto';
+import {
+  RegisterDto,
+  LoginDto,
+  RefreshTokenDto,
+  LogoutDto,
+  RequestOtpDto,
+  VerifyOtpDto,
+} from './dto/auth.dto';
 import { UserRole, RecordStatus } from '@prisma/client';
 import { JwtPayload } from '../../common/decorators/current-user.decorator';
 import { EmailService } from '../notifications/email.service';
 
 @Injectable()
 export class AuthService {
-  private readonly otpRateLimitStore = new Map<string, { lastRequestedAt: number; attempts: number }>();
+  private readonly otpRateLimitStore = new Map<
+    string,
+    { lastRequestedAt: number; attempts: number }
+  >();
   private readonly OTP_COOLDOWN_MS = 60 * 1000;
   private readonly OTP_MAX_ATTEMPTS = 5;
 
@@ -325,7 +335,12 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  private async storeRefreshToken(userId: string, refreshToken: string, deviceInfo?: string, ipAddress?: string) {
+  private async storeRefreshToken(
+    userId: string,
+    refreshToken: string,
+    deviceInfo?: string,
+    ipAddress?: string,
+  ) {
     const sha256 = crypto.createHash('sha256').update(refreshToken).digest('hex');
     const tokenHash = await bcrypt.hash(sha256, 10);
     const expiresAt = new Date();
@@ -401,7 +416,11 @@ export class AuthService {
       `Your login code is ${otpCode}. It expires in 10 minutes.`,
     );
 
-    return { message: 'OTP generated and sent successfully', email: emailClean, expiresAt: otpExpiresAt };
+    return {
+      message: 'OTP generated and sent successfully',
+      email: emailClean,
+      expiresAt: otpExpiresAt,
+    };
   }
 
   async verifyOtp(dto: VerifyOtpDto, deviceInfo?: string, ipAddress?: string) {
@@ -452,7 +471,14 @@ export class AuthService {
   }
 
   async oauthLogin(
-    dto: { tenantId: string; provider: string; providerId: string; email: string; firstName: string; lastName: string },
+    dto: {
+      tenantId: string;
+      provider: string;
+      providerId: string;
+      email: string;
+      firstName: string;
+      lastName: string;
+    },
     deviceInfo?: string,
     ipAddress?: string,
   ) {

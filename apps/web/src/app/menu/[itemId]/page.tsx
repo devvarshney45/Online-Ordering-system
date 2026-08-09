@@ -96,7 +96,9 @@ export default function MenuItemPage() {
         <div className="text-center bg-white border border-slate-200 rounded-3xl p-10 shadow-xl max-w-md w-full">
           <UtensilsCrossed className="h-12 w-12 text-slate-300 mx-auto mb-3" />
           <p className="text-slate-900 text-xl font-extrabold">Menu item not found</p>
-          <p className="text-slate-400 text-xs mt-1 mb-6">The requested item could not be retrieved.</p>
+          <p className="text-slate-400 text-xs mt-1 mb-6">
+            The requested item could not be retrieved.
+          </p>
           <Link href="/menu">
             <Button className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl px-6 h-11">
               Back to Menu
@@ -139,18 +141,27 @@ export default function MenuItemPage() {
           {/* Right Column: Item Information & Customization */}
           <div className="flex flex-col">
             <div className="flex items-start justify-between gap-4 mb-2">
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">{item.name}</h1>
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
+                {item.name}
+              </h1>
             </div>
 
-            {item.sku && <p className="text-[11px] text-slate-400 mb-2 font-mono uppercase tracking-wider">SKU: {item.sku}</p>}
-            
+            {item.sku && (
+              <p className="text-[11px] text-slate-400 mb-2 font-mono uppercase tracking-wider">
+                SKU: {item.sku}
+              </p>
+            )}
+
             <p className="text-slate-600 text-xs sm:text-sm mb-6 leading-relaxed">
-              {item.description || 'Made fresh to order with choice ingredients by our expert culinary team.'}
+              {item.description ||
+                'Made fresh to order with choice ingredients by our expert culinary team.'}
             </p>
 
             <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-100">
               <div>
-                <span className="text-xs text-slate-400 block font-medium uppercase">Unit Price</span>
+                <span className="text-xs text-slate-400 block font-medium uppercase">
+                  Unit Price
+                </span>
                 <span className="text-3xl font-black text-slate-900">${basePrice.toFixed(2)}</span>
               </div>
               {item.prepTimeMinutes && (
@@ -164,7 +175,9 @@ export default function MenuItemPage() {
             <div className="space-y-6 flex-1">
               {/* Quantity Selector */}
               <div className="flex items-center justify-between bg-slate-50/80 border border-slate-200/80 p-3 rounded-2xl">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider pl-1">Quantity</span>
+                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider pl-1">
+                  Quantity
+                </span>
                 <div className="flex items-center gap-3 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
@@ -173,7 +186,9 @@ export default function MenuItemPage() {
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <span className="w-8 text-center font-extrabold text-slate-900 text-sm">{quantity}</span>
+                  <span className="w-8 text-center font-extrabold text-slate-900 text-sm">
+                    {quantity}
+                  </span>
                   <button
                     onClick={() => setQuantity(quantity + 1)}
                     className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-700 transition-colors"
@@ -186,7 +201,10 @@ export default function MenuItemPage() {
 
               {/* Option Groups / Add-ons */}
               {optionGroups.map((group: any) => (
-                <div key={group.id} className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-3">
+                <div
+                  key={group.id}
+                  className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-3"
+                >
                   <div className="flex items-center justify-between">
                     <h3 className="font-extrabold text-slate-900 text-sm">{group.name}</h3>
                     <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
@@ -226,10 +244,12 @@ export default function MenuItemPage() {
                               disabled={!option.isAvailable}
                               className="h-4 w-4 text-amber-500 focus:ring-amber-400"
                             />
-                            <span className={cn(
-                              'font-bold',
-                              !option.isAvailable && 'line-through text-slate-400'
-                            )}>
+                            <span
+                              className={cn(
+                                'font-bold',
+                                !option.isAvailable && 'line-through text-slate-400',
+                              )}
+                            >
                               {option.name}
                             </span>
                           </div>
@@ -262,8 +282,12 @@ export default function MenuItemPage() {
               {/* Total & Action Button */}
               <div className="border-t border-slate-100 pt-5">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Line Total</span>
-                  <span className="text-3xl font-black text-slate-900">${lineTotal.toFixed(2)}</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    Line Total
+                  </span>
+                  <span className="text-3xl font-black text-slate-900">
+                    ${lineTotal.toFixed(2)}
+                  </span>
                 </div>
                 <Button
                   onClick={handleAddToCart}
@@ -291,4 +315,3 @@ export default function MenuItemPage() {
     </div>
   );
 }
-

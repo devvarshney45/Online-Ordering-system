@@ -90,18 +90,23 @@ export default function AdminLoginPage() {
             <Sparkles className="h-3.5 w-3.5" />
             <span>Merchant Portal</span>
           </div>
-          
+
           <div className="bg-amber-400 text-slate-950 p-3.5 rounded-2xl inline-flex items-center justify-center mb-3 shadow-lg shadow-amber-400/20">
             <Utensils className="h-8 w-8 font-black" />
           </div>
           <h2 className="text-3xl font-black text-white tracking-tight">Merchant Access</h2>
-          <p className="mt-1.5 text-xs sm:text-sm text-slate-300">Sign in to manage your restaurant operations</p>
+          <p className="mt-1.5 text-xs sm:text-sm text-slate-300">
+            Sign in to manage your restaurant operations
+          </p>
         </div>
 
         <div className="bg-slate-900/90 rounded-3xl border border-slate-800 p-8 shadow-2xl backdrop-blur-md">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div>
-              <Label htmlFor="tenantId" className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5">
+              <Label
+                htmlFor="tenantId"
+                className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5"
+              >
                 Tenant ID
               </Label>
               <Input
@@ -115,7 +120,10 @@ export default function AdminLoginPage() {
               )}
             </div>
             <div>
-              <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5">
+              <Label
+                htmlFor="email"
+                className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5"
+              >
                 Email Address
               </Label>
               <Input
@@ -125,10 +133,15 @@ export default function AdminLoginPage() {
                 placeholder="admin@example.com"
                 className="bg-slate-950/80 border-slate-800 text-white placeholder-slate-500 rounded-xl h-11 text-sm focus:ring-2 focus:ring-amber-400"
               />
-              {errors.email && <p className="text-rose-400 text-xs font-bold mt-1.5">{errors.email.message}</p>}
+              {errors.email && (
+                <p className="text-rose-400 text-xs font-bold mt-1.5">{errors.email.message}</p>
+              )}
             </div>
             <div>
-              <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5">
+              <Label
+                htmlFor="password"
+                className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5"
+              >
                 Password
               </Label>
               <Input
@@ -151,7 +164,10 @@ export default function AdminLoginPage() {
           </form>
 
           <div className="mt-6 text-center text-xs">
-            <Link href="/" className="text-amber-400 hover:text-amber-300 font-bold transition-colors">
+            <Link
+              href="/"
+              className="text-amber-400 hover:text-amber-300 font-bold transition-colors"
+            >
               &larr; Return to customer storefront
             </Link>
           </div>
@@ -160,4 +176,3 @@ export default function AdminLoginPage() {
     </div>
   );
 }
-

@@ -1,2 +1,1 @@
-export declare class CartModule {
-}
+export declare class CartModule {}

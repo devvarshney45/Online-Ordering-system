@@ -12,10 +12,7 @@ export class CouponsController {
   @ApiOperation({ summary: 'Validate a coupon code and calculate discount' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
   @ApiResponse({ status: 200, description: 'Coupon is valid' })
-  async validate(
-    @Headers('x-tenant-id') tenantId: string,
-    @Body() dto: ValidateCouponDto,
-  ) {
+  async validate(@Headers('x-tenant-id') tenantId: string, @Body() dto: ValidateCouponDto) {
     if (!tenantId) {
       throw new BadRequestException('x-tenant-id header is required');
     }

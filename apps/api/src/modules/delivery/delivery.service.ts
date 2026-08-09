@@ -174,13 +174,18 @@ export class DeliveryService {
     };
   }
 
-  getOtpForOrder(tenantId: string, orderId: string): Promise<{ orderId: string; otp?: string; hasOtp: boolean }> {
-    return this.prisma.deliveryOtp
-      .findUnique({ where: { orderId } })
-      .then((deliveryOtp) => ({
-        orderId,
-        otp: deliveryOtp && !deliveryOtp.isVerified && deliveryOtp.expiresAt.getTime() > Date.now() ? deliveryOtp.otpCode : undefined,
-        hasOtp: !!deliveryOtp && !deliveryOtp.isVerified && deliveryOtp.expiresAt.getTime() > Date.now(),
-      }));
+  getOtpForOrder(
+    tenantId: string,
+    orderId: string,
+  ): Promise<{ orderId: string; otp?: string; hasOtp: boolean }> {
+    return this.prisma.deliveryOtp.findUnique({ where: { orderId } }).then((deliveryOtp) => ({
+      orderId,
+      otp:
+        deliveryOtp && !deliveryOtp.isVerified && deliveryOtp.expiresAt.getTime() > Date.now()
+          ? deliveryOtp.otpCode
+          : undefined,
+      hasOtp:
+        !!deliveryOtp && !deliveryOtp.isVerified && deliveryOtp.expiresAt.getTime() > Date.now(),
+    }));
   }
 }

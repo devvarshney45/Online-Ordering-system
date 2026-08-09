@@ -33,7 +33,10 @@ export default function AdminDashboardPage() {
 
   const orders = React.useMemo<AdminOrder[]>(() => data?.data || [], [data]);
 
-  const analytics = React.useMemo(() => aggregateAnalytics(orders, data?.total), [orders, data?.total]);
+  const analytics = React.useMemo(
+    () => aggregateAnalytics(orders, data?.total),
+    [orders, data?.total],
+  );
 
   const recentOrders = React.useMemo(
     () =>
@@ -82,7 +85,9 @@ export default function AdminDashboardPage() {
           </div>
           <p className="text-lg font-medium text-slate-900 mb-1">Could not load dashboard data</p>
           <p className="text-sm text-slate-500 mb-6">{getErrorMessage(error)}</p>
-          <Button variant="outline" onClick={() => refetch()}>Try again</Button>
+          <Button variant="outline" onClick={() => refetch()}>
+            Try again
+          </Button>
         </Card>
       </div>
     );

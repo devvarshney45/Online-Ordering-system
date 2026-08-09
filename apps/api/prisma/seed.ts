@@ -164,10 +164,26 @@ async function main() {
 
   // 4. Create Menu Categories
   const categoriesDef = [
-    { name: 'Gourmet Burgers', description: 'Handcrafted artisan beef, chicken, and plant-based burgers', displayOrder: 1 },
-    { name: 'Woodfired Pizzas', description: 'Authentic Neapolitan sourdough pizzas baked at 900°F', displayOrder: 2 },
-    { name: 'Artisan Sides', description: 'Freshly made accompaniments, fries, and salads', displayOrder: 3 },
-    { name: 'Beverages', description: 'Refreshing cold craft beverages and organic lemonades', displayOrder: 4 },
+    {
+      name: 'Gourmet Burgers',
+      description: 'Handcrafted artisan beef, chicken, and plant-based burgers',
+      displayOrder: 1,
+    },
+    {
+      name: 'Woodfired Pizzas',
+      description: 'Authentic Neapolitan sourdough pizzas baked at 900°F',
+      displayOrder: 2,
+    },
+    {
+      name: 'Artisan Sides',
+      description: 'Freshly made accompaniments, fries, and salads',
+      displayOrder: 3,
+    },
+    {
+      name: 'Beverages',
+      description: 'Refreshing cold craft beverages and organic lemonades',
+      displayOrder: 4,
+    },
   ];
 
   const categories = [];
@@ -238,7 +254,8 @@ async function main() {
       categoryId: categoryMap.get('Gourmet Burgers')!,
       sku: 'BURGER-003',
       name: 'Double Smash Cheeseburger',
-      description: 'Two smashed grass-fed beef patties, double American cheese, pickles, and secret sauce',
+      description:
+        'Two smashed grass-fed beef patties, double American cheese, pickles, and secret sauce',
       price: 13.99,
       prepTimeMinutes: 10,
       isVegetarian: false,
@@ -250,7 +267,8 @@ async function main() {
       categoryId: categoryMap.get('Woodfired Pizzas')!,
       sku: 'PIZZA-001',
       name: 'Margherita Supreme Pizza',
-      description: 'San Marzano tomato sauce, fresh mozzarella, organic basil, and extra virgin olive oil',
+      description:
+        'San Marzano tomato sauce, fresh mozzarella, organic basil, and extra virgin olive oil',
       price: 16.99,
       prepTimeMinutes: 18,
       isVegetarian: true,
@@ -277,7 +295,8 @@ async function main() {
       categoryId: categoryMap.get('Woodfired Pizzas')!,
       sku: 'PIZZA-002',
       name: 'Spicy Pepperoni & Honey Pizza',
-      description: 'Artisan pepperoni, fresh mozzarella, crushed red pepper, drizzled with hot honey',
+      description:
+        'Artisan pepperoni, fresh mozzarella, crushed red pepper, drizzled with hot honey',
       price: 18.99,
       prepTimeMinutes: 18,
       isVegetarian: false,
@@ -288,7 +307,8 @@ async function main() {
       categoryId: categoryMap.get('Woodfired Pizzas')!,
       sku: 'PIZZA-003',
       name: 'Truffle Wild Mushroom Pizza',
-      description: 'Roasted shiitake & cremini mushrooms, fontina cheese, truffle cream, and fresh thyme',
+      description:
+        'Roasted shiitake & cremini mushrooms, fontina cheese, truffle cream, and fresh thyme',
       price: 19.49,
       prepTimeMinutes: 20,
       isVegetarian: true,
@@ -300,7 +320,8 @@ async function main() {
       categoryId: categoryMap.get('Artisan Sides')!,
       sku: 'SIDE-001',
       name: 'Parmesan Truffle Fries',
-      description: 'Hand-cut russet potatoes tossed with white truffle oil, grated parmesan, and parsley',
+      description:
+        'Hand-cut russet potatoes tossed with white truffle oil, grated parmesan, and parsley',
       price: 6.99,
       prepTimeMinutes: 8,
       isVegetarian: true,
@@ -311,7 +332,8 @@ async function main() {
       categoryId: categoryMap.get('Artisan Sides')!,
       sku: 'SIDE-002',
       name: 'Crispy Buffalo Wings (8pcs)',
-      description: 'Jumbo chicken wings tossed in signature house buffalo sauce, served with blue cheese dip',
+      description:
+        'Jumbo chicken wings tossed in signature house buffalo sauce, served with blue cheese dip',
       price: 11.99,
       prepTimeMinutes: 12,
       isVegetarian: false,
@@ -333,7 +355,8 @@ async function main() {
       categoryId: categoryMap.get('Artisan Sides')!,
       sku: 'SIDE-004',
       name: 'Organic Garden Green Salad',
-      description: 'Baby arugula, cherry tomatoes, cucumbers, sliced radish, with lemon vinaigrette',
+      description:
+        'Baby arugula, cherry tomatoes, cucumbers, sliced radish, with lemon vinaigrette',
       price: 8.99,
       prepTimeMinutes: 6,
       isVegetarian: true,
@@ -356,7 +379,8 @@ async function main() {
       categoryId: categoryMap.get('Beverages')!,
       sku: 'DRINK-002',
       name: 'Cold Brew Iced Coffee',
-      description: '18-hour steep single-origin Ethiopian cold brew coffee over artisanal ice cubes',
+      description:
+        '18-hour steep single-origin Ethiopian cold brew coffee over artisanal ice cubes',
       price: 5.25,
       prepTimeMinutes: 2,
       isVegetarian: true,
@@ -384,10 +408,25 @@ async function main() {
 
   // 6. Create Table QR Codes
   const qrCodesData = [
-    { code: 'TABLE-01', tableNumber: '1', label: 'Table 1 - Main Dining', branchId: branches[0].id },
-    { code: 'TABLE-02', tableNumber: '2', label: 'Table 2 - Window View', branchId: branches[0].id },
+    {
+      code: 'TABLE-01',
+      tableNumber: '1',
+      label: 'Table 1 - Main Dining',
+      branchId: branches[0].id,
+    },
+    {
+      code: 'TABLE-02',
+      tableNumber: '2',
+      label: 'Table 2 - Window View',
+      branchId: branches[0].id,
+    },
     { code: 'TABLE-03', tableNumber: '3', label: 'Table 3 - VIP Booth', branchId: branches[1].id },
-    { code: 'TABLE-04', tableNumber: '4', label: 'Table 4 - Patio Terrace', branchId: branches[2].id },
+    {
+      code: 'TABLE-04',
+      tableNumber: '4',
+      label: 'Table 4 - Patio Terrace',
+      branchId: branches[2].id,
+    },
   ];
 
   for (const q of qrCodesData) {

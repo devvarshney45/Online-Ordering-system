@@ -7,6 +7,7 @@ import * as crypto from 'crypto';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../../common/prisma.service';
 import { TenantCacheService } from '../../common/tenant-cache.service';
+import { EmailService } from '../notifications/email.service';
 import { UserRole, RecordStatus } from '@prisma/client';
 
 describe('AuthService', () => {
@@ -61,6 +62,7 @@ describe('AuthService', () => {
         { provide: JwtService, useValue: mockJwt },
         { provide: ConfigService, useValue: mockConfig },
         { provide: TenantCacheService, useValue: mockTenantCache },
+        { provide: EmailService, useValue: {} },
       ],
     }).compile();
 

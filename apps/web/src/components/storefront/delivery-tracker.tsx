@@ -29,11 +29,31 @@ interface DeliveryTrackerProps {
 }
 
 const DELIVERY_STAGES = [
-  { status: 'CONFIRMED', label: 'Order Confirmed', icon: CheckCircle2, color: 'text-amber-500 bg-amber-50' },
+  {
+    status: 'CONFIRMED',
+    label: 'Order Confirmed',
+    icon: CheckCircle2,
+    color: 'text-amber-500 bg-amber-50',
+  },
   { status: 'PREPARING', label: 'Preparing', icon: Package, color: 'text-blue-500 bg-blue-50' },
-  { status: 'READY', label: 'Ready for Pickup', icon: Package, color: 'text-violet-500 bg-violet-50' },
-  { status: 'OUT_FOR_DELIVERY', label: 'Out for Delivery', icon: Car, color: 'text-emerald-500 bg-emerald-50' },
-  { status: 'DELIVERED', label: 'Delivered', icon: CheckCircle2, color: 'text-emerald-600 bg-emerald-50' },
+  {
+    status: 'READY',
+    label: 'Ready for Pickup',
+    icon: Package,
+    color: 'text-violet-500 bg-violet-50',
+  },
+  {
+    status: 'OUT_FOR_DELIVERY',
+    label: 'Out for Delivery',
+    icon: Car,
+    color: 'text-emerald-500 bg-emerald-50',
+  },
+  {
+    status: 'DELIVERED',
+    label: 'Delivered',
+    icon: CheckCircle2,
+    color: 'text-emerald-600 bg-emerald-50',
+  },
 ];
 
 const STATUS_STAGE_MAP: Record<string, number> = {
@@ -117,19 +137,27 @@ export function DeliveryTracker({
                     isCompleted
                       ? 'bg-emerald-100 text-emerald-600 ring-2 ring-emerald-300'
                       : isCurrent
-                      ? `${stage.color} ring-2 ring-current/30`
-                      : 'bg-slate-100 text-slate-400',
+                        ? `${stage.color} ring-2 ring-current/30`
+                        : 'bg-slate-100 text-slate-400',
                   )}
                 >
                   <StageIcon className="h-5 w-5" />
                 </div>
-                <p className={cn('text-[9px] font-bold mt-1.5 text-center leading-tight', isCurrent ? 'text-slate-900' : 'text-slate-400')}>
+                <p
+                  className={cn(
+                    'text-[9px] font-bold mt-1.5 text-center leading-tight',
+                    isCurrent ? 'text-slate-900' : 'text-slate-400',
+                  )}
+                >
                   {stage.label}
                 </p>
               </div>
               {idx < DELIVERY_STAGES.length - 1 && (
                 <div
-                  className={cn('flex-1 h-0.5 mx-1 min-w-[16px] transition-all', currentStage > idx + 1 ? 'bg-emerald-400' : 'bg-slate-200')}
+                  className={cn(
+                    'flex-1 h-0.5 mx-1 min-w-[16px] transition-all',
+                    currentStage > idx + 1 ? 'bg-emerald-400' : 'bg-slate-200',
+                  )}
                 />
               )}
             </React.Fragment>
@@ -145,8 +173,12 @@ export function DeliveryTracker({
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Delivery Verification OTP</p>
-              <p className="text-xs text-slate-300">Provide this 6-digit code to your driver upon arrival</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+                Delivery Verification OTP
+              </p>
+              <p className="text-xs text-slate-300">
+                Provide this 6-digit code to your driver upon arrival
+              </p>
             </div>
           </div>
           <div className="bg-emerald-400 text-emerald-950 px-4 py-2 rounded-xl font-mono text-xl font-black tracking-widest shadow-inner">
@@ -161,7 +193,9 @@ export function DeliveryTracker({
           <Clock className="h-5 w-5 text-amber-500 flex-shrink-0" />
           <div>
             <p className="text-xs font-bold text-slate-900">Estimated delivery time</p>
-            <p className="text-xs text-slate-600 mt-0.5">~{estimatedMinutes} minutes · From {branchName}</p>
+            <p className="text-xs text-slate-600 mt-0.5">
+              ~{estimatedMinutes} minutes · From {branchName}
+            </p>
           </div>
         </div>
       )}
@@ -218,8 +252,24 @@ export function DeliveryTracker({
                 <div className="relative h-40 bg-gradient-to-br from-slate-100 to-slate-200 rounded-xl overflow-hidden flex items-center justify-center">
                   <div className="absolute inset-0 opacity-20">
                     <svg viewBox="0 0 400 160" className="w-full h-full">
-                      <line x1="0" y1="80" x2="400" y2="80" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="8,4" />
-                      <line x1="200" y1="0" x2="200" y2="160" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="8,4" />
+                      <line
+                        x1="0"
+                        y1="80"
+                        x2="400"
+                        y2="80"
+                        stroke="#cbd5e1"
+                        strokeWidth="2"
+                        strokeDasharray="8,4"
+                      />
+                      <line
+                        x1="200"
+                        y1="0"
+                        x2="200"
+                        y2="160"
+                        stroke="#cbd5e1"
+                        strokeWidth="2"
+                        strokeDasharray="8,4"
+                      />
                       <circle cx="50" cy="50" r="20" fill="#f1f5f9" />
                       <circle cx="350" cy="50" r="20" fill="#f1f5f9" />
                       <circle cx="50" cy="130" r="20" fill="#f1f5f9" />
@@ -233,15 +283,21 @@ export function DeliveryTracker({
                           <Car className="h-8 w-8 text-emerald-600 animate-bounce" />
                           <span className="absolute -top-1 -right-1 w-2 h-2 bg-emerald-400 rounded-full animate-ping" />
                         </div>
-                        <p className="text-xs font-bold text-slate-700 mt-2">Driver is on the way!</p>
+                        <p className="text-xs font-bold text-slate-700 mt-2">
+                          Driver is on the way!
+                        </p>
                         {distanceFromDriver && (
-                          <p className="text-[10px] text-slate-500">~{distanceFromDriver.toFixed(1)} km away</p>
+                          <p className="text-[10px] text-slate-500">
+                            ~{distanceFromDriver.toFixed(1)} km away
+                          </p>
                         )}
                       </>
                     ) : (
                       <>
                         <Package className="h-8 w-8 text-amber-500" />
-                        <p className="text-xs font-bold text-slate-700 mt-2">Preparing your order</p>
+                        <p className="text-xs font-bold text-slate-700 mt-2">
+                          Preparing your order
+                        </p>
                         <p className="text-[10px] text-slate-500">Driver will be assigned soon</p>
                       </>
                     )}

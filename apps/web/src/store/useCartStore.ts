@@ -122,7 +122,9 @@ export const useCartStore = create<CartState>()(
 
         // Optimistic UI update immediately
         set((state) => {
-          const existingIndex = state.items.findIndex((i) => i.id === cartItemId || i.menuItemId === item.menuItemId);
+          const existingIndex = state.items.findIndex(
+            (i) => i.id === cartItemId || i.menuItemId === item.menuItemId,
+          );
           if (existingIndex >= 0) {
             const updated = [...state.items];
             const existing = updated[existingIndex];
@@ -189,7 +191,9 @@ export const useCartStore = create<CartState>()(
         const tenantId = get().tenantId || 'demo-gourmet';
         const sessionId = get().sessionId || getInitialSessionId();
 
-        set((state) => ({ items: state.items.filter((item) => item.id !== id && item.menuItemId !== id) }));
+        set((state) => ({
+          items: state.items.filter((item) => item.id !== id && item.menuItemId !== id),
+        }));
 
         try {
           await api.delete(`/cart/items/${id}`, {

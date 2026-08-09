@@ -63,15 +63,38 @@ export default function AdminSettingsPage() {
   const token = useAuthStore((s) => s.accessToken);
   const headers = { 'x-tenant-id': tenantId, Authorization: `Bearer ${token}` };
 
-  const [activeTab, setActiveTab] = useState<'profile' | 'hours' | 'ordering' | 'delivery' | 'integrations'>('profile');
+  const [activeTab, setActiveTab] = useState<
+    'profile' | 'hours' | 'ordering' | 'delivery' | 'integrations'
+  >('profile');
   const [orderingPaused, setOrderingPaused] = useState(false);
   const [savingHours, setSavingHours] = useState(false);
   const [savingZone, setSavingZone] = useState(false);
   const [businessHours, setBusinessHours] = useState<BusinessHour[]>(DEFAULT_HOURS);
   const [zones, setZones] = useState<DeliveryZone[]>([
-    { id: '1', name: 'Local (0–5 km)', minDistance: 0, maxDistance: 5, deliveryFee: 2.99, estimatedMinutes: 25 },
-    { id: '2', name: 'Nearby (5–15 km)', minDistance: 5, maxDistance: 15, deliveryFee: 4.99, estimatedMinutes: 40 },
-    { id: '3', name: 'Extended (15–30 km)', minDistance: 15, maxDistance: 30, deliveryFee: 7.99, estimatedMinutes: 60 },
+    {
+      id: '1',
+      name: 'Local (0–5 km)',
+      minDistance: 0,
+      maxDistance: 5,
+      deliveryFee: 2.99,
+      estimatedMinutes: 25,
+    },
+    {
+      id: '2',
+      name: 'Nearby (5–15 km)',
+      minDistance: 5,
+      maxDistance: 15,
+      deliveryFee: 4.99,
+      estimatedMinutes: 40,
+    },
+    {
+      id: '3',
+      name: 'Extended (15–30 km)',
+      minDistance: 15,
+      maxDistance: 30,
+      deliveryFee: 7.99,
+      estimatedMinutes: 60,
+    },
   ]);
   const [newZone, setNewZone] = useState<Omit<DeliveryZone, 'id'>>({
     name: '',
@@ -154,7 +177,13 @@ export default function AdminSettingsPage() {
       setZones(updatedZones);
       await api.patch('/admin-config', { deliveryZones: updatedZones }, headers);
       await queryClient.invalidateQueries({ queryKey: ['admin-config', tenantId] });
-      setNewZone({ name: '', minDistance: 0, maxDistance: 10, deliveryFee: 3.99, estimatedMinutes: 30 });
+      setNewZone({
+        name: '',
+        minDistance: 0,
+        maxDistance: 10,
+        deliveryFee: 3.99,
+        estimatedMinutes: 30,
+      });
       addToast({ title: 'Delivery zone added to server', variant: 'success' });
     } catch (err) {
       addToast({ title: 'Failed to add delivery zone', variant: 'destructive' });
@@ -187,7 +216,9 @@ export default function AdminSettingsPage() {
     <div className="p-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
-        <p className="text-sm text-slate-500 mt-0.5">Manage restaurant configuration, hours, and integrations</p>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Manage restaurant configuration, hours, and integrations
+        </p>
       </div>
 
       {/* Tab navigation */}
@@ -232,7 +263,10 @@ export default function AdminSettingsPage() {
                   { label: 'Currency', value: tenant.currency || 'USD' },
                   { label: 'Tax Rate', value: `${((tenant.taxRate || 0.08) * 100).toFixed(1)}%` },
                 ].map((item) => (
-                  <div key={item.label} className="rounded-xl border border-slate-200 p-4 bg-slate-50/50">
+                  <div
+                    key={item.label}
+                    className="rounded-xl border border-slate-200 p-4 bg-slate-50/50"
+                  >
                     <p className="text-xs text-slate-500 mb-1">{item.label}</p>
                     <p className="font-semibold text-slate-900">{item.value}</p>
                   </div>
@@ -279,7 +313,12 @@ export default function AdminSettingsPage() {
                   )}
                 >
                   <div className="w-28 flex-shrink-0">
-                    <p className={cn('text-sm font-semibold', hour.isOpen ? 'text-slate-900' : 'text-slate-400')}>
+                    <p
+                      className={cn(
+                        'text-sm font-semibold',
+                        hour.isOpen ? 'text-slate-900' : 'text-slate-400',
+                      )}
+                    >
                       {hour.day}
                     </p>
                   </div>
@@ -302,7 +341,12 @@ export default function AdminSettingsPage() {
                         )}
                       />
                     </div>
-                    <span className={cn('text-xs font-medium', hour.isOpen ? 'text-emerald-600' : 'text-slate-400')}>
+                    <span
+                      className={cn(
+                        'text-xs font-medium',
+                        hour.isOpen ? 'text-emerald-600' : 'text-slate-400',
+                      )}
+                    >
                       {hour.isOpen ? 'Open' : 'Closed'}
                     </span>
                   </label>
@@ -314,7 +358,9 @@ export default function AdminSettingsPage() {
                           value={hour.openTime}
                           onChange={(e) =>
                             setBusinessHours((prev) =>
-                              prev.map((h, idx) => (idx === i ? { ...h, openTime: e.target.value } : h)),
+                              prev.map((h, idx) =>
+                                idx === i ? { ...h, openTime: e.target.value } : h,
+                              ),
                             )
                           }
                           className="text-sm border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-amber-400"
@@ -325,7 +371,9 @@ export default function AdminSettingsPage() {
                           value={hour.closeTime}
                           onChange={(e) =>
                             setBusinessHours((prev) =>
-                              prev.map((h, idx) => (idx === i ? { ...h, closeTime: e.target.value } : h)),
+                              prev.map((h, idx) =>
+                                idx === i ? { ...h, closeTime: e.target.value } : h,
+                              ),
                             )
                           }
                           className="text-sm border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-amber-400"
@@ -357,10 +405,16 @@ export default function AdminSettingsPage() {
                 <div
                   className={cn(
                     'w-14 h-14 rounded-2xl flex items-center justify-center',
-                    orderingPaused ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600',
+                    orderingPaused
+                      ? 'bg-rose-100 text-rose-600'
+                      : 'bg-emerald-100 text-emerald-600',
                   )}
                 >
-                  {orderingPaused ? <PowerOff className="h-7 w-7" /> : <Power className="h-7 w-7" />}
+                  {orderingPaused ? (
+                    <PowerOff className="h-7 w-7" />
+                  ) : (
+                    <Power className="h-7 w-7" />
+                  )}
                 </div>
                 <div>
                   <p className="font-bold text-slate-900 text-lg">
@@ -403,7 +457,9 @@ export default function AdminSettingsPage() {
                   <span
                     className={cn(
                       'text-xs font-bold px-2 py-0.5 rounded-full',
-                      item.enabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500',
+                      item.enabled
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-slate-100 text-slate-500',
                     )}
                   >
                     {item.enabled ? 'Enabled' : 'Disabled'}
@@ -435,7 +491,8 @@ export default function AdminSettingsPage() {
                     <div>
                       <p className="font-semibold text-slate-900">{zone.name}</p>
                       <p className="text-xs text-slate-500">
-                        {zone.minDistance}–{zone.maxDistance} km · ${zone.deliveryFee} fee · ~{zone.estimatedMinutes} min
+                        {zone.minDistance}–{zone.maxDistance} km · ${zone.deliveryFee} fee · ~
+                        {zone.estimatedMinutes} min
                       </p>
                     </div>
                   </div>
@@ -497,7 +554,9 @@ export default function AdminSettingsPage() {
                   <Input
                     type="number"
                     value={newZone.estimatedMinutes}
-                    onChange={(e) => setNewZone((z) => ({ ...z, estimatedMinutes: +e.target.value }))}
+                    onChange={(e) =>
+                      setNewZone((z) => ({ ...z, estimatedMinutes: +e.target.value }))
+                    }
                     className="mt-1 h-9 text-sm"
                   />
                 </div>
@@ -507,7 +566,11 @@ export default function AdminSettingsPage() {
                 disabled={savingZone}
                 className="h-9 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl border-0"
               >
-                {savingZone ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+                {savingZone ? (
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                ) : (
+                  <Plus className="h-4 w-4 mr-2" />
+                )}
                 Add Zone
               </Button>
             </div>
@@ -573,7 +636,9 @@ export default function AdminSettingsPage() {
                       <p className="text-xs text-slate-500">{item.description}</p>
                     </div>
                   </div>
-                  <span className={cn('text-xs font-bold px-2.5 py-1 rounded-full', item.statusClass)}>
+                  <span
+                    className={cn('text-xs font-bold px-2.5 py-1 rounded-full', item.statusClass)}
+                  >
                     {item.status}
                   </span>
                 </div>

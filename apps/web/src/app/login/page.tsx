@@ -70,14 +70,11 @@ export default function LoginPage() {
 
   const verifyOtpMutation = useMutation({
     mutationFn: async (data: { tenantId: string; email: string; otpCode: string }) =>
-      api.post<{ user: any; accessToken: string; refreshToken: string }>(
-        '/auth/otp/verify',
-        {
-          tenantId: data.tenantId,
-          email: data.email,
-          code: data.otpCode,
-        },
-      ),
+      api.post<{ user: any; accessToken: string; refreshToken: string }>('/auth/otp/verify', {
+        tenantId: data.tenantId,
+        email: data.email,
+        code: data.otpCode,
+      }),
     onSuccess: (response) => {
       login(response.user, response.accessToken, response.refreshToken);
       addToast({
@@ -109,14 +106,17 @@ export default function LoginPage() {
       const firstName = emailValue.split('@')[0] || 'OAuth';
       const lastName = 'User';
 
-      return api.post<{ user: any; accessToken: string; refreshToken: string }>('/auth/oauth/login', {
-        tenantId: tenantIdValue,
-        provider,
-        providerId,
-        email: emailValue,
-        firstName,
-        lastName,
-      });
+      return api.post<{ user: any; accessToken: string; refreshToken: string }>(
+        '/auth/oauth/login',
+        {
+          tenantId: tenantIdValue,
+          provider,
+          providerId,
+          email: emailValue,
+          firstName,
+          lastName,
+        },
+      );
     },
     onSuccess: (response) => {
       login(response.user, response.accessToken, response.refreshToken);
@@ -167,12 +167,20 @@ export default function LoginPage() {
 
   const onSubmit = (data: LoginForm) => {
     if (isOtpMode) {
-      verifyOtpMutation.mutate({ tenantId: data.tenantId, email: data.email, otpCode: data.otpCode! });
+      verifyOtpMutation.mutate({
+        tenantId: data.tenantId,
+        email: data.email,
+        otpCode: data.otpCode!,
+      });
       return;
     }
 
     if (otpRequested && otpCodeValue) {
-      verifyOtpMutation.mutate({ tenantId: data.tenantId, email: data.email, otpCode: data.otpCode! });
+      verifyOtpMutation.mutate({
+        tenantId: data.tenantId,
+        email: data.email,
+        otpCode: data.otpCode!,
+      });
       return;
     }
 
@@ -243,8 +251,16 @@ export default function LoginPage() {
             )}
 
             <div className="grid gap-3">
-              <Button type="submit" className="w-full" disabled={loginMutation.isPending || verifyOtpMutation.isPending}>
-                {isOtpMode || otpRequested ? 'Verify OTP' : loginMutation.isPending ? 'Signing in...' : 'Sign in'}
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={loginMutation.isPending || verifyOtpMutation.isPending}
+              >
+                {isOtpMode || otpRequested
+                  ? 'Verify OTP'
+                  : loginMutation.isPending
+                    ? 'Signing in...'
+                    : 'Sign in'}
               </Button>
               {!isOtpMode && (
                 <Button
@@ -268,7 +284,9 @@ export default function LoginPage() {
                   onClick={() => oauthLoginMutation.mutate('GOOGLE')}
                   disabled={oauthLoginMutation.isPending}
                 >
-                  {oauthLoginMutation.isPending ? 'Signing in with Google...' : 'Continue with Google'}
+                  {oauthLoginMutation.isPending
+                    ? 'Signing in with Google...'
+                    : 'Continue with Google'}
                 </Button>
                 <Button
                   type="button"
@@ -277,7 +295,9 @@ export default function LoginPage() {
                   onClick={() => oauthLoginMutation.mutate('GITHUB')}
                   disabled={oauthLoginMutation.isPending}
                 >
-                  {oauthLoginMutation.isPending ? 'Signing in with GitHub...' : 'Continue with GitHub'}
+                  {oauthLoginMutation.isPending
+                    ? 'Signing in with GitHub...'
+                    : 'Continue with GitHub'}
                 </Button>
               </div>
             )}

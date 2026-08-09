@@ -44,7 +44,10 @@ export default function MenuPageClient() {
   const { data: itemsData, isLoading: itemsLoading } = useQuery(
     getMenuItemsQueryOptions(tenantId, itemFilters),
   );
-  const items = useMemo<MenuItem[]>(() => unwrapApiResponse<MenuItem[]>(itemsData as any) || [], [itemsData]);
+  const items = useMemo<MenuItem[]>(
+    () => unwrapApiResponse<MenuItem[]>(itemsData as any) || [],
+    [itemsData],
+  );
 
   const filteredItems = useMemo(() => {
     if (!dietaryFilters.vegetarian && !dietaryFilters.vegan && !dietaryFilters.glutenFree) {
@@ -69,13 +72,15 @@ export default function MenuPageClient() {
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Full Kitchen Menu</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">Our Dishes & Specials</h1>
+              <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                Our Dishes & Specials
+              </h1>
               <p className="text-slate-300 text-xs sm:text-sm mt-1">
                 Showing {filteredItems.length} item{filteredItems.length !== 1 ? 's' : ''}
                 {searchQuery && ` matching "${searchQuery}"`}
               </p>
             </div>
-            
+
             <div className="flex items-center gap-3">
               <Button
                 variant="outline"
@@ -94,7 +99,10 @@ export default function MenuPageClient() {
             {categoriesLoading ? (
               <div className="flex gap-2 overflow-x-auto pb-2">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="h-9 w-28 bg-slate-800/60 rounded-xl animate-pulse shrink-0" />
+                  <div
+                    key={i}
+                    className="h-9 w-28 bg-slate-800/60 rounded-xl animate-pulse shrink-0"
+                  />
                 ))}
               </div>
             ) : (
@@ -122,10 +130,15 @@ export default function MenuPageClient() {
                 ].map((filter) => {
                   const isChecked = dietaryFilters[filter.key as keyof typeof dietaryFilters];
                   return (
-                    <label key={filter.key} className={cn(
-                      'flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition-all text-xs font-semibold',
-                      isChecked ? 'bg-amber-400/10 border-amber-400 text-slate-950' : 'bg-slate-50/50 border-slate-200/80 text-slate-600 hover:bg-slate-100'
-                    )}>
+                    <label
+                      key={filter.key}
+                      className={cn(
+                        'flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition-all text-xs font-semibold',
+                        isChecked
+                          ? 'bg-amber-400/10 border-amber-400 text-slate-950'
+                          : 'bg-slate-50/50 border-slate-200/80 text-slate-600 hover:bg-slate-100',
+                      )}
+                    >
                       <span>{filter.label}</span>
                       <input
                         type="checkbox"
@@ -162,7 +175,10 @@ export default function MenuPageClient() {
                   { key: 'vegan', label: 'Vegan' },
                   { key: 'glutenFree', label: 'Gluten Free' },
                 ].map((filter) => (
-                  <label key={filter.key} className="flex items-center gap-2.5 p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer">
+                  <label
+                    key={filter.key}
+                    className="flex items-center gap-2.5 p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer"
+                  >
                     <input
                       type="checkbox"
                       checked={dietaryFilters[filter.key as keyof typeof dietaryFilters]}
@@ -193,7 +209,9 @@ export default function MenuPageClient() {
               <div className="text-center py-20 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-8">
                 <Utensils className="h-12 w-12 text-slate-300 mx-auto mb-3" />
                 <p className="text-slate-900 font-bold text-lg">No menu items found</p>
-                <p className="text-slate-400 text-sm mt-1">Try adjusting your search query or dietary filters</p>
+                <p className="text-slate-400 text-sm mt-1">
+                  Try adjusting your search query or dietary filters
+                </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -208,4 +226,3 @@ export default function MenuPageClient() {
     </div>
   );
 }
-

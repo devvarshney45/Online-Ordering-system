@@ -16,7 +16,6 @@ import { ArrowLeft, Clock, Sparkles, XCircle } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { DeliveryTracker } from '@/components/storefront/delivery-tracker';
 
-
 export default function OrderDetailPage({ params }: { params: { orderId: string } }) {
   const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
@@ -26,13 +25,9 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
   const orderId = params.orderId;
   const { addToast } = useToast();
 
-  useRealtimeOrders(
-    tenantId,
-    undefined,
-    () => {
-      queryClient.invalidateQueries({ queryKey: ['orders', tenantId, 'detail', orderId] });
-    },
-  );
+  useRealtimeOrders(tenantId, undefined, () => {
+    queryClient.invalidateQueries({ queryKey: ['orders', tenantId, 'detail', orderId] });
+  });
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -60,12 +55,20 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
       });
     },
     onSuccess: () => {
-      addToast({ title: 'Order cancelled', description: 'Your order has been cancelled.', variant: 'success' });
+      addToast({
+        title: 'Order cancelled',
+        description: 'Your order has been cancelled.',
+        variant: 'success',
+      });
       queryClient.invalidateQueries({ queryKey: ['orders', tenantId, 'detail', orderId] });
       queryClient.invalidateQueries({ queryKey: ['orders', tenantId, user?.id] });
     },
     onError: (err) => {
-      addToast({ title: 'Cancel failed', description: err instanceof Error ? err.message : 'Unknown error', variant: 'destructive' });
+      addToast({
+        title: 'Cancel failed',
+        description: err instanceof Error ? err.message : 'Unknown error',
+        variant: 'destructive',
+      });
     },
   });
 
@@ -96,7 +99,9 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
       <div className="min-h-screen bg-slate-50/60 flex items-center justify-center p-4">
         <div className="text-center bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full shadow-xl">
           <p className="text-slate-900 font-extrabold text-xl mb-2">Order Not Found</p>
-          <p className="text-slate-400 text-xs mb-6">Could not retrieve tracking details for this order.</p>
+          <p className="text-slate-400 text-xs mb-6">
+            Could not retrieve tracking details for this order.
+          </p>
           <Link href="/account/orders">
             <Button className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl px-6 h-10">
               Back to Orders
@@ -125,46 +130,65 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
                 <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                 <span>Live Order Tracking</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900">Order #{order.orderNumber}</h1>
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
+                Order #{order.orderNumber}
+              </h1>
               <p className="text-xs text-slate-400 mt-1 flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" />
                 {new Date(order.createdAt).toLocaleString()}
               </p>
             </div>
             <OrderStatusBadge status={order.status} />
-            {order.userId === user?.id && (order.status === 'PENDING' || order.status === 'CONFIRMED') && (
-              <Button
-                onClick={handleCancel}
-                disabled={isCancelling || cancelMutation.isPending}
-                className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl px-4 h-9 text-xs font-bold"
-              >
-                <XCircle className="h-4 w-4 mr-1.5" />
-                {isCancelling || cancelMutation.isPending ? 'Cancelling...' : 'Cancel Order'}
-              </Button>
-            )}
+            {order.userId === user?.id &&
+              (order.status === 'PENDING' || order.status === 'CONFIRMED') && (
+                <Button
+                  onClick={handleCancel}
+                  disabled={isCancelling || cancelMutation.isPending}
+                  className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl px-4 h-9 text-xs font-bold"
+                >
+                  <XCircle className="h-4 w-4 mr-1.5" />
+                  {isCancelling || cancelMutation.isPending ? 'Cancelling...' : 'Cancel Order'}
+                </Button>
+              )}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Branch</p>
-              <p className="font-extrabold text-xs text-slate-900">{order.branch?.name || 'Main Kitchen'}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Branch
+              </p>
+              <p className="font-extrabold text-xs text-slate-900">
+                {order.branch?.name || 'Main Kitchen'}
+              </p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Service Type</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Service Type
+              </p>
               <p className="font-extrabold text-xs text-slate-900">{order.type}</p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Payment</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Payment
+              </p>
               <p className="font-extrabold text-xs text-slate-900">{order.paymentStatus}</p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total</p>
-              <p className="font-black text-sm text-slate-900">${Number(order.totalAmount).toFixed(2)}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Total
+              </p>
+              <p className="font-black text-sm text-slate-900">
+                ${Number(order.totalAmount).toFixed(2)}
+              </p>
             </div>
             {order.scheduledAt && (
               <div className="col-span-2 sm:col-span-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Scheduled For</p>
-                <p className="font-extrabold text-xs text-slate-900">{new Date(order.scheduledAt).toLocaleString()}</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  Scheduled For
+                </p>
+                <p className="font-extrabold text-xs text-slate-900">
+                  {new Date(order.scheduledAt).toLocaleString()}
+                </p>
               </div>
             )}
           </div>
@@ -182,9 +206,13 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
                       <p className="font-bold text-slate-900">
                         {item.quantity}x {item.menuItemName}
                       </p>
-                      {item.notes && <p className="text-xs text-slate-500 mt-0.5 italic">Note: {item.notes}</p>}
+                      {item.notes && (
+                        <p className="text-xs text-slate-500 mt-0.5 italic">Note: {item.notes}</p>
+                      )}
                     </div>
-                    <span className="font-bold text-slate-900">${Number(item.subtotal).toFixed(2)}</span>
+                    <span className="font-bold text-slate-900">
+                      ${Number(item.subtotal).toFixed(2)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -212,13 +240,18 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
               </h3>
               <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
                 {order.statusHistory.map((history: any) => (
-                  <div key={history.id} className="relative flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+                  <div
+                    key={history.id}
+                    className="relative flex flex-col sm:flex-row sm:items-center gap-2 text-xs"
+                  >
                     <span className="absolute -left-6 top-1.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-4 ring-white" />
                     <OrderStatusBadge status={history.status} />
                     <span className="text-slate-400 font-semibold text-[11px]">
                       {new Date(history.createdAt).toLocaleString()}
                     </span>
-                    {history.note && <span className="text-slate-600 font-medium">— {history.note}</span>}
+                    {history.note && (
+                      <span className="text-slate-600 font-medium">— {history.note}</span>
+                    )}
                   </div>
                 ))}
               </div>
@@ -229,4 +262,3 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
     </div>
   );
 }
-

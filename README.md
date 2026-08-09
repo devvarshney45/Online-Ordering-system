@@ -234,13 +234,13 @@ npx prisma migrate status --schema=apps/api/prisma/schema.prisma
 
 ### Seeded Demo Accounts (Password: `Password123!`)
 
-| Role | Email | Access Scope |
-| --- | --- | --- |
-| **Tenant Admin** | `admin@demogourmet.com` | Full tenant admin & portal management |
-| **Branch Manager** | `manager@demogourmet.com` | Branch operations & menu management |
-| **Kitchen Staff** | `kitchen@demogourmet.com` | Real-time Kitchen Display System (KDS) |
-| **Delivery Driver** | `driver@demogourmet.com` | Driver dispatch & OTP verification |
-| **Customer** | `customer@demogourmet.com` | Storefront ordering & loyalty |
+| Role                | Email                      | Access Scope                           |
+| ------------------- | -------------------------- | -------------------------------------- |
+| **Tenant Admin**    | `admin@demogourmet.com`    | Full tenant admin & portal management  |
+| **Branch Manager**  | `manager@demogourmet.com`  | Branch operations & menu management    |
+| **Kitchen Staff**   | `kitchen@demogourmet.com`  | Real-time Kitchen Display System (KDS) |
+| **Delivery Driver** | `driver@demogourmet.com`   | Driver dispatch & OTP verification     |
+| **Customer**        | `customer@demogourmet.com` | Storefront ordering & loyalty          |
 
 ---
 

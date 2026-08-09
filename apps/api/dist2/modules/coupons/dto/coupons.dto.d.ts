@@ -1,4 +1,4 @@
 export declare class ValidateCouponDto {
-    code: string;
-    subtotal: string;
+  code: string;
+  subtotal: string;
 }

@@ -1,14 +1,14 @@
 export declare class AssignDriverDto {
-    driverId: string;
+  driverId: string;
 }
 export declare class VerifyOtpDto {
-    otp: string;
+  otp: string;
 }
 export declare class DeliveryStatusDto {
-    orderId: string;
-    orderNumber: string;
-    driverId: string;
-    status: string;
-    deliveryAddress: unknown;
-    otp?: string;
+  orderId: string;
+  orderNumber: string;
+  driverId: string;
+  status: string;
+  deliveryAddress: unknown;
+  otp?: string;
 }

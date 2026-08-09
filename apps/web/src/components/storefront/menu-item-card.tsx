@@ -84,11 +84,17 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
         <div className="flex items-center justify-between mt-auto gap-2 pt-2 border-t border-slate-100">
           <div>
             <span className="text-xs text-slate-400 block -mb-1 font-medium">Price</span>
-            <span className="text-lg font-black text-slate-900">${Number(item.price).toFixed(2)}</span>
+            <span className="text-lg font-black text-slate-900">
+              ${Number(item.price).toFixed(2)}
+            </span>
           </div>
           <div className="flex gap-2">
             <Link href={`/menu/${item.id}`}>
-              <Button variant="outline" size="sm" className="border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold px-3 h-9">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold px-3 h-9"
+              >
                 View
               </Button>
             </Link>
@@ -119,4 +125,3 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
     </div>
   );
 }
-

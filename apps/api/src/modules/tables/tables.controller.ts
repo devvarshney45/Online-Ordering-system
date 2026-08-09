@@ -43,7 +43,10 @@ export class TablesController {
   @Get('reservations/branch/:branchId')
   @Public()
   @ApiOperation({ summary: 'Get table reservations' })
-  async getReservations(@Headers('x-tenant-id') tenantId: string, @Param('branchId') branchId: string) {
+  async getReservations(
+    @Headers('x-tenant-id') tenantId: string,
+    @Param('branchId') branchId: string,
+  ) {
     return this.tablesService.getReservations(tenantId || 'demo-gourmet', branchId);
   }
 

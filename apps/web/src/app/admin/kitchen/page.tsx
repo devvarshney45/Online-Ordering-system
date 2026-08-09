@@ -39,7 +39,11 @@ export default function KitchenPage() {
       addToast({ title: `Order status changed to ${status}`, variant: 'success' });
       fetchKitchenTickets();
     } catch (err: any) {
-      addToast({ title: 'Failed to update order', description: err.message, variant: 'destructive' });
+      addToast({
+        title: 'Failed to update order',
+        description: err.message,
+        variant: 'destructive',
+      });
     }
   };
 
@@ -55,7 +59,12 @@ export default function KitchenPage() {
             Live kitchen prep tickets and cooking station workflow updates.
           </p>
         </div>
-        <Button onClick={fetchKitchenTickets} variant="outline" size="sm" className="bg-slate-800 text-white border-slate-700 hover:bg-slate-700 gap-2">
+        <Button
+          onClick={fetchKitchenTickets}
+          variant="outline"
+          size="sm"
+          className="bg-slate-800 text-white border-slate-700 hover:bg-slate-700 gap-2"
+        >
           <RefreshCw className="h-4 w-4" /> Auto-Sync Active
         </Button>
       </div>
@@ -66,21 +75,35 @@ export default function KitchenPage() {
         <Card className="p-12 text-center bg-slate-800/80 border-slate-700 text-slate-400">
           <Utensils className="h-12 w-12 text-slate-600 mx-auto mb-3" />
           <p className="font-bold text-slate-300">Kitchen Queue Clean!</p>
-          <p className="text-xs text-slate-500 mt-1">No active cooking tickets currently pending.</p>
+          <p className="text-xs text-slate-500 mt-1">
+            No active cooking tickets currently pending.
+          </p>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {orders.map((order) => (
-            <Card key={order.id} className="p-5 bg-slate-800 border-2 border-slate-700 rounded-2xl flex flex-col justify-between shadow-xl">
+            <Card
+              key={order.id}
+              className="p-5 bg-slate-800 border-2 border-slate-700 rounded-2xl flex flex-col justify-between shadow-xl"
+            >
               <div>
                 <div className="flex items-center justify-between border-b border-slate-700 pb-3 mb-3">
                   <div>
-                    <span className="font-black text-lg text-amber-400 block">#{order.orderNumber}</span>
-                    <span className="text-xs text-slate-400 uppercase font-bold">{order.type.replace('_', ' ')} {order.tableNumber ? `• Table ${order.tableNumber}` : ''}</span>
+                    <span className="font-black text-lg text-amber-400 block">
+                      #{order.orderNumber}
+                    </span>
+                    <span className="text-xs text-slate-400 uppercase font-bold">
+                      {order.type.replace('_', ' ')}{' '}
+                      {order.tableNumber ? `• Table ${order.tableNumber}` : ''}
+                    </span>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                    order.status === 'PREPARING' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/50' : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/50'
-                  }`}>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                      order.status === 'PREPARING'
+                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/50'
+                        : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/50'
+                    }`}
+                  >
                     {order.status}
                   </span>
                 </div>
@@ -88,8 +111,13 @@ export default function KitchenPage() {
                 {/* Items */}
                 <div className="space-y-2 mb-4">
                   {order.items?.map((item: any) => (
-                    <div key={item.id} className="flex justify-between items-start text-xs font-bold text-slate-200 bg-slate-900/60 p-2 rounded-lg">
-                      <span>{item.quantity}x {item.menuItemName}</span>
+                    <div
+                      key={item.id}
+                      className="flex justify-between items-start text-xs font-bold text-slate-200 bg-slate-900/60 p-2 rounded-lg"
+                    >
+                      <span>
+                        {item.quantity}x {item.menuItemName}
+                      </span>
                     </div>
                   ))}
                 </div>
