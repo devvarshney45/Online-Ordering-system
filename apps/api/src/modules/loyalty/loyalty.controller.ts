@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Headers } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Headers } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { LoyaltyService } from './loyalty.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -17,6 +17,29 @@ export class LoyaltyController {
     @CurrentUser() user: JwtPayload,
   ) {
     const tenantId = user?.tenantId ?? tenantIdHeader;
-    return this.loyaltyService.getCustomerLoyalty(tenantId, customerId);
+    const resolvedCustomerId = user?.sub ?? customerId;
+    return this.loyaltyService.getCustomerLoyalty(tenantId, resolvedCustomerId);
+  }
+
+  @Post('customer/earn')
+  @ApiOperation({ summary: 'Earn loyalty points' })
+  async earnPoints(
+    @Headers('x-tenant-id') tenantIdHeader: string,
+    @CurrentUser() user: JwtPayload,
+    @Body() body: { points: number },
+  ) {
+    const tenantId = user?.tenantId ?? tenantIdHeader;
+    return this.loyaltyService.earnPoints(tenantId, user.sub, body.points);
+  }
+
+  @Post('customer/redeem')
+  @ApiOperation({ summary: 'Redeem loyalty points' })
+  async redeemPoints(
+    @Headers('x-tenant-id') tenantIdHeader: string,
+    @CurrentUser() user: JwtPayload,
+    @Body() body: { points: number },
+  ) {
+    const tenantId = user?.tenantId ?? tenantIdHeader;
+    return this.loyaltyService.redeemPoints(tenantId, user.sub, body.points);
   }
 }

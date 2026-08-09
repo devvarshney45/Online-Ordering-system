@@ -4,6 +4,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OrdersService } from './orders.service';
 import { OrdersRepository } from './orders.repository';
 import { CartRepository } from '../cart/cart.repository';
+import { InventoryService } from '../inventory/inventory.service';
 import { PrismaService } from '../../common/prisma.service';
 import { QrCodesService } from '../qr-codes/qr-codes.service';
 import { AdminConfigService } from '../admin-config/admin-config.service';
@@ -12,6 +13,8 @@ import { OrderStatus, OrderType, RecordStatus, UserRole } from '@prisma/client';
 describe('OrdersService', () => {
   let service: OrdersService;
   let ordersRepo: jest.Mocked<OrdersRepository>;
+  let cartRepo: { clearCart: jest.Mock; };
+  let inventoryService: jest.Mocked<InventoryService>;
   let prisma: jest.Mocked<PrismaService>;
   let qrCodesService: jest.Mocked<QrCodesService>;
   let eventEmitter: jest.Mocked<EventEmitter2>;
@@ -98,6 +101,10 @@ describe('OrdersService', () => {
       clearCart: jest.fn(),
     };
 
+    const mockInventoryService = {
+      deductOrderInventory: jest.fn(),
+    };
+
     const mockPrisma = {
       branch: {
         findFirst: jest.fn(),
@@ -124,6 +131,7 @@ describe('OrdersService', () => {
         OrdersService,
         { provide: OrdersRepository, useValue: mockOrdersRepo },
         { provide: CartRepository, useValue: mockCartRepo },
+        { provide: InventoryService, useValue: mockInventoryService },
         { provide: PrismaService, useValue: mockPrisma },
         { provide: QrCodesService, useValue: mockQrCodesService },
         { provide: EventEmitter2, useValue: mockEventEmitter },
@@ -136,6 +144,8 @@ describe('OrdersService', () => {
 
     service = module.get<OrdersService>(OrdersService);
     ordersRepo = module.get(OrdersRepository);
+    cartRepo = module.get(CartRepository);
+    inventoryService = module.get(InventoryService);
     prisma = module.get(PrismaService);
     qrCodesService = module.get(QrCodesService);
     eventEmitter = module.get(EventEmitter2);
@@ -263,6 +273,46 @@ describe('OrdersService', () => {
       ordersRepo.findById.mockResolvedValue(null);
 
       await expect(service.getOrder(tenantId, orderId)).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('createOrder inventory integration', () => {
+    it('should deduct inventory after successful order creation', async () => {
+      prisma.branch.findFirst = jest.fn().mockResolvedValue(mockBranch);
+      prisma.menuItem.findMany = jest.fn().mockResolvedValue([mockMenuItem]);
+      ordersRepo.generateOrderNumber.mockResolvedValue('ORD-20260806-0001');
+      ordersRepo.create.mockResolvedValue(mockOrder as never);
+      inventoryService.deductOrderInventory.mockResolvedValue(undefined);
+
+      const dto = {
+        branchId,
+        type: OrderType.TAKEAWAY,
+        items: [{ menuItemId, quantity: 2 }],
+      };
+
+      const result = await service.createOrder(tenantId, dto as never, userId);
+
+      expect(result.id).toBe(orderId);
+      expect(inventoryService.deductOrderInventory).toHaveBeenCalledWith(tenantId, branchId, [
+        { menuItemId, quantity: 2 },
+      ]);
+    });
+
+    it('should not deduct inventory if order creation fails', async () => {
+      prisma.branch.findFirst = jest.fn().mockResolvedValue(mockBranch);
+      prisma.menuItem.findMany = jest.fn().mockResolvedValue([mockMenuItem]);
+      ordersRepo.generateOrderNumber.mockResolvedValue('ORD-20260806-0001');
+      ordersRepo.create.mockRejectedValue(new Error('create failed'));
+      inventoryService.deductOrderInventory.mockClear();
+
+      const dto = {
+        branchId,
+        type: OrderType.TAKEAWAY,
+        items: [{ menuItemId, quantity: 1 }],
+      };
+
+      await expect(service.createOrder(tenantId, dto as never, userId)).rejects.toThrow('create failed');
+      expect(inventoryService.deductOrderInventory).not.toHaveBeenCalled();
     });
   });
 

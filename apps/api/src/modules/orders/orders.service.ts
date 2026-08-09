@@ -9,6 +9,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../../common/prisma.service';
 import { OrdersRepository, OrderWithRelations } from './orders.repository';
 import { CartRepository } from '../cart/cart.repository';
+import { InventoryService } from '../inventory/inventory.service';
 import { QrCodesService } from '../qr-codes/qr-codes.service';
 import { CreateOrderDto, UpdateOrderStatusDto, OrderFiltersDto } from './dto/orders.dto';
 import { OrderStatus, OrderType, RecordStatus, UserRole } from '@prisma/client';
@@ -53,6 +54,7 @@ export class OrdersService {
     private readonly ordersRepo: OrdersRepository,
     private readonly cartRepo: CartRepository,
     private readonly prisma: PrismaService,
+    private readonly inventoryService: InventoryService,
     private readonly qrCodesService: QrCodesService,
     private readonly eventEmitter: EventEmitter2,
     private readonly adminConfigService: AdminConfigService,
@@ -174,6 +176,12 @@ export class OrdersService {
       couponDiscountAmount: discountAmount > 0 ? discountAmount : undefined,
       items: orderItems,
     });
+
+    await this.inventoryService.deductOrderInventory(
+      tenantId,
+      dto.branchId,
+      dto.items.map((item) => ({ menuItemId: item.menuItemId, quantity: item.quantity })),
+    );
 
     // 8. Clear cart session if provided
     if (dto.cartSessionId) {
