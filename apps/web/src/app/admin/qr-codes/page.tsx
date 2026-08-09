@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,7 @@ import {
 
 export default function AdminQrCodesPage() {
   const { tenantId, headers } = useAdminRequest();
+  const queryClient = useQueryClient();
   const { addToast } = useToast();
   const [branchId, setBranchId] = useState('');
   const [label, setLabel] = useState('Table QR');
@@ -35,6 +36,12 @@ export default function AdminQrCodesPage() {
     enabled: Boolean(tenantId),
   });
 
+  const { data: qrCodesData } = useQuery({
+    queryKey: ['qr-codes', tenantId],
+    queryFn: async () => api.get<any[]>('/qr-codes', headers),
+    enabled: Boolean(tenantId),
+  });
+
   const branches = useMemo(() => {
     return (unwrapApiResponse<any[]>(branchesData as any) || []) as {
       id: string;
@@ -42,6 +49,17 @@ export default function AdminQrCodesPage() {
       code: string;
     }[];
   }, [branchesData]);
+
+  const qrCodes = useMemo(() => {
+    return (unwrapApiResponse<any[]>(qrCodesData as any) || []) as Array<{
+      id: string;
+      code: string;
+      branchId: string;
+      label?: string;
+      tableNumber?: string;
+      branch?: { id: string; name: string; code: string };
+    }>;
+  }, [qrCodesData]);
 
   // Default to first branch when loaded
   React.useEffect(() => {
@@ -67,6 +85,7 @@ export default function AdminQrCodesPage() {
         code: response.code,
         branchId: response.branchId || branchId,
       });
+      await queryClient.invalidateQueries({ queryKey: ['qr-codes', tenantId] });
       addToast({ title: 'QR code created', description: response.code, variant: 'success' });
       setLabel('Table QR');
       setTableNumber('');
@@ -263,71 +282,56 @@ export default function AdminQrCodesPage() {
 
       {/* Preset / Sample Table QR Directory */}
       <Card className="p-6 border-slate-200/90 rounded-2xl shadow-sm">
-        <h2 className="font-bold text-slate-900 text-base mb-4 flex items-center gap-2">
-          <Table className="h-5 w-5 text-amber-500" />
-          Default Seeded Table QR Codes
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            {
-              id: 'q1111111-1111-1111-1111-111111111111',
-              code: 'TABLE-01',
-              table: '1',
-              label: 'Main Dining Table 1',
-              branch: 'Downtown Flagship',
-              branchId: 'b1111111-1111-1111-1111-111111111111',
-            },
-            {
-              id: 'q2222222-2222-2222-2222-222222222222',
-              code: 'TABLE-02',
-              table: '2',
-              label: 'Window View Table 2',
-              branch: 'Downtown Flagship',
-              branchId: 'b1111111-1111-1111-1111-111111111111',
-            },
-            {
-              id: 'q3333333-3333-3333-3333-333333333333',
-              code: 'TABLE-03',
-              table: '3',
-              label: 'VIP Booth Table 3',
-              branch: 'Uptown Gourmet',
-              branchId: 'b2222222-2222-2222-2222-222222222222',
-            },
-            {
-              id: 'q4444444-4444-4444-4444-444444444444',
-              code: 'TABLE-04',
-              table: '4',
-              label: 'Patio Terrace Table 4',
-              branch: 'Westside Express',
-              branchId: 'b3333333-3333-3333-3333-333333333333',
-            },
-          ].map((item) => (
-            <div
-              key={item.code}
-              className="border border-slate-200 rounded-xl p-4 flex flex-col items-center text-center bg-slate-50/50 hover:bg-white hover:shadow-md transition-all"
-            >
-              <img
-                src={getQrImageUrl(item.id, item.branchId)}
-                alt={item.code}
-                className="w-28 h-28 border border-slate-200 rounded-lg p-1 bg-white mb-3"
-              />
-              <span className="font-bold text-slate-900 text-sm">{item.label}</span>
-              <span className="text-xs text-slate-500 font-medium flex items-center gap-1 mt-0.5">
-                <MapPin className="h-3 w-3 text-amber-500" /> {item.branch}
-              </span>
-              <div className="flex gap-2 mt-3 w-full">
-                <a
-                  href={`/?qrCodeId=${item.id}&branchId=${item.branchId}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex-1 text-[11px] font-bold text-slate-700 hover:text-amber-600 bg-white border border-slate-200 rounded-lg py-1.5 flex items-center justify-center gap-1"
-                >
-                  <ExternalLink className="h-3 w-3" /> Scan / Test
-                </a>
-              </div>
-            </div>
-          ))}
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Table className="h-5 w-5 text-amber-500" />
+            <h2 className="font-bold text-slate-900 text-base">Saved QR Codes</h2>
+          </div>
+          <span className="text-xs text-slate-500">
+            {qrCodes.length} code{qrCodes.length === 1 ? '' : 's'} loaded
+          </span>
         </div>
+
+        {qrCodes.length === 0 ? (
+          <div className="p-12 text-center bg-slate-50 rounded-2xl border border-slate-200">
+            <p className="font-semibold text-slate-900">No QR codes created yet.</p>
+            <p className="text-sm text-slate-500 mt-2">
+              Create a branch QR code above to generate a real record backed by the API.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {qrCodes.map((item) => (
+              <div
+                key={item.id}
+                className="border border-slate-200 rounded-xl p-4 flex flex-col items-center text-center bg-slate-50/50 hover:bg-white hover:shadow-md transition-all"
+              >
+                <img
+                  src={getQrImageUrl(item.id, item.branchId)}
+                  alt={item.code}
+                  className="w-28 h-28 border border-slate-200 rounded-lg p-1 bg-white mb-3"
+                />
+                <span className="font-bold text-slate-900 text-sm">{item.label || item.code}</span>
+                <span className="text-xs text-slate-500 font-medium flex items-center gap-1 mt-0.5">
+                  <MapPin className="h-3 w-3 text-amber-500" /> {item.branch?.name || item.branchId}
+                </span>
+                {item.tableNumber ? (
+                  <span className="text-[11px] text-slate-500 mt-1">Table {item.tableNumber}</span>
+                ) : null}
+                <div className="flex gap-2 mt-3 w-full">
+                  <a
+                    href={`/?qrCodeId=${item.id}&branchId=${item.branchId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 text-[11px] font-bold text-slate-700 hover:text-amber-600 bg-white border border-slate-200 rounded-lg py-1.5 flex items-center justify-center gap-1"
+                  >
+                    <ExternalLink className="h-3 w-3" /> Scan / Test
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </Card>
     </div>
   );

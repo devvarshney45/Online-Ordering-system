@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuthStore } from '@/store/useAuthStore';
+import { useAdminRequest } from '@/hooks/useAdminRequest';
 import { useToast } from '@/components/ui/toast';
 import {
   Settings,
@@ -57,11 +57,9 @@ interface DeliveryZone {
 }
 
 export default function AdminSettingsPage() {
-  const tenantId = 'demo-gourmet';
+  const { tenantId, headers } = useAdminRequest();
   const queryClient = useQueryClient();
   const { addToast } = useToast();
-  const token = useAuthStore((s) => s.accessToken);
-  const headers = { 'x-tenant-id': tenantId, Authorization: `Bearer ${token}` };
 
   const [activeTab, setActiveTab] = useState<
     'profile' | 'hours' | 'ordering' | 'delivery' | 'integrations'
@@ -124,10 +122,10 @@ export default function AdminSettingsPage() {
       if (typeof config.isOrderingPaused === 'boolean') {
         setOrderingPaused(config.isOrderingPaused);
       }
-      if (Array.isArray(config.businessHours) && config.businessHours.length > 0) {
-        setBusinessHours(config.businessHours);
+      if (Array.isArray(config.businessHours)) {
+        setBusinessHours(config.businessHours.length > 0 ? config.businessHours : DEFAULT_HOURS);
       }
-      if (Array.isArray(config.deliveryZones) && config.deliveryZones.length > 0) {
+      if (Array.isArray(config.deliveryZones)) {
         setZones(config.deliveryZones);
       }
     }
