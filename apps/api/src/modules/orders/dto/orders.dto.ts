@@ -157,6 +157,11 @@ export class UpdateOrderStatusDto {
   @IsOptional()
   @IsString()
   driverId?: string;
+
+  @ApiPropertyOptional({ description: 'Customer Delivery OTP required when completing delivery' })
+  @IsOptional()
+  @IsString()
+  otpCode?: string;
 }
 
 export class OrderFiltersDto {

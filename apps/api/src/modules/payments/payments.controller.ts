@@ -26,8 +26,6 @@ export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
 
   @Post('create-intent')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
   @ApiOperation({ summary: 'Create Stripe PaymentIntent for an order' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
   @ApiResponse({
@@ -46,8 +44,6 @@ export class PaymentsController {
   }
 
   @Post('confirm')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
   @ApiOperation({ summary: 'Confirm payment for an order' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
   @ApiResponse({ status: 200, description: 'Payment confirmed successfully' })
@@ -67,8 +63,6 @@ export class PaymentsController {
   }
 
   @Get('order/:orderId')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
   @ApiOperation({ summary: 'Get payment status of an order' })
   @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant UUID' })
   @ApiResponse({ status: 200, description: 'Payment status retrieved successfully' })

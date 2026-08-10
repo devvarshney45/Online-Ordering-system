@@ -11,7 +11,7 @@ import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { OrderStatusBadge } from '@/components/storefront/order-status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Clock, Sparkles, XCircle } from 'lucide-react';
+import { ArrowLeft, Clock, Sparkles, XCircle, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { DeliveryTracker } from '@/components/storefront/delivery-tracker';
 
@@ -204,6 +204,25 @@ export default function OrderDetailPage({ params }: { params: { orderId: string 
                     </span>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Delivery OTP Card */}
+          {order.deliveryOtp && order.type === 'DELIVERY' && (
+            <div className="bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-900 text-white p-5 rounded-2xl border border-purple-500/30 shadow-lg flex items-center justify-between">
+              <div>
+                <p className="text-[11px] font-bold text-purple-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-emerald-400" /> Delivery Verification OTP
+                </p>
+                <p className="text-xs text-slate-300">
+                  {order.deliveryOtp.isVerified
+                    ? '✅ OTP Verified by Driver'
+                    : 'Give this 4-digit code to your driver upon arrival:'}
+                </p>
+              </div>
+              <div className="bg-slate-950/90 px-4 py-2 rounded-xl border border-purple-400/40 text-center font-mono font-black text-2xl text-amber-400 tracking-widest shadow-inner">
+                {order.deliveryOtp.otpCode}
               </div>
             </div>
           )}

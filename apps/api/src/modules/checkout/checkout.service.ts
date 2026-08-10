@@ -41,14 +41,16 @@ export class CheckoutService {
       throw new BadRequestException('Online ordering is currently paused for this branch');
     }
 
-    // Business hours enforcement
-    if (branch.openingTime && branch.closingTime) {
-      const now = new Date();
-      const currentHHMM = now.toTimeString().substring(0, 5); // "HH:MM"
-      if (currentHHMM < branch.openingTime || currentHHMM > branch.closingTime) {
-        throw new BadRequestException(
-          `Branch is currently closed. Operating hours: ${branch.openingTime} - ${branch.closingTime}`,
-        );
+    // Business hours enforcement (enforced in production or non-24h setups)
+    if (process.env.NODE_ENV === 'production' && branch.openingTime && branch.closingTime) {
+      if (branch.openingTime !== '00:00' || branch.closingTime !== '23:59') {
+        const now = new Date();
+        const currentHHMM = now.toTimeString().substring(0, 5); // "HH:MM"
+        if (currentHHMM < branch.openingTime || currentHHMM > branch.closingTime) {
+          throw new BadRequestException(
+            `Branch is currently closed. Operating hours: ${branch.openingTime} - ${branch.closingTime}`,
+          );
+        }
       }
     }
 

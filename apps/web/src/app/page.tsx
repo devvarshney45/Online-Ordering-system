@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/useCartStore';
 import { Button } from '@/components/ui/button';
@@ -14,56 +15,131 @@ import {
   Clock,
   ShieldCheck,
   Star,
-  UtensilsCrossed,
   Plus,
 } from 'lucide-react';
+
+// Curated Unsplash food image pool mapped by dish keywords
+const FOOD_IMAGE_POOL: { keywords: string[]; url: string }[] = [
+  { keywords: ['burger', 'beef', 'smash', 'cheeseburger', 'bacon'], url: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80' },
+  { keywords: ['pizza', 'margherita', 'pepperoni', 'flatbread'], url: 'https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=600&q=80' },
+  { keywords: ['pasta', 'spaghetti', 'penne', 'fettuccine', 'linguine', 'noodle'], url: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=600&q=80' },
+  { keywords: ['salad', 'caesar', 'greens', 'vegetable', 'organic', 'avocado'], url: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80' },
+  { keywords: ['steak', 'ribeye', 'sirloin', 'tenderloin', 'grill'], url: 'https://images.unsplash.com/photo-1558030006-450675393462?w=600&q=80' },
+  { keywords: ['chicken', 'grilled', 'wings', 'fried chicken', 'poultry', 'buffalo', 'crispy'], url: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=600&q=80' },
+  { keywords: ['sushi', 'roll', 'sashimi', 'japanese', 'maki'], url: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600&q=80' },
+  { keywords: ['taco', 'burrito', 'mexican', 'quesadilla', 'nachos', 'wrap'], url: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=600&q=80' },
+  { keywords: ['curry', 'indian', 'masala', 'tikka', 'biryani', 'dal', 'paneer'], url: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80' },
+  { keywords: ['soup', 'bisque', 'chowder', 'broth', 'ramen'], url: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80' },
+  { keywords: ['sandwich', 'sub', 'club', 'panini', 'baguette'], url: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&q=80' },
+  { keywords: ['dessert', 'cake', 'chocolate', 'brownie', 'tiramisu', 'mousse'], url: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80' },
+  { keywords: ['ice cream', 'gelato', 'sorbet', 'sundae'], url: 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=600&q=80' },
+  { keywords: ['seafood', 'fish', 'salmon', 'shrimp', 'prawn', 'lobster', 'crab'], url: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=600&q=80' },
+  { keywords: ['breakfast', 'egg', 'pancake', 'waffle', 'omelette', 'french toast'], url: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=600&q=80' },
+  { keywords: ['coffee', 'latte', 'cappuccino', 'espresso', 'cold brew', 'iced', 'brew'], url: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80' },
+  { keywords: ['lemonade', 'juice', 'smoothie', 'drink', 'beverage', 'artisan', 'mint'], url: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&q=80' },
+  { keywords: ['rice', 'fried rice', 'pilaf', 'risotto'], url: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&q=80' },
+  { keywords: ['fries', 'wedge', 'potato', 'sweet potato', 'loaded', 'side', 'appetizer', 'starter', 'spring roll', 'dumpling'], url: 'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=600&q=80' },
+  { keywords: ['lamb', 'mutton', 'kebab', 'shawarma', 'kofta'], url: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&q=80' },
+  { keywords: ['vegan', 'tofu', 'tempeh', 'lentil', 'falafel', 'beyond', 'plant'], url: 'https://images.unsplash.com/photo-1512003867696-6d5ce6835040?w=600&q=80' },
+];
+
+const FALLBACK_IMAGES = [
+  'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80',
+  'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=600&q=80',
+  'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80',
+  'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&q=80',
+  'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&q=80',
+  'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80',
+];
+
+function getFoodImage(name: string, description?: string, imageUrl?: string): string {
+  if (imageUrl) return imageUrl;
+  const searchText = `${name} ${description || ''}`.toLowerCase();
+  for (const entry of FOOD_IMAGE_POOL) {
+    if (entry.keywords.some((kw) => searchText.includes(kw))) {
+      return entry.url;
+    }
+  }
+  const hash = searchText.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return FALLBACK_IMAGES[hash % FALLBACK_IMAGES.length];
+}
+
+// Static premium featured dishes with curated images
+const STATIC_FEATURED_DISHES = [
+  {
+    id: 'home-dish-1',
+    menuItemId: 'home-dish-1',
+    name: 'Truffle Bacon Cheeseburger',
+    price: 14.99,
+    description: 'Gourmet beef patty with sautéed truffle mushrooms, aged swiss cheese & garlic aioli.',
+    prepTime: 15,
+    badge: "Chef's Choice",
+    imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80',
+  },
+  {
+    id: 'home-dish-2',
+    menuItemId: 'home-dish-2',
+    name: 'Margherita Supreme Pizza',
+    price: 12.50,
+    description: 'Slow-fermented sourdough crust topped with San Marzano tomato sauce & fresh mozzarella.',
+    prepTime: 12,
+    badge: 'Best Seller',
+    imageUrl: 'https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=600&q=80',
+  },
+  {
+    id: 'home-dish-3',
+    menuItemId: 'home-dish-3',
+    name: 'Grilled Atlantic Salmon',
+    price: 18.99,
+    description: 'Pan-seared Atlantic salmon fillet with lemon herb butter, seasonal vegetables & saffron rice.',
+    prepTime: 20,
+    badge: 'Premium',
+    imageUrl: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=600&q=80',
+  },
+];
+
+interface ApiDish {
+  id: string;
+  name: string;
+  price: string | number;
+  description?: string;
+  imageUrl?: string | null;
+  prepTimeMinutes?: number;
+}
 
 export default function HomePage() {
   const router = useRouter();
   const addItem = useCartStore((state) => state.addItem);
   const itemCount = useCartStore((state) => state.getItemCount());
   const getTotal = useCartStore((state) => state.getTotal);
-const featuredDishes = [
-    {
-      id: 'm1111111-1111-1111-1111-111111111111',
-      menuItemId: 'm1111111-1111-1111-1111-111111111111',
-      name: 'Truffle Bacon Cheeseburger',
-      price: 14.99,
-      menuItemName: 'Truffle Bacon Cheeseburger',
-      unitPrice: 14.99,
-      selectedOptions: [],
-      lineTotal: 14.99,
-      description:
-        'Gourmet beef patty with sautéed truffle mushrooms, aged swiss cheese & garlic aioli.',
-      prepTime: 15,
-    },
-    {
-      id: 'm4444444-4444-4444-4444-444444444444',
-      menuItemId: 'm4444444-4444-4444-4444-444444444444',
-      name: 'Margherita Supreme Pizza',
-      price: 12.5,
-      menuItemName: 'Margherita Supreme Pizza',
-      unitPrice: 12.5,
-      selectedOptions: [],
-      lineTotal: 12.5,
-      description:
-        'Slow-fermented sourdough crust topped with San Marzano tomato sauce & fresh mozzarella.',
-      prepTime: 12,
-    },
-    {
-      id: 'm2222222-2222-2222-2222-222222222222',
-      menuItemId: 'm2222222-2222-2222-2222-222222222222',
-      name: 'Beyond Meat Avocado Burger',
-      price: 9.99,
-      menuItemName: 'Beyond Meat Avocado Burger',
-      unitPrice: 9.99,
-      selectedOptions: [],
-      lineTotal: 9.99,
-      description:
-        'Organic crisp greens, sliced hass avocado, toasted pumpkin seeds & citrus vinaigrette.',
-      prepTime: 10,
-    },
-  ];
+  const [apiDishes, setApiDishes] = useState<ApiDish[]>([]);
+
+  // Fetch real menu items from API for featured section
+  useEffect(() => {
+    fetch('http://localhost:3002/api/menu/items?limit=6', {
+      headers: { 'x-tenant-id': 'demo-gourmet' },
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        const items: ApiDish[] = json?.data || [];
+        if (items.length >= 3) setApiDishes(items.slice(0, 3));
+      })
+      .catch(() => {/* use static fallback */});
+  }, []);
+
+  // Use real API dishes if loaded, otherwise use curated static dishes
+  const featuredDishes = apiDishes.length >= 3
+    ? apiDishes.map((d) => ({
+        id: d.id,
+        menuItemId: d.id,
+        name: d.name,
+        price: Number(d.price),
+        description: d.description ?? '',
+        prepTime: d.prepTimeMinutes ?? 15,
+        badge: "Chef's Choice" as string,
+        imageUrl: getFoodImage(d.name, d.description ?? '', d.imageUrl ?? undefined),
+      }))
+    : STATIC_FEATURED_DISHES;
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -74,16 +150,16 @@ const featuredDishes = [
     }
   };
 
-  const handleAddToCart = (dish: (typeof featuredDishes)[0]) => {
+  const handleAddToCart = (dish: typeof featuredDishes[0]) => {
     addItem({
       id: dish.id,
       menuItemId: dish.menuItemId,
       menuItemName: dish.name,
-      menuItemImageUrl: undefined,
-      unitPrice: dish.unitPrice,
+      menuItemImageUrl: dish.imageUrl,
+      unitPrice: dish.price,
       selectedOptions: [],
       notes: '',
-      lineTotal: dish.lineTotal,
+      lineTotal: dish.price,
     });
   };
 return (
@@ -201,44 +277,46 @@ return (
           {featuredDishes.map((dish) => (
             <Card
               key={dish.id}
-              className="group border-slate-200/90 bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+              className="group border-slate-200/90 bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col"
             >
-              <div className="aspect-[16/9] w-full bg-gradient-to-br from-slate-100 via-slate-50 to-amber-50/40 relative flex items-center justify-center p-6 border-b border-slate-100">
-                <div className="bg-white p-4 rounded-2xl shadow-sm text-slate-400 group-hover:scale-110 group-hover:text-amber-500 transition-all duration-300">
-                  <UtensilsCrossed className="h-10 w-10" />
+              {/* Food Photo */}
+              <div className="aspect-[4/3] w-full relative overflow-hidden bg-slate-100">
+                <Image
+                  src={dish.imageUrl || 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80'}
+                  alt={dish.name}
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  unoptimized
+                />
+                {/* Gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent" />
+                {/* Badge */}
+                <div className="absolute top-3 right-3 bg-slate-900/80 text-white text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur border border-white/10">
+                  {'badge' in dish ? (dish as any).badge : "Chef's Choice"}
                 </div>
-                <div className="absolute top-3 right-3 bg-slate-900/80 text-white text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur">
-                  Chef&apos;s Choice
+                {/* Price overlay on bottom */}
+                <div className="absolute bottom-3 left-3">
+                  <span className="text-white font-black text-lg drop-shadow-lg">${Number(dish.price).toFixed(2)}</span>
                 </div>
               </div>
 
               <CardHeader className="p-5 pb-3">
                 <div className="flex justify-between items-start gap-2">
-                  <CardTitle className="text-lg font-bold text-slate-900 group-hover:text-amber-600 transition-colors">
+                  <CardTitle className="text-base font-bold text-slate-900 group-hover:text-amber-600 transition-colors leading-snug">
                     {dish.name}
                   </CardTitle>
+                  <div className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md whitespace-nowrap flex-shrink-0">
+                    ⏱ {dish.prepTime}m
+                  </div>
                 </div>
                 <p className="text-xs text-slate-500 line-clamp-2 mt-1.5 leading-relaxed">
                   {dish.description}
                 </p>
               </CardHeader>
 
-              <div className="p-5 pt-2 mt-auto flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] text-slate-400 block font-medium uppercase">
-                      Price
-                    </span>
-                    <span className="text-xl font-black text-slate-900">
-                      ${dish.price.toFixed(2)}
-                    </span>
-                  </div>
-                  <div className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">
-                    ⏱ {dish.prepTime} min prep
-                  </div>
-                </div>
-
-                <div className="flex gap-2 pt-1 border-t border-slate-100">
+              <div className="p-5 pt-0 mt-auto">
+                <div className="flex gap-2 border-t border-slate-100 pt-4">
                   <Link href={`/menu/${dish.menuItemId}`} className="flex-1">
                     <Button
                       variant="outline"

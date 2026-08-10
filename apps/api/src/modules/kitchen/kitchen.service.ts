@@ -61,11 +61,18 @@ export class KitchenService {
     orderId: string,
     dto: UpdateTicketStatusDto,
     changedByUserId?: string,
+    userRole?: string,
   ) {
     this.logger.log(
-      `Updating kitchen ticket ${orderId} status to ${dto.status} by user ${changedByUserId ?? 'system'}`,
+      `Updating kitchen ticket ${orderId} status to ${dto.status} by user ${changedByUserId ?? 'system'} (role: ${userRole ?? 'unknown'})`,
     );
 
-    return this.ordersService.updateOrderStatus(tenantId, orderId, dto, changedByUserId);
+    return this.ordersService.updateOrderStatus(
+      tenantId,
+      orderId,
+      dto,
+      changedByUserId,
+      userRole as any,
+    );
   }
 }

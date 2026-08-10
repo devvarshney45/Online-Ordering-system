@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException, Logger } from '@nes
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../../common/prisma.service';
+import { TenantCacheService } from '../../common/tenant-cache.service';
 import {
   CreatePaymentIntentDto,
   ConfirmPaymentDto,
@@ -19,6 +20,7 @@ export class PaymentsService {
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly tenantCache: TenantCacheService,
   ) {
     const stripeKey = this.configService.get<string>('STRIPE_SECRET_KEY');
     this.isMock =
@@ -30,12 +32,21 @@ export class PaymentsService {
     }
   }
 
+  private async resolveTenant(tenantIdentifier: string): Promise<string> {
+    const resolved = await this.tenantCache.resolveTenantId(tenantIdentifier || 'demo-gourmet');
+    if (!resolved) {
+      throw new NotFoundException(`Tenant '${tenantIdentifier}' not found`);
+    }
+    return resolved;
+  }
+
   async createPaymentIntent(
     tenantId: string,
     dto: CreatePaymentIntentDto,
   ): Promise<PaymentResponseDto> {
+    const resolvedTenantId = await this.resolveTenant(tenantId);
     const order = await this.prisma.order.findFirst({
-      where: { id: dto.orderId, tenantId },
+      where: { id: dto.orderId, tenantId: resolvedTenantId },
     });
 
     if (!order) {
@@ -86,8 +97,9 @@ export class PaymentsService {
     tenantId: string,
     dto: ConfirmPaymentDto,
   ): Promise<{ orderId: string; status: OrderStatus; paymentStatus: PaymentStatus }> {
+    const resolvedTenantId = await this.resolveTenant(tenantId);
     const order = await this.prisma.order.findFirst({
-      where: { id: dto.orderId, tenantId },
+      where: { id: dto.orderId, tenantId: resolvedTenantId },
     });
 
     if (!order) {
@@ -124,7 +136,7 @@ export class PaymentsService {
 
     // Emit domain events
     this.eventEmitter.emit('order.payment.succeeded', {
-      tenantId,
+      tenantId: resolvedTenantId,
       orderId: order.id,
       paymentIntentId: dto.paymentIntentId,
       totalAmount: Number(order.totalAmount),
@@ -132,7 +144,7 @@ export class PaymentsService {
 
     if (order.status !== newOrderStatus) {
       this.eventEmitter.emit('order.status.changed', {
-        tenantId,
+        tenantId: resolvedTenantId,
         orderId: order.id,
         previousStatus: order.status,
         newStatus: newOrderStatus,
@@ -236,8 +248,9 @@ export class PaymentsService {
     paymentStatus: PaymentStatus;
     stripePaymentIntentId: string | null;
   }> {
+    const resolvedTenantId = await this.resolveTenant(tenantId);
     const order = await this.prisma.order.findFirst({
-      where: { id: orderId, tenantId },
+      where: { id: orderId, tenantId: resolvedTenantId },
       select: { id: true, paymentStatus: true, stripePaymentIntentId: true },
     });
 

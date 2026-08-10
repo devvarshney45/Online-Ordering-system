@@ -39,12 +39,14 @@ export class CartRepository {
     });
 
     if (!session || session.expiresAt < new Date()) {
-      if (session) {
-        // Delete expired session
-        await this.prisma.cartSession.delete({ where: { id: session.id } });
-      }
-      session = await this.prisma.cartSession.create({
-        data: {
+      session = await this.prisma.cartSession.upsert({
+        where: { tenantId_sessionId: { tenantId, sessionId } },
+        update: {
+          expiresAt: new Date(Date.now() + CART_TTL_SECONDS * 1000),
+          ...(branchId && { branchId }),
+          ...(userId && { userId }),
+        },
+        create: {
           tenantId,
           sessionId,
           branchId: branchId ?? null,

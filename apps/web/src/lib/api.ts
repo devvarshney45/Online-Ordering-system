@@ -69,12 +69,14 @@ async function request<T>(path: string, options: RequestInit = {}, retry = false
   });
 
   if (response.status === 401 && !retry && typeof window !== 'undefined') {
-    try {
-      await refreshAuthToken();
-      return request(path, options, true);
-    } catch (refreshError) {
-      useAuthStore.getState().logout();
-      throw refreshError;
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (refreshToken) {
+      try {
+        await refreshAuthToken();
+        return request(path, options, true);
+      } catch (refreshError) {
+        useAuthStore.getState().logout();
+      }
     }
   }
 

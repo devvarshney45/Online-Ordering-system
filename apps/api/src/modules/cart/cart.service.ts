@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service';
+import { TenantCacheService } from '../../common/tenant-cache.service';
 import { CartRepository, CartSessionWithItems, CartItemWithMenu } from './cart.repository';
 import {
   AddCartItemDto,
@@ -16,10 +17,21 @@ export class CartService {
   constructor(
     private readonly cartRepo: CartRepository,
     private readonly prisma: PrismaService,
+    private readonly tenantCache: TenantCacheService,
   ) {}
 
+  private async resolveTenant(tenantIdIdentifier?: string): Promise<string> {
+    const identifier = tenantIdIdentifier || 'demo-gourmet';
+    const resolved = await this.tenantCache.resolveTenantId(identifier);
+    if (!resolved) {
+      throw new NotFoundException(`Tenant '${identifier}' not found`);
+    }
+    return resolved;
+  }
+
   async getCart(tenantId: string, sessionId: string, branchId?: string): Promise<CartResponseDto> {
-    const session = await this.cartRepo.findOrCreateSession(tenantId, sessionId, branchId);
+    const resolvedTenantId = await this.resolveTenant(tenantId);
+    const session = await this.cartRepo.findOrCreateSession(resolvedTenantId, sessionId, branchId);
     return this.buildCartResponse(session);
   }
 
@@ -29,10 +41,11 @@ export class CartService {
     dto: AddCartItemDto,
     branchId?: string,
   ): Promise<CartResponseDto> {
+    const resolvedTenantId = await this.resolveTenant(tenantId);
     // Validate menu item exists, is available, and belongs to tenant
-    const menuItem = await this.resolveMenuItem(tenantId, dto.menuItemId, branchId);
+    const menuItem = await this.resolveMenuItem(resolvedTenantId, dto.menuItemId, branchId);
 
-    const session = await this.cartRepo.findOrCreateSession(tenantId, sessionId, branchId);
+    const session = await this.cartRepo.findOrCreateSession(resolvedTenantId, sessionId, branchId);
 
     // Validate selected options if provided
     const selectedOptions = dto.selectedOptions ?? [];
@@ -46,14 +59,14 @@ export class CartService {
 
     await this.cartRepo.addItem(
       session.id,
-      dto.menuItemId,
+      menuItem.id,
       dto.quantity,
       unitPrice,
       selectedOptions,
       dto.notes,
     );
 
-    const updated = await this.cartRepo.getSession(tenantId, sessionId);
+    const updated = await this.cartRepo.getSession(resolvedTenantId, sessionId);
     return this.buildCartResponse(updated!);
   }
 
@@ -63,13 +76,14 @@ export class CartService {
     cartItemId: string,
     dto: UpdateCartItemDto,
   ): Promise<CartResponseDto> {
+    const resolvedTenantId = await this.resolveTenant(tenantId);
     if (dto.quantity === 0) {
-      return this.removeItem(tenantId, sessionId, cartItemId);
+      return this.removeItem(resolvedTenantId, sessionId, cartItemId);
     }
 
     const updated = await this.cartRepo.updateItem(
       cartItemId,
-      tenantId,
+      resolvedTenantId,
       sessionId,
       dto.quantity,
       dto.selectedOptions,
@@ -80,7 +94,7 @@ export class CartService {
       throw new NotFoundException(`Cart item ${cartItemId} not found in this session`);
     }
 
-    const session = await this.cartRepo.getSession(tenantId, sessionId);
+    const session = await this.cartRepo.getSession(resolvedTenantId, sessionId);
     return this.buildCartResponse(session!);
   }
 
@@ -89,17 +103,19 @@ export class CartService {
     sessionId: string,
     cartItemId: string,
   ): Promise<CartResponseDto> {
-    const removed = await this.cartRepo.removeItem(cartItemId, tenantId, sessionId);
+    const resolvedTenantId = await this.resolveTenant(tenantId);
+    const removed = await this.cartRepo.removeItem(cartItemId, resolvedTenantId, sessionId);
     if (!removed) {
       throw new NotFoundException(`Cart item ${cartItemId} not found in this session`);
     }
 
-    const session = await this.cartRepo.getSession(tenantId, sessionId);
+    const session = await this.cartRepo.getSession(resolvedTenantId, sessionId);
     return this.buildCartResponse(session!);
   }
 
   async clearCart(tenantId: string, sessionId: string): Promise<void> {
-    await this.cartRepo.clearCart(tenantId, sessionId);
+    const resolvedTenantId = await this.resolveTenant(tenantId);
+    await this.cartRepo.clearCart(resolvedTenantId, sessionId);
   }
 
   // ── Private helpers ────────────────────────────────────────────────────────

@@ -28,9 +28,10 @@ export default function OrderSuccessPage() {
   const { data, isLoading, error } = useQuery({
     queryKey: ['orders', tenantId, 'detail', orderId],
     queryFn: async () => {
+      const token = useAuthStore.getState().accessToken;
       return api.get<{ data: any }>(`/orders/${orderId}`, {
         'x-tenant-id': tenantId,
-        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       });
     },
     enabled: !!orderId,

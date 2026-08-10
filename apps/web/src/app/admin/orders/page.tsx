@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Eye, EyeOff, Check, X, RefreshCw } from 'lucide-react';
+import { Search, Eye, EyeOff, Check, X, RefreshCw, ShieldCheck, Truck, Package } from 'lucide-react';
 import { useAdminRequest } from '@/hooks/useAdminRequest';
 import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { useToast } from '@/components/ui/toast';
@@ -80,12 +80,18 @@ export default function AdminOrdersPage() {
       orderId,
       status,
       note,
+      otpCode,
     }: {
       orderId: string;
       status: string;
       note?: string;
+      otpCode?: string;
     }) => {
-      return api.patch(`/orders/${orderId}/status`, { status, ...(note ? { note } : {}) }, headers);
+      return api.patch(
+        `/orders/${orderId}/status`,
+        { status, ...(note ? { note } : {}), ...(otpCode ? { otpCode } : {}) },
+        headers,
+      );
     },
     onSuccess: (_data, variables) => {
       addToast({
@@ -242,9 +248,9 @@ export default function AdminOrdersPage() {
                         current === order.id ? null : (order.id as string),
                       )
                     }
-                    onStatusChange={(status, note) =>
-                      statusMutation.mutate({ orderId: order.id as string, status, note })
-                    }
+                    onStatusChange={(status, note, otpCode) => {
+                      statusMutation.mutate({ orderId: order.id as string, status, note, otpCode });
+                    }}
                     onCancel={() => handleCancel(order)}
                     isWorking={statusMutation.isPending || cancelMutation.isPending}
                   />
@@ -269,13 +275,16 @@ function OrderRow({
   order: AdminOrder;
   expanded: boolean;
   onToggle: () => void;
-  onStatusChange: (status: string, note?: string) => void;
+  onStatusChange: (status: string, note?: string, otpCode?: string) => void;
   onCancel: () => void;
   isWorking: boolean;
 }) {
   const [note, setNote] = useState('');
+  const [otpInput, setOtpInput] = useState('');
+  const [pendingStatus, setPendingStatus] = useState<string | null>(null);
   const nextStatuses = getNextOrderStatuses(order.status);
   const updatable = canUpdateOrderStatus(order.status);
+  const isDelivery = order.type === 'DELIVERY';
 
   return (
     <>
@@ -385,21 +394,102 @@ function OrderRow({
                 {updatable && (
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900 mb-2">Update Status</h3>
+
+                    {/* Status action buttons */}
                     <div className="flex flex-wrap gap-2">
                       {nextStatuses
-                        .filter((status) => status !== 'CANCELLED' && status !== 'REFUNDED')
-                        .map((status) => (
-                          <Button
-                            key={status}
-                            size="sm"
-                            onClick={() => onStatusChange(status, note || undefined)}
-                            disabled={isWorking}
-                          >
-                            <Check className="h-4 w-4 mr-1" />
-                            {getOrderStatusLabel(status)}
-                          </Button>
-                        ))}
+                        .filter((status) => {
+                          if (status === 'CANCELLED' || status === 'REFUNDED') return false;
+                          // Only show OUT_FOR_DELIVERY for actual DELIVERY type orders
+                          if (status === 'OUT_FOR_DELIVERY' && !isDelivery) return false;
+                          return true;
+                        })
+                        .map((status) => {
+                          // OTP required when a DELIVERY order goes to DELIVERED
+                          const needsOtp = status === 'DELIVERED' && isDelivery;
+                          return (
+                            <Button
+                              key={status}
+                              size="sm"
+                              onClick={() => {
+                                if (needsOtp) {
+                                  setPendingStatus(status);
+                                  setOtpInput('');
+                                } else {
+                                  onStatusChange(status, note || undefined);
+                                }
+                              }}
+                              disabled={isWorking}
+                              className={
+                                needsOtp
+                                  ? 'bg-purple-600 hover:bg-purple-500 text-white'
+                                  : status === 'OUT_FOR_DELIVERY'
+                                  ? 'bg-blue-600 hover:bg-blue-500 text-white'
+                                  : status === 'CONFIRMED'
+                                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                                  : ''
+                              }
+                            >
+                              {needsOtp ? (
+                                <><ShieldCheck className="h-4 w-4 mr-1" /> Deliver with OTP</>
+                              ) : status === 'OUT_FOR_DELIVERY' ? (
+                                <><Truck className="h-4 w-4 mr-1" /> Dispatch for Delivery</>
+                              ) : status === 'COMPLETED' ? (
+                                <><Package className="h-4 w-4 mr-1" /> Mark Completed</>
+                              ) : status === 'DELIVERED' ? (
+                                <><Check className="h-4 w-4 mr-1" /> Mark Delivered</>
+                              ) : (
+                                <><Check className="h-4 w-4 mr-1" /> {getOrderStatusLabel(status)}</>
+                              )}
+                            </Button>
+                          );
+                        })}
                     </div>
+
+                    {/* Inline OTP entry for DELIVERY type orders → DELIVERED */}
+                    {pendingStatus === 'DELIVERED' && isDelivery && (
+                      <div className="mt-4 p-4 bg-purple-50 border border-purple-200 rounded-xl space-y-3">
+                        <div className="flex items-center gap-2">
+                          <ShieldCheck className="h-5 w-5 text-purple-600" />
+                          <p className="text-sm font-bold text-purple-900">Enter Customer Delivery OTP</p>
+                        </div>
+                        <p className="text-xs text-purple-700">
+                          Ask the customer for their 4-digit OTP shown on their tracking page.
+                        </p>
+                        <Input
+                          placeholder="Enter 4-digit OTP..."
+                          value={otpInput}
+                          onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                          maxLength={4}
+                          className="text-center text-2xl font-black tracking-[0.5em] h-12 border-purple-300 focus:border-purple-500"
+                          autoFocus
+                        />
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            className="flex-1 bg-purple-600 hover:bg-purple-500 text-white font-bold"
+                            disabled={otpInput.length !== 4 || isWorking}
+                            onClick={() => {
+                              onStatusChange('DELIVERED', note || undefined, otpInput);
+                              setPendingStatus(null);
+                              setOtpInput('');
+                            }}
+                          >
+                            <ShieldCheck className="h-4 w-4 mr-1" />
+                            Verify OTP & Mark Delivered
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => { setPendingStatus(null); setOtpInput(''); }}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Note input */}
                     <div className="mt-3">
                       <Label htmlFor={`note-${order.id}`} className="text-xs text-slate-500">
                         Note (optional)
@@ -412,6 +502,8 @@ function OrderRow({
                         className="mt-1"
                       />
                     </div>
+
+                    {/* Cancel order */}
                     {nextStatuses.includes('CANCELLED') && (
                       <Button
                         variant="outline"

@@ -42,8 +42,14 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
+    const tenantId = await this.resolveTenantId(dto.tenantId);
+
+    if (!tenantId) {
+      throw new NotFoundException(`Tenant with ID '${dto.tenantId}' not found`);
+    }
+
     const tenant = await this.prisma.tenant.findUnique({
-      where: { id: dto.tenantId },
+      where: { id: tenantId },
     });
 
     if (!tenant) {
@@ -53,7 +59,7 @@ export class AuthService {
     const existingUser = await this.prisma.user.findUnique({
       where: {
         tenantId_email: {
-          tenantId: dto.tenantId,
+          tenantId,
           email: dto.email.toLowerCase(),
         },
       },
@@ -68,7 +74,7 @@ export class AuthService {
 
     const user = await this.prisma.user.create({
       data: {
-        tenantId: dto.tenantId,
+        tenantId,
         email: dto.email.toLowerCase(),
         passwordHash,
         firstName: dto.firstName,
@@ -82,7 +88,7 @@ export class AuthService {
     if (userRole === UserRole.CUSTOMER) {
       await this.prisma.customerProfile.create({
         data: {
-          tenantId: dto.tenantId,
+          tenantId,
           userId: user.id,
           phone: dto.phone || null,
         },
@@ -420,6 +426,7 @@ export class AuthService {
       message: 'OTP generated and sent successfully',
       email: emailClean,
       expiresAt: otpExpiresAt,
+      devOtpCode: otpCode,
     };
   }
 

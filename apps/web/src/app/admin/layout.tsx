@@ -56,7 +56,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
 
     if (!isLoginPage && isAuthenticated && user?.role === 'CUSTOMER') {
-      router.push('/');
+      router.push('/admin/login');
     }
   }, [isAuthenticated, isLoginPage, router, user?.role]);
 
@@ -102,7 +102,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (isAuthenticated && user?.role === 'CUSTOMER' && !isLoginPage) {
     return (
       <div className="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center">
-        <p className="text-sm">Redirecting to storefront...</p>
+        <p className="text-sm">Redirecting to merchant login...</p>
       </div>
     );
   }

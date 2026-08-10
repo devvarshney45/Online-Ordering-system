@@ -45,11 +45,14 @@ export default function AdminLoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       tenantId: 'demo-gourmet',
+      email: 'admin@demogourmet.com',
+      password: 'Password123!',
     },
   });
 
@@ -178,10 +181,43 @@ export default function AdminLoginPage() {
             </Button>
           </form>
 
-          <div className="mt-6 text-center text-xs">
+          {/* Quick Demo Login */}
+          <div className="mt-6 pt-5 border-t border-slate-800">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 text-center">
+              Quick Demo Login
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-amber-400/10 border border-slate-700 hover:border-amber-400/50 text-amber-400 transition-all active:scale-95"
+                onClick={() => {
+                  setValue('tenantId', 'demo-gourmet');
+                  setValue('email', 'admin@demogourmet.com');
+                  setValue('password', 'Password123!');
+                  handleSubmit(onSubmit)();
+                }}
+              >
+                👑 Demo Admin
+              </button>
+              <button
+                type="button"
+                className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-amber-400/10 border border-slate-700 hover:border-amber-400/50 text-amber-400 transition-all active:scale-95"
+                onClick={() => {
+                  setValue('tenantId', 'demo-gourmet');
+                  setValue('email', 'kitchen@demogourmet.com');
+                  setValue('password', 'Password123!');
+                  handleSubmit(onSubmit)();
+                }}
+              >
+                🍳 Kitchen Staff
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-5 text-center text-xs">
             <Link
               href="/"
-              className="text-amber-400 hover:text-amber-300 font-bold transition-colors"
+              className="text-slate-500 hover:text-amber-400 font-bold transition-colors"
             >
               &larr; Return to customer storefront
             </Link>

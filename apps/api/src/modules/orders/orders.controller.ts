@@ -129,7 +129,7 @@ export class OrdersController {
     @CurrentUser() user: JwtPayload,
   ) {
     const tenantId = user?.tenantId ?? tenantIdHeader;
-    return this.ordersService.updateOrderStatus(tenantId, id, dto, user?.sub);
+    return this.ordersService.updateOrderStatus(tenantId, id, dto, user?.sub, user?.role as UserRole);
   }
 
   /**

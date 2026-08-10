@@ -19,10 +19,14 @@ import {
   UpdateOptionDto,
 } from './dto/menu.dto';
 import { UserRole } from '@prisma/client';
+import { TenantCacheService } from '../../common/tenant-cache.service';
 
 @Injectable()
 export class MenuService {
-  constructor(private readonly repository: MenuRepository) {}
+  constructor(
+    private readonly repository: MenuRepository,
+    private readonly tenantCache: TenantCacheService,
+  ) {}
 
   // --- Categories Service ---
 
@@ -37,12 +41,14 @@ export class MenuService {
   }
 
   async getCategories(tenantId: string, userRole?: UserRole) {
+    const tid = await this.resolveTenant(tenantId);
     const isPublicCustomer = !userRole || userRole === UserRole.CUSTOMER;
-    return this.repository.findCategories(tenantId, isPublicCustomer);
+    return this.repository.findCategories(tid, isPublicCustomer);
   }
 
   async getCategoryById(tenantId: string, id: string) {
-    const category = await this.repository.findCategoryById(tenantId, id);
+    const tid = await this.resolveTenant(tenantId);
+    const category = await this.repository.findCategoryById(tid, id);
     if (!category) {
       throw new NotFoundException(`Category with ID '${id}' not found`);
     }
@@ -50,45 +56,49 @@ export class MenuService {
   }
 
   async updateCategory(tenantId: string, id: string, dto: UpdateCategoryDto) {
-    await this.getCategoryById(tenantId, id);
+    const tid = await this.resolveTenant(tenantId);
+    await this.getCategoryById(tid, id);
 
     if (dto.name) {
-      const existing = await this.repository.findCategoryByName(tenantId, dto.name);
+      const existing = await this.repository.findCategoryByName(tid, dto.name);
       if (existing && existing.id !== id) {
         throw new ConflictException(`Category with name '${dto.name}' already exists`);
       }
     }
 
-    await this.repository.updateCategory(tenantId, id, dto);
-    return this.getCategoryById(tenantId, id);
+    await this.repository.updateCategory(tid, id, dto);
+    return this.getCategoryById(tid, id);
   }
 
   async deleteCategory(tenantId: string, id: string) {
-    await this.getCategoryById(tenantId, id);
-    await this.repository.softDeleteCategory(tenantId, id);
+    const tid = await this.resolveTenant(tenantId);
+    await this.getCategoryById(tid, id);
+    await this.repository.softDeleteCategory(tid, id);
     return { message: 'Category successfully deleted' };
   }
 
   async reorderCategories(tenantId: string, dto: ReorderCategoriesDto) {
+    const tid = await this.resolveTenant(tenantId);
     for (const item of dto.categoryOrders) {
-      const category = await this.repository.findCategoryById(tenantId, item.id);
+      const category = await this.repository.findCategoryById(tid, item.id);
       if (!category) {
         throw new BadRequestException(
           `Category with ID '${item.id}' does not belong to this tenant`,
         );
       }
     }
-    await this.repository.reorderCategories(tenantId, dto.categoryOrders);
-    return this.repository.findCategories(tenantId, false);
+    await this.repository.reorderCategories(tid, dto.categoryOrders);
+    return this.repository.findCategories(tid, false);
   }
 
   // --- Menu Items Service ---
 
   async createMenuItem(tenantId: string, dto: CreateMenuItemDto) {
-    await this.getCategoryById(tenantId, dto.categoryId);
+    const tid = await this.resolveTenant(tenantId);
+    await this.getCategoryById(tid, dto.categoryId);
 
     if (dto.sku) {
-      const existingSku = await this.repository.findMenuItemBySku(tenantId, dto.sku);
+      const existingSku = await this.repository.findMenuItemBySku(tid, dto.sku);
       if (existingSku) {
         throw new ConflictException(
           `Menu item with SKU '${dto.sku}' already exists for this tenant`,
@@ -96,16 +106,18 @@ export class MenuService {
       }
     }
 
-    return this.repository.createMenuItem(tenantId, dto);
+    return this.repository.createMenuItem(tid, dto);
   }
 
   async getMenuItems(tenantId: string, query: QueryMenuItemDto, userRole?: UserRole) {
+    const tid = await this.resolveTenant(tenantId);
     const isPublicCustomer = !userRole || userRole === UserRole.CUSTOMER;
-    return this.repository.findMenuItems(tenantId, query, isPublicCustomer);
+    return this.repository.findMenuItems(tid, query, isPublicCustomer);
   }
 
   async getMenuItemById(tenantId: string, id: string) {
-    const item = await this.repository.findMenuItemById(tenantId, id);
+    const tid = await this.resolveTenant(tenantId);
+    const item = await this.repository.findMenuItemById(tid, id);
     if (!item) {
       throw new NotFoundException(`Menu item with ID '${id}' not found`);
     }
@@ -220,5 +232,12 @@ export class MenuService {
       throw new ForbiddenException('Authenticated user tenant mismatch');
     }
     return resolvedTenantId;
+  }
+
+  /** Resolve slug → UUID if needed; returns the input unchanged if already a UUID */
+  async resolveTenant(tenantIdentifier: string): Promise<string> {
+    const resolved = await this.tenantCache.resolveTenantId(tenantIdentifier);
+    if (!resolved) throw new ForbiddenException(`Unknown tenant: ${tenantIdentifier}`);
+    return resolved;
   }
 }

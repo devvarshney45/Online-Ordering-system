@@ -15,6 +15,7 @@ import { CreateOrderDto, UpdateOrderStatusDto, OrderFiltersDto } from './dto/ord
 import { OrderStatus, OrderType, RecordStatus, UserRole } from '@prisma/client';
 
 import { AdminConfigService } from '../admin-config/admin-config.service';
+import { TenantCacheService } from '../../common/tenant-cache.service';
 
 /** Valid status transitions for the order state machine */
 const STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
@@ -46,6 +47,32 @@ const STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   [OrderStatus.REFUNDED]: [],
 };
 
+/**
+ * Role-based allowed status transitions.
+ * Kitchen staff can ONLY set PREPARING or READY.
+ * Admin/Manager can confirm, dispatch deliveries, and mark completed — but NOT set PREPARING.
+ */
+const ROLE_ALLOWED_STATUSES: Partial<Record<UserRole, OrderStatus[]>> = {
+  [UserRole.KITCHEN_STAFF]: [OrderStatus.PREPARING, OrderStatus.READY],
+  [UserRole.TENANT_ADMIN]: [
+    OrderStatus.CONFIRMED,
+    OrderStatus.OUT_FOR_DELIVERY,
+    OrderStatus.DELIVERED,
+    OrderStatus.COMPLETED,
+    OrderStatus.CANCELLED,
+    OrderStatus.REFUNDED,
+  ],
+  [UserRole.BRANCH_MANAGER]: [
+    OrderStatus.CONFIRMED,
+    OrderStatus.OUT_FOR_DELIVERY,
+    OrderStatus.DELIVERED,
+    OrderStatus.COMPLETED,
+    OrderStatus.CANCELLED,
+    OrderStatus.REFUNDED,
+  ],
+  // SUPER_ADMIN and DELIVERY_DRIVER have no restrictions
+};
+
 @Injectable()
 export class OrdersService {
   private readonly logger = new Logger(OrdersService.name);
@@ -58,22 +85,30 @@ export class OrdersService {
     private readonly qrCodesService: QrCodesService,
     private readonly eventEmitter: EventEmitter2,
     private readonly adminConfigService: AdminConfigService,
+    private readonly tenantCache: TenantCacheService,
   ) {}
+
+  private async resolveTenant(tenantId: string): Promise<string> {
+    if (!tenantId) return tenantId;
+    const resolved = await this.tenantCache.resolveTenantId(tenantId);
+    return resolved || tenantId;
+  }
 
   async createOrder(
     tenantId: string,
     dto: CreateOrderDto,
     userId?: string,
   ): Promise<OrderWithRelations> {
+    const tid = await this.resolveTenant(tenantId);
     // 0. Check if ordering is paused for this tenant
-    if (this.adminConfigService.isOrderingPaused(tenantId)) {
+    if (this.adminConfigService.isOrderingPaused(tid)) {
       throw new BadRequestException(
         'Online ordering is currently paused by the restaurant. Please try again later.',
       );
     }
     // 1. Validate branch
     const branch = await this.prisma.branch.findFirst({
-      where: { id: dto.branchId, tenantId, deletedAt: null, status: RecordStatus.ACTIVE },
+      where: { id: dto.branchId, tenantId: tid, deletedAt: null, status: RecordStatus.ACTIVE },
     });
     if (!branch) {
       throw new NotFoundException(`Branch ${dto.branchId} not found`);
@@ -195,7 +230,23 @@ export class OrdersService {
       }
     }
 
-    // 9. Emit domain event
+    // 9. Generate Delivery OTP if order is DELIVERY type
+    if (dto.type === OrderType.DELIVERY) {
+      try {
+        const otpCode = Math.floor(1000 + Math.random() * 9000).toString();
+        await this.prisma.deliveryOtp.create({
+          data: {
+            orderId: order.id,
+            otpCode,
+            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+          },
+        });
+      } catch (e) {
+        this.logger.warn(`Failed to generate delivery OTP: ${(e as Error).message}`);
+      }
+    }
+
+    // 10. Emit domain event
     this.eventEmitter.emit('order.created', {
       tenantId,
       orderId: order.id,
@@ -213,21 +264,28 @@ export class OrdersService {
     requestingUserId?: string,
     requestingUserRole?: UserRole,
   ): Promise<OrderWithRelations> {
-    const order = await this.ordersRepo.findById(tenantId, orderId);
+    const tid = await this.resolveTenant(tenantId);
+    const order = await this.ordersRepo.findById(tid, orderId);
     if (!order) {
       throw new NotFoundException(`Order ${orderId} not found`);
     }
 
-    // Customers can only see their own orders
+    // Customers can only see their own orders (if the order was assigned to a registered user)
     if (
       requestingUserRole === UserRole.CUSTOMER &&
       requestingUserId &&
+      order.userId &&
       order.userId !== requestingUserId
     ) {
       throw new ForbiddenException('Access denied to this order');
     }
 
-    return order;
+    const deliveryOtp = await this.prisma.deliveryOtp.findUnique({
+      where: { orderId: order.id },
+      select: { otpCode: true, isVerified: true },
+    });
+
+    return { ...order, deliveryOtp } as any;
   }
 
   async listOrders(
@@ -236,6 +294,7 @@ export class OrdersService {
     requestingUserId?: string,
     requestingUserRole?: UserRole,
   ): Promise<{ data: OrderWithRelations[]; total: number; page: number; limit: number }> {
+    const tid = await this.resolveTenant(tenantId);
     const page = filters.page ?? 1;
     const limit = filters.limit ?? 20;
 
@@ -243,7 +302,7 @@ export class OrdersService {
     if (requestingUserRole === UserRole.CUSTOMER && requestingUserId) {
       const result = await this.prisma.order.findMany({
         where: {
-          tenantId,
+          tenantId: tid,
           userId: requestingUserId,
           ...(filters.status && { status: filters.status }),
           ...(filters.type && { type: filters.type }),
@@ -260,12 +319,12 @@ export class OrdersService {
         },
       });
       const total = await this.prisma.order.count({
-        where: { tenantId, userId: requestingUserId },
+        where: { tenantId: tid, userId: requestingUserId },
       });
       return { data: result, total, page, limit };
     }
 
-    return this.ordersRepo.findMany(tenantId, { ...filters, page, limit });
+    return this.ordersRepo.findMany(tid, { ...filters, page, limit });
   }
 
   async updateOrderStatus(
@@ -273,8 +332,10 @@ export class OrdersService {
     orderId: string,
     dto: UpdateOrderStatusDto,
     changedByUserId?: string,
+    userRole?: UserRole,
   ): Promise<OrderWithRelations> {
-    const order = await this.ordersRepo.findById(tenantId, orderId);
+    const tid = await this.resolveTenant(tenantId);
+    const order = await this.ordersRepo.findById(tid, orderId);
     if (!order) {
       throw new NotFoundException(`Order ${orderId} not found`);
     }
@@ -288,8 +349,56 @@ export class OrdersService {
       );
     }
 
+    // Role-based enforcement: kitchen staff can only set PREPARING/READY;
+    // admin cannot skip kitchen by setting PREPARING directly
+    if (userRole && ROLE_ALLOWED_STATUSES[userRole]) {
+      const roleAllowed = ROLE_ALLOWED_STATUSES[userRole]!;
+      if (!roleAllowed.includes(dto.status)) {
+        throw new BadRequestException(
+          `Role ${userRole} is not permitted to set status to ${dto.status}. ` +
+            `Allowed: [${roleAllowed.join(', ')}]`,
+        );
+      }
+    }
+
+    // Ensure Delivery OTP exists ONLY for DELIVERY type orders transitioning to OUT_FOR_DELIVERY
+    if (order.type === OrderType.DELIVERY && dto.status === OrderStatus.OUT_FOR_DELIVERY) {
+      const existingOtp = await this.prisma.deliveryOtp.findUnique({ where: { orderId } });
+      if (!existingOtp) {
+        const otpCode = Math.floor(1000 + Math.random() * 9000).toString();
+        await this.prisma.deliveryOtp.create({
+          data: {
+            orderId,
+            otpCode,
+            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+          },
+        });
+      }
+    }
+
+    // If transitioning to DELIVERED, require OTP ONLY for DELIVERY type orders
+    if (dto.status === OrderStatus.DELIVERED && order.type === OrderType.DELIVERY) {
+      const deliveryOtp = await this.prisma.deliveryOtp.findUnique({ where: { orderId } });
+      if (deliveryOtp && !deliveryOtp.isVerified) {
+        if (!dto.otpCode) {
+          throw new BadRequestException(
+            'Customer Delivery OTP is required to complete delivery. Please ask customer for their 4-digit OTP.',
+          );
+        }
+        if (dto.otpCode.trim() !== deliveryOtp.otpCode.trim()) {
+          throw new BadRequestException(
+            'Invalid Delivery OTP. Please enter the correct 4-digit OTP provided by the customer.',
+          );
+        }
+        await this.prisma.deliveryOtp.update({
+          where: { orderId },
+          data: { isVerified: true },
+        });
+      }
+    }
+
     const updated = await this.ordersRepo.updateStatus(
-      tenantId,
+      tid,
       orderId,
       dto.status,
       dto.note,
@@ -305,7 +414,7 @@ export class OrdersService {
 
     // Emit domain event
     this.eventEmitter.emit('order.status.changed', {
-      tenantId,
+      tenantId: tid,
       orderId,
       previousStatus: order.status,
       newStatus: dto.status,
@@ -321,11 +430,12 @@ export class OrdersService {
     userId: string,
     userRole: UserRole,
   ): Promise<OrderWithRelations> {
-    const order = await this.ordersRepo.findById(tenantId, orderId);
+    const tid = await this.resolveTenant(tenantId);
+    const order = await this.ordersRepo.findById(tid, orderId);
     if (!order) throw new NotFoundException(`Order ${orderId} not found`);
 
     // Customers can only cancel their own orders
-    if (userRole === UserRole.CUSTOMER && order.userId !== userId) {
+    if (userRole === UserRole.CUSTOMER && order.userId && order.userId !== userId) {
       throw new ForbiddenException('Access denied');
     }
 
@@ -336,14 +446,14 @@ export class OrdersService {
     }
 
     const updated = await this.ordersRepo.updateStatus(
-      tenantId,
+      tid,
       orderId,
       OrderStatus.CANCELLED,
       'Cancelled by user',
       userId,
     );
 
-    this.eventEmitter.emit('order.cancelled', { tenantId, orderId });
+    this.eventEmitter.emit('order.cancelled', { tenantId: tid, orderId });
     return updated!;
   }
 

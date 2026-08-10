@@ -7,12 +7,21 @@
 
 export const DEFAULT_TENANT_ID = 'demo-gourmet';
 
-/** Order status state machine — mirrors the backend OrdersService transitions. */
+/**
+ * Admin-facing order status transitions.
+ * PREPARING and READY are exclusively controlled by Kitchen Staff via the KDS.
+ * Admin can: confirm orders, cancel early-stage orders, dispatch delivery (once READY),
+ * and mark delivered/completed.
+ */
 export const ORDER_STATUS_TRANSITIONS: Record<string, string[]> = {
   PENDING: ['CONFIRMED', 'CANCELLED'],
-  CONFIRMED: ['PREPARING', 'CANCELLED'],
-  PREPARING: ['READY', 'CANCELLED'],
-  READY: ['OUT_FOR_DELIVERY', 'DELIVERED', 'COMPLETED'],
+  // Admin confirms the order; Kitchen staff then moves it to PREPARING
+  CONFIRMED: ['CANCELLED'],
+  // Kitchen staff controls PREPARING → READY; admin can only cancel in emergency
+  PREPARING: ['CANCELLED'],
+  // Once kitchen marks READY, admin dispatches delivery or marks pickup complete
+  READY: ['OUT_FOR_DELIVERY', 'COMPLETED'],
+  // Admin/driver marks delivered (requires OTP for DELIVERY type orders)
   OUT_FOR_DELIVERY: ['DELIVERED'],
   DELIVERED: ['COMPLETED', 'REFUNDED'],
   COMPLETED: ['REFUNDED'],

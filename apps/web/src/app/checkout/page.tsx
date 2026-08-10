@@ -235,6 +235,16 @@ function CheckoutPageContent() {
       }
 
       await clearCart();
+
+      // Save order ID to localStorage so it appears in "My Orders" even for guest users
+      try {
+        const existing = JSON.parse(localStorage.getItem('placedOrderIds') || '[]');
+        if (!existing.includes(orderId)) {
+          existing.unshift(orderId); // newest first
+          localStorage.setItem('placedOrderIds', JSON.stringify(existing.slice(0, 50)));
+        }
+      } catch {}
+
       addToast({
         title: 'Order placed successfully!',
         description: `Order #${checkoutResponse.order.orderNumber}`,
