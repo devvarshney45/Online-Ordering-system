@@ -72,8 +72,15 @@ async function request<T>(path: string, options: RequestInit = {}, retry = false
     const refreshToken = localStorage.getItem('refreshToken');
     if (refreshToken) {
       try {
-        await refreshAuthToken();
-        return request(path, options, true);
+        const tokens = await refreshAuthToken();
+        const updatedOptions = {
+          ...options,
+          headers: {
+            ...(options.headers as Record<string, string> || {}),
+            Authorization: `Bearer ${tokens.accessToken}`,
+          },
+        };
+        return request(path, updatedOptions, true);
       } catch (refreshError) {
         useAuthStore.getState().logout();
       }

@@ -326,7 +326,7 @@ export class AuthService {
         { ...payload, jti: crypto.randomUUID() },
         {
           secret: accessSecret,
-          expiresIn: '15m',
+          expiresIn: '24h',
         },
       ),
       this.jwtService.signAsync(
