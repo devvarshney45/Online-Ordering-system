@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { Card } from '@/components/ui/card';
@@ -8,7 +8,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Eye, EyeOff, Check, X, RefreshCw, ShieldCheck, Truck, Package } from 'lucide-react';
+import {
+  Search,
+  Eye,
+  EyeOff,
+  Check,
+  X,
+  RefreshCw,
+  ShieldCheck,
+  Truck,
+  Package,
+  Zap,
+  ChefHat,
+  Clock,
+} from 'lucide-react';
 import { useAdminRequest } from '@/hooks/useAdminRequest';
 import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { useToast } from '@/components/ui/toast';
@@ -24,11 +37,23 @@ import {
   type AdminOrder,
   type AdminOrderListResponse,
 } from '@/lib/admin';
+import { cn } from '@/lib/utils';
 
 export default function AdminOrdersPage() {
   const { tenantId, headers } = useAdminRequest();
   const queryClient = useQueryClient();
   const { addToast } = useToast();
+
+  // Track per-order mutation state so one row doesn't block another
+  const [workingOrders, setWorkingOrders] = useState<Set<string>>(new Set());
+
+  const markWorking = useCallback((orderId: string, on: boolean) => {
+    setWorkingOrders((prev) => {
+      const next = new Set(prev);
+      on ? next.add(orderId) : next.delete(orderId);
+      return next;
+    });
+  }, []);
 
   useRealtimeOrders(
     tenantId,
@@ -54,6 +79,7 @@ export default function AdminOrdersPage() {
       if (typeFilter) params.set('type', typeFilter);
       return api.get<AdminOrderListResponse>(`/orders?${params.toString()}`, headers);
     },
+    refetchInterval: 15000, // auto-refresh every 15s
     enabled: Boolean(headers.Authorization),
   });
 
@@ -71,9 +97,9 @@ export default function AdminOrdersPage() {
     );
   }, [orders, searchQuery]);
 
-  const invalidateOrders = () => {
+  const invalidateOrders = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['admin', 'orders', tenantId] });
-  };
+  }, [queryClient, tenantId]);
 
   const statusMutation = useMutation({
     mutationFn: async ({
@@ -87,6 +113,7 @@ export default function AdminOrdersPage() {
       note?: string;
       otpCode?: string;
     }) => {
+      markWorking(orderId, true);
       return api.patch(
         `/orders/${orderId}/status`,
         { status, ...(note ? { note } : {}), ...(otpCode ? { otpCode } : {}) },
@@ -94,6 +121,7 @@ export default function AdminOrdersPage() {
       );
     },
     onSuccess: (_data, variables) => {
+      markWorking(variables.orderId, false);
       addToast({
         title: 'Order updated',
         description: `#${variables.orderId.slice(0, 8)} → ${getOrderStatusLabel(variables.status)}`,
@@ -101,7 +129,8 @@ export default function AdminOrdersPage() {
       });
       invalidateOrders();
     },
-    onError: (err) => {
+    onError: (err, variables) => {
+      markWorking(variables.orderId, false);
       addToast({
         title: 'Status update failed',
         description: getErrorMessage(err),
@@ -112,13 +141,16 @@ export default function AdminOrdersPage() {
 
   const cancelMutation = useMutation({
     mutationFn: async (orderId: string) => {
+      markWorking(orderId, true);
       return api.delete(`/orders/${orderId}`, headers);
     },
-    onSuccess: () => {
+    onSuccess: (_data, orderId) => {
+      markWorking(orderId, false);
       addToast({ title: 'Order cancelled', variant: 'success' });
       invalidateOrders();
     },
-    onError: (err) => {
+    onError: (err, orderId) => {
+      markWorking(orderId, false);
       addToast({
         title: 'Cancel failed',
         description: getErrorMessage(err),
@@ -127,17 +159,41 @@ export default function AdminOrdersPage() {
     },
   });
 
-  const handleCancel = (order: AdminOrder) => {
-    if (window.confirm(`Cancel order #${order.orderNumber}? This cannot be undone.`)) {
-      cancelMutation.mutate(order.id as string);
-    }
-  };
+  const handleCancel = useCallback(
+    (order: AdminOrder) => {
+      if (window.confirm(`Cancel order #${order.orderNumber}? This cannot be undone.`)) {
+        cancelMutation.mutate(order.id as string);
+      }
+    },
+    [cancelMutation],
+  );
+
+  const handleStatusChange = useCallback(
+    (orderId: string, status: string, note?: string, otpCode?: string) => {
+      statusMutation.mutate({ orderId, status, note, otpCode });
+    },
+    [statusMutation],
+  );
+
+  // Count READY orders for an urgent indicator in the header
+  const readyCount = useMemo(
+    () => orders.filter((o) => o.status === 'READY').length,
+    [orders],
+  );
 
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Orders</h1>
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+            Orders
+            {readyCount > 0 && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-white animate-pulse">
+                <Zap className="h-3 w-3" />
+                {readyCount} READY
+              </span>
+            )}
+          </h1>
           <p className="text-sm text-slate-500">
             {total} order{total === 1 ? '' : 's'} · {orders.length} loaded
           </p>
@@ -147,6 +203,48 @@ export default function AdminOrdersPage() {
           Refresh
         </Button>
       </div>
+
+      {/* READY orders fast-dispatch bar */}
+      {readyCount > 0 && (
+        <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+          <div className="flex items-center gap-2 mb-2">
+            <Zap className="h-4 w-4 text-emerald-600" />
+            <p className="text-sm font-bold text-emerald-800">
+              {readyCount} order{readyCount > 1 ? 's are' : ' is'} READY — dispatch now
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {orders
+              .filter((o) => o.status === 'READY')
+              .map((order) => (
+                <div key={order.id} className="flex items-center gap-1.5 bg-white border border-emerald-200 rounded-lg px-3 py-1.5">
+                  <ChefHat className="h-3.5 w-3.5 text-emerald-600" />
+                  <span className="text-xs font-bold text-slate-800">#{order.orderNumber}</span>
+                  <span className="text-xs text-slate-500">{getOrderTypeLabel(order.type)}</span>
+                  {order.type === 'DELIVERY' ? (
+                    <button
+                      onClick={() => handleStatusChange(order.id as string, 'OUT_FOR_DELIVERY', 'Dispatched by admin')}
+                      disabled={workingOrders.has(order.id as string)}
+                      className="ml-1 flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold disabled:opacity-50 transition-colors"
+                    >
+                      <Truck className="h-3 w-3" />
+                      Dispatch
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => handleStatusChange(order.id as string, 'COMPLETED', 'Marked completed by admin')}
+                      disabled={workingOrders.has(order.id as string)}
+                      className="ml-1 flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold disabled:opacity-50 transition-colors"
+                    >
+                      <Check className="h-3 w-3" />
+                      Complete
+                    </button>
+                  )}
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <div className="relative flex-1">
@@ -249,10 +347,10 @@ export default function AdminOrdersPage() {
                       )
                     }
                     onStatusChange={(status, note, otpCode) => {
-                      statusMutation.mutate({ orderId: order.id as string, status, note, otpCode });
+                      handleStatusChange(order.id as string, status, note, otpCode);
                     }}
                     onCancel={() => handleCancel(order)}
-                    isWorking={statusMutation.isPending || cancelMutation.isPending}
+                    isWorking={workingOrders.has(order.id as string)}
                   />
                 ))}
               </tbody>
@@ -285,10 +383,11 @@ function OrderRow({
   const nextStatuses = getNextOrderStatuses(order.status);
   const updatable = canUpdateOrderStatus(order.status);
   const isDelivery = order.type === 'DELIVERY';
+  const isReady = order.status === 'READY';
 
   return (
     <>
-      <tr className="hover:bg-slate-50">
+      <tr className={cn('hover:bg-slate-50', isReady && 'bg-emerald-50/40 border-l-4 border-emerald-400')}>
         <td className="px-6 py-4">
           <div>
             <p className="font-medium text-slate-900">#{order.orderNumber}</p>
@@ -300,8 +399,9 @@ function OrderRow({
         <td className="px-6 py-4 text-sm text-slate-600">{formatDateTime(order.scheduledAt)}</td>
         <td className="px-6 py-4">
           <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(order.status)}`}
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${getOrderStatusTone(order.status)}`}
           >
+            {isReady && <Zap className="h-3 w-3" />}
             {getOrderStatusLabel(order.status)}
           </span>
         </td>
@@ -309,10 +409,54 @@ function OrderRow({
           {formatCurrency(order.totalAmount)}
         </td>
         <td className="px-6 py-4 text-right">
-          <Button variant="ghost" size="sm" onClick={onToggle}>
-            {expanded ? <EyeOff className="h-4 w-4 mr-1" /> : <Eye className="h-4 w-4 mr-1" />}
-            {expanded ? 'Hide' : 'Details'}
-          </Button>
+          <div className="flex items-center justify-end gap-2">
+            {/* ⚡ ONE-CLICK QUICK DISPATCH for READY orders */}
+            {isReady && !isWorking && (
+              isDelivery ? (
+                <button
+                  onClick={() => onStatusChange('OUT_FOR_DELIVERY', 'Dispatched by admin')}
+                  disabled={isWorking}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+                >
+                  <Truck className="h-3.5 w-3.5" />
+                  Dispatch
+                </button>
+              ) : (
+                <button
+                  onClick={() => onStatusChange('COMPLETED', 'Marked completed by admin')}
+                  disabled={isWorking}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  Complete
+                </button>
+              )
+            )}
+
+            {/* One-click Confirm for PENDING */}
+            {order.status === 'PENDING' && !isWorking && (
+              <button
+                onClick={() => onStatusChange('CONFIRMED', 'Confirmed by admin')}
+                disabled={isWorking}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+              >
+                <Check className="h-3.5 w-3.5" />
+                Confirm
+              </button>
+            )}
+
+            {isWorking && (
+              <span className="text-xs text-slate-400 flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5 animate-spin" />
+                Updating...
+              </span>
+            )}
+
+            <Button variant="ghost" size="sm" onClick={onToggle}>
+              {expanded ? <EyeOff className="h-4 w-4 mr-1" /> : <Eye className="h-4 w-4 mr-1" />}
+              {expanded ? 'Hide' : 'Details'}
+            </Button>
+          </div>
         </td>
       </tr>
       {expanded && (
@@ -400,12 +544,10 @@ function OrderRow({
                       {nextStatuses
                         .filter((status) => {
                           if (status === 'CANCELLED' || status === 'REFUNDED') return false;
-                          // Only show OUT_FOR_DELIVERY for actual DELIVERY type orders
                           if (status === 'OUT_FOR_DELIVERY' && !isDelivery) return false;
                           return true;
                         })
                         .map((status) => {
-                          // OTP required when a DELIVERY order goes to DELIVERED
                           const needsOtp = status === 'DELIVERED' && isDelivery;
                           return (
                             <Button
