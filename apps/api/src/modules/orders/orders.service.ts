@@ -56,6 +56,8 @@ const ROLE_ALLOWED_STATUSES: Partial<Record<UserRole, OrderStatus[]>> = {
   [UserRole.KITCHEN_STAFF]: [OrderStatus.PREPARING, OrderStatus.READY],
   [UserRole.TENANT_ADMIN]: [
     OrderStatus.CONFIRMED,
+    OrderStatus.PREPARING,
+    OrderStatus.READY,
     OrderStatus.OUT_FOR_DELIVERY,
     OrderStatus.DELIVERED,
     OrderStatus.COMPLETED,
@@ -64,6 +66,8 @@ const ROLE_ALLOWED_STATUSES: Partial<Record<UserRole, OrderStatus[]>> = {
   ],
   [UserRole.BRANCH_MANAGER]: [
     OrderStatus.CONFIRMED,
+    OrderStatus.PREPARING,
+    OrderStatus.READY,
     OrderStatus.OUT_FOR_DELIVERY,
     OrderStatus.DELIVERED,
     OrderStatus.COMPLETED,
