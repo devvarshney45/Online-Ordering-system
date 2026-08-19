@@ -63,6 +63,7 @@ export class OrdersController {
    * Customers see only their own orders.
    */
   @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(
     UserRole.SUPER_ADMIN,
     UserRole.TENANT_ADMIN,
@@ -108,6 +109,7 @@ export class OrdersController {
    * Update order status (kitchen/manager workflow).
    */
   @Patch(':id/status')
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(
     UserRole.SUPER_ADMIN,
     UserRole.TENANT_ADMIN,
@@ -137,6 +139,7 @@ export class OrdersController {
    * Cancel an order (customer or manager).
    */
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.SUPER_ADMIN, UserRole.TENANT_ADMIN, UserRole.BRANCH_MANAGER, UserRole.CUSTOMER)
   @ApiOperation({
     summary: 'Cancel an order',
